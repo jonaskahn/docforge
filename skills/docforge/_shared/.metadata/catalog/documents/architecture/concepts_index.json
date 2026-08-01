@@ -1,7 +1,7 @@
 {
   "id": "concepts_index",
   "type": "folder-index",
-  "summary": "Selected children and one-line purpose",
+  "summary": "Section overview for architecture concepts: what concepts are, scope, and the reader question each concept answers",
   "contract_file": "content/shared/folder-index.contract.md",
   "path": "docs/architecture/concepts/README.md",
   "group": "architecture",
@@ -19,5 +19,7 @@
   "write_order": 15,
   "provenance_mode": "sections",
   "audit_profile": "router",
-  "template_file": "content/shared/generic.template.md"
+  "template_file": "content/shared/section-readme.template.md",
+  "title": "Architecture concepts",
+  "contract_revision": "2.9.0"
 }
