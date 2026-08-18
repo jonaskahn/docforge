@@ -18,9 +18,9 @@ _Last reviewed: {{YYYY-MM-DD}}_
 ```mermaid
 %% The path an on-call engineer actually walks, in order. Name the tool or field
 %% that carries each hop -- a correlation id, a trace id, a log query.
-accTitle: From alert to root cause
-accDescr: {{One sentence: which signal fires first, and which identifier links each hop to the next.}}
 flowchart LR
+  accTitle:: From alert to root cause
+  accDescr:: {{One sentence: which signal fires first, and which identifier links each hop to the next.}}
   Alert["{{alert · source}}"] -->|"{{carries: {{identifier}}}}"| Dashboard["{{dashboard or query}}"]
   Dashboard -->|"{{carries: {{identifier}}}}"| Trace["{{trace or request}}"]
   Trace -->|"{{carries: {{identifier}}}}"| Logs["{{service logs}}"]
