@@ -60,6 +60,9 @@ Always put the command/subcommand before flags (e.g.
 | `diagnose_graphs` | Multi-provider graph readiness report |
 | `read_graph` | JSON code-graph probe helpers (not DB providers) |
 | `lint_document` | Mechanical document lint |
+| `render_diagram` | Render a diagram spec (JSON) into one animated, script-free SVG; `--validate` checks the spec only |
+| `lint_svg` | Diagram SVG contract lint: accessibility, safety, motion + reduced motion, resting frame, orthogonal edges, budget |
+| `session_pack` | Shared parallel-agent state: `init` / `context` / `card` / `result` / `resume` / `cache` / `waves` / `status` |
 | `lint_agents_kernel` | AGENTS.md / agent-kernel lint |
 | `harvest_candidates` | Decision and concept candidates from git history and module structure |
 | `link_sources` | Expand repo-relative source links into commit-pinned permalinks |

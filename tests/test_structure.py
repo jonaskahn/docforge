@@ -1471,8 +1471,8 @@ class RuntimeReadmeTests(unittest.TestCase):
     right tool without reading sources."""
 
     SUBSYSTEMS = [
-        "catalog", "cli", "common", "dashboard", "documents", "flows",
-        "graph", "manifest", "migrations", "portfolio", "validation",
+        "catalog", "cli", "common", "dashboard", "diagrams", "documents", "flows",
+        "graph", "manifest", "migrations", "portfolio", "session", "validation",
     ]
 
     def test_every_subsystem_has_readme_linked_from_runtime_root(self) -> None:

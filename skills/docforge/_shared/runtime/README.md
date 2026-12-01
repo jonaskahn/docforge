@@ -37,6 +37,10 @@ that lists every script, its purpose, and when to use it:
   `scaffold_docs`, `lint_document`, `lint_agents_kernel`.
 - [`dashboard/`](dashboard/README.md) — local Fumadocs site build and serve:
   `dashboard`.
+- [`diagrams/`](diagrams/README.md) — animated SVG diagrams: `render_diagram`,
+  `lint_svg`.
+- [`session/`](session/README.md) — parallel-agent session pack:
+  `session_pack`.
 - [`portfolio/`](portfolio/README.md) — cross-repository discovery:
   `discover_child_repos`.
 - [`validation/`](validation/README.md) — registry and router validation:
