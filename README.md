@@ -13,12 +13,11 @@
 <br/>
 
 > [!WARNING]
-> **About the contributor list.** Every commit in this repository carries a
-> `Co-authored-by:` trailer naming a different GitHub account, from `torvalds`
-> to `yyx990803`. None of those people wrote a line of this code. Those
-> trailers are part of a deliberate stress test of how GitHub attributes
-> co-authorship; see [Why so many contributors?](#-why-so-many-contributors).
-> The only real author is [@jonaskahn](https://github.com/jonaskahn).
+> **The contributor list is fake, on purpose.** Every commit carries a
+> `Co-authored-by:` trailer naming a different GitHub account — none of them
+> wrote this code. It is a test of GitHub's attribution; see
+> [Why so many contributors?](#-why-so-many-contributors). The only real
+> author is [@jonaskahn](https://github.com/jonaskahn).
 
 An Agent Skill that writes documentation grounded in the actual source — code
 graphs, manifests, git history. Every claim carries provenance; every
@@ -128,67 +127,33 @@ Details: [workflows](skills/docforge/_shared/workflows/README.md) ·
 
 ### ▸ why so many contributors?
 
-**Short version:** I found what looked like a weird GitHub bug — that I can
-make *anyone* show up as a contributor on my repository just by putting their
-name in a commit message — so I tested it here, at scale.
+**I found what looked like a GitHub bug: you can make anyone a contributor
+just by naming them in a commit message.** So I tested it here.
 
-**What actually happens.** Git has no concept of a "contributor". GitHub
-derives the contributor list from two things: the `Author` field of each
-commit, and any `Co-authored-by:` trailers in the commit message. A trailer
-looks like this:
+Git has no "contributor" concept. GitHub builds the list from each commit's
+author plus any `Co-authored-by:` trailers:
 
 ```text
 Co-authored-by: someone <someone@example.com>
 ```
 
-Nothing verifies that the named person agreed, was involved, or even exists.
-If the email resolves to a GitHub account, GitHub credits that account on the
-repository's graphs and commit page. One commit can name dozens of
-co-authors.
+Nothing verifies consent, involvement, or that the person exists. If the
+email matches a GitHub account, that account gets credited. One commit can
+name dozens.
 
-**The test.** Every non-bot commit in this repo was rewritten to carry one
-different co-author trailer, cycling through a list of 256 well-known GitHub
-accounts. The result: the contributors graph fills with people who never
-touched the project, many of them among the most-followed developers on the
-platform.
+**The test:** every non-bot commit here was rewritten to name one different
+well-known account — 205 commits, 256 names.
 
-**Why it works (and where it doesn't).** Attribution is matched on email.
-The generic form `username@users.noreply.github.com` only links to a profile
-when GitHub accepts it as that user's address; the reliably linking form is
-the per-account one, `ID+username@users.noreply.github.com`, where `ID` is a
-number GitHub generates for that account. Most of the trailers here use the
-generic form, so a good share of them do **not** attach to the real profile —
-which is itself half the point of the experiment: attribution is fuzzy.
+**Why some names don't show:** attribution is email-based. The generic
+`user@users.noreply.github.com` often doesn't link; only the per-account
+`ID+user@users.noreply.github.com` reliably does. Attribution is fuzzy.
 
-**What this means for you.**
+**Takeaway:** a contributor count is not proof of authorship, and
+`Co-authored-by` is self-asserted metadata, not evidence. Anyone can put your
+name on their commit — and imply you endorse it.
 
-- A repository's contributor count is **not** proof of authorship.
-- Co-author trailers are self-asserted. Treat them as metadata, not evidence.
-- If someone can add your name to their commit, they can also imply you
-  endorse their code.
-- Maintainers can strip trailers with a history rewrite, but that does not
-  un-ring the bell for anyone who already saw or cloned it.
-
-**Reproducing it.** On any commit, append the trailer and push:
-
-```sh
-git commit --amend -m "$(git log -1 --format=%B)
-
-Co-authored-by: torvalds <torvalds@users.noreply.github.com>"
-git push --force-with-lease
-```
-
-To revert, rewrite the commits without the trailers and force-push; the
-contributor graph catches up on the next refresh. The original history of
-this experiment, the old→new commit map, and the full co-author list are kept
-in a local backup outside the repository.
-
-**Is this a GitHub bug?** Arguably it is working as designed — Git trailers
-are meant to record collaboration that happened off-platform, and GitHub has
-no way to verify it. The abusive part is the absence of consent and any
-rate-limit or verification on what is, effectively, a public claim about
-another person. If it is a bug, it is a design one, and it is not specific to
-this repository.
+To reproduce: append the trailer and `git push --force-with-lease`. To undo:
+rewrite without it and force-push.
 
 <br/>
 
