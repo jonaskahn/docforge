@@ -2,27 +2,20 @@
 
 _Last reviewed: {{YYYY-MM-DD}}_
 
-The business process as actually executed by the system — business-language steps a domain expert recognizes, not a technical implementation map. Source it from repository evidence; decision points link to `business-rules.md` rather than restating the condition.
+Each business process the system runs, framed in business vocabulary and linked to the flow document that owns its steps. Source it from repository evidence; decisions link to `business-rules.md` rather than restating the condition.
 
 
 ### Flow: {{business name, e.g. "Order approval"}}
 
-1. {{step, in business language}}
-2. {{step}}
-3. {{...}}
+**Actor and trigger:** {{who starts it and what starts it}} — steps: [{{flow title}}](../../flows/{{flow-slug}}.md)
 
-```mermaid
-flowchart TD
-  StartEvent["{{trigger}}"] --> StepOne["{{first action}}"]
-  StepOne --> Gateway{"{{business condition}}"}
-  Gateway -->|yes| SuccessEnd["{{success result}}"]
-  Gateway -->|no| FailureEnd["{{failure or recovery}}"]
-```
+{{What the process achieves, in business vocabulary, in one or two sentences.
+Do not list the flow's steps; the linked flow document owns them.}}
 
-{{One sentence: which branch a reader must understand before changing the flow.}}
+**Decisions a stakeholder recognises:** {{the business condition at each
+decision}} — rule: [{{rule name}}](./business-rules.md#{{rule-slug}})
 
-**Decision points:** {{where the flow branches, and on what business condition}} — see [business-rules.md](./business-rules.md#{{rule-slug}})
-
-> **Related:** {{Existing generated flow or rule documents; delete when none exist.}}
+**Outcomes:** {{success and each unsuccessful outcome, with what is rejected,
+deferred, or escalated}}
 
 <!-- Repeat per flow. One `sections` entry per flow, id matching its heading anchor. -->

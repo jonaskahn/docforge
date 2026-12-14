@@ -77,13 +77,13 @@ class ProfileSelectionTests(unittest.TestCase):
                     runtime, "manage_manifest", "init",
                     "--repo", str(repo), "--tier", "diligence",
                     "--shape", "desktop", "--shape", "desktop-app",
-                    "--platform", "mac", "--audience", "agent",
+                    "--platform", "mac", "--audience", "po",
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)
                 profiles = load_manifest(repo)["project"]["profiles"]
                 self.assertEqual(profiles["shapes"], ["desktop-app"])
                 self.assertEqual(profiles["platforms"], ["macos"])
-                self.assertEqual(profiles["audiences"], ["coding-agents"])
+                self.assertEqual(profiles["audiences"], ["product-owners"])
                 obsolete = run(
                     runtime, "manage_manifest", "init",
                     "--repo", str(repo), "--tier", "spine",

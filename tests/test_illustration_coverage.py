@@ -17,8 +17,8 @@ from _support import blob_hash, load_manifest, provenance, run, write_written_do
 
 
 def _repo_manifest(repo: Path) -> tuple[dict, dict]:
-    """A hand-built manifest with two planned architecture documents and one
-    agent-context document, sidecar-ready provenance, and no scaffolding.
+    """A hand-built manifest with one architecture document, sidecar-ready
+    provenance, and no scaffolding.
 
     Returns `(manifest, source)` where `source` is a real file the stamped
     provenance cites."""
@@ -55,7 +55,6 @@ def _repo_manifest(repo: Path) -> tuple[dict, dict]:
 
     documents = [
         doc("arch_high_level", "docs/architecture/high-level.md", "architecture", "deep-dive", 10, "flowchart"),
-        doc("agents_test", "docs/agents/test.md", "agent-context", "deep-dive", 40, "flowchart"),
     ]
     manifest = {
         "version": "3.10",
@@ -208,22 +207,6 @@ class MissingIllustrationTests(unittest.TestCase):
             ]
             for result in self._with_views(repo, manifest, views, self.LAYOUT_ONLY):
                 self.assertEqual(result.returncode, 0, result.stdout)
-
-    def test_agent_context_never_owes_a_view(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            repo = Path(tmp)
-            manifest, _source = _repo_manifest(repo)
-            agent = next(item for item in manifest["documents"] if item["id"] == "agents_test")
-            agent["illustration_views"] = [
-                {"form": "sequenceDiagram", "section": "Anything", "question": "unused"},
-            ]
-            (repo / ".docforge" / "manifest.json").write_text(
-                json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
-            )
-            for runtime in ("py", "js"):
-                result = run(runtime, "scaffold_docs", "--repo", str(repo),
-                             "--manifest", str(repo / ".docforge" / "manifest.json"), "--audit")
-                self.assertNotIn("docs/agents/test.md", result.stdout)
 
     def test_planned_document_without_fence_is_not_a_defect(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

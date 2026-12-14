@@ -2,16 +2,9 @@
 
 _Last reviewed: {{YYYY-MM-DD}}_
 
-{{Two or three sentences introducing the compact contributing section: what
-this file covers, why the contributing section exists, and who should read
-it. A reader with no prior project knowledge should understand who owns
-what and how to reach them.}}
-
-## At a glance
-
-{{The contribution mental model: how this section relates to the root
-[CONTRIBUTING.md](../../CONTRIBUTING.md) verified path — that file owns the
-step-by-step process and required checks; this section owns ownership.}}
+{{One sentence: which questions this file answers and for whom, linking the
+root [CONTRIBUTING.md](../CONTRIBUTING.md), which owns the contribution path
+and required checks.}}
 
 ## Scope and boundaries
 

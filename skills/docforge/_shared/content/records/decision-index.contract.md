@@ -6,7 +6,7 @@
 |---|---|---|
 | Routing | router | router |
 
-This index carries only routing metadata; the reasoning behind each decision lives in the record it links to, never here.
+This index carries only routing metadata. The reasoning behind each decision lives in the linked record, never here.
 
 ## Must present
 

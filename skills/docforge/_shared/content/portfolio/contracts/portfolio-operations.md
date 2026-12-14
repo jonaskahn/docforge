@@ -6,7 +6,7 @@
 |---|---|---|
 | Explanation | deep-dive | lookup |
 
-Written at the seam between repositories, not inside any one of them.
+Write at the seam between repositories, not inside any one of them.
 
 ## Must present
 
@@ -20,7 +20,7 @@ Written at the seam between repositories, not inside any one of them.
 
 | Not here | Lives in |
 |---|---|
-| A finding that is really about one repository's internals | that repo's own `observability` |
+| A finding about one repository's internals | that repo's own `observability` |
 | Member-level detail that adds no cross-repo information | nowhere — omit it |
 
 ## Owns / links
@@ -28,5 +28,5 @@ Written at the seam between repositories, not inside any one of them.
 | Owns | Links to | Because |
 |---|---|---|
 | Cross-repo shared dependencies and operational coupling | each member repo's own `observability` document | member-internal findings are owned there; this document owns only the cross-repo seam |
-| A shared dependency also named in a member's `dependencies` | that member's `dependencies` | this document adds the cross-repo blast radius; the member document owns its own criticality judgment |
+| A shared dependency also named in a member's `dependencies` | that member's `dependencies` | this document adds the cross-repo blast radius; the member document owns its criticality judgment |
 | An unresolved cross-repo gap | `portfolio_diligence_index` | tracks the confidence gap until a member closes it |

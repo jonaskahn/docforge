@@ -32,5 +32,5 @@ _Aliased with: `api-reference`, `rate-limits` (same content contract)._
 | Owns | Links to | Because |
 |---|---|---|
 | The public surface and compatibility boundary | `api_reference` | the schema or generator that defines it is owned there |
-| Quota contracts | `api_rate_limits` | owned there, linked not restated |
-| Shared error contracts | `api_errors` | owned there, linked not restated |
+| Quota contracts | `api_rate_limits` | owned there; link, not restate |
+| Shared error contracts | `api_errors` | owned there; link, not restate |

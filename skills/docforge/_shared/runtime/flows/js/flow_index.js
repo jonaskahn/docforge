@@ -901,7 +901,7 @@ function markdown(index, tier = "spine", repo = null) {
     "awaiting confirmation; **documented** rows point at their flow document;",
       "**skipped** rows were examined and set aside. `Confidence` states how much",
       "evidence backs the candidate; `Reach` is steps / boundaries / changes.",
-      "Written deep-dives carry a one-paragraph summary in `Flow summaries`.",
+      "A documented row links its flow document and adds one line on what it does.",
       "",
   ];
   const flows = (index.flows || []).filter((row) => row && typeof row === "object");
@@ -929,6 +929,9 @@ function markdown(index, tier = "spine", repo = null) {
       } else {
         name = String(name).replace(/\|/g, "\\|");
       }
+      if (row.status === "documented" && row.summary) {
+        name = `${name} — ${summaryLine(row.summary)}`;
+      }
       if (row.doc_role === "member" && row.composed_into) {
         name = `${name} → \`${row.composed_into}\``;
       }
@@ -950,19 +953,17 @@ function markdown(index, tier = "spine", repo = null) {
     if (families.size) lines.push("## Ungrouped", "");
     appendTable(ungrouped);
   }
-  const documentedWithSummary = flows.filter((row) => row.status === "documented" && row.summary);
-  if (documentedWithSummary.length) {
-    lines.push("## Flow summaries", "");
-    for (const row of documentedWithSummary) {
-      const name = String(row.display_name || row.name).replace(/\|/g, "\\|");
-      const written = row.written_at || "";
-      const suffix = written ? ` — reviewed ${written}` : "";
-      lines.push(`### ${name}${suffix}`, "", String(row.summary), "");
-    }
-  }
   lines.push(`_Generated ${generated}; source of truth: \`.docforge/flow-index.json\`._`, "");
   const body = lines.join("\n");
   return renderDoc(repo, "docs/flows/README.md", provenance, "Flows", body);
+}
+// The first sentence of a written flow summary, on one line. The index is a
+// router: a documented row carries its link, its title, and one line -- never
+// a paragraph that restates what the flow document owns.
+function summaryLine(text) {
+  const flat = String(text).split(/\s+/).filter(Boolean).join(" ");
+  const match = /^(.+?[.!?])(?:\s|$)/.exec(flat);
+  return (match ? match[1] : flat).replace(/\|/g, "\\|");
 }
 function findGitnexusInterchange(repo) {
   // The deterministic GitNexus interchange, materialized from the GitNexus MCP

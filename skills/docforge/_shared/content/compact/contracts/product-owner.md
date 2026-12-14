@@ -22,13 +22,12 @@ Backlog traceability appears only when the repository carries ticket evidence.
 
 | # | Element | At | Done wrong |
 |---|---|---|---|
-| 1 | Section introduction: what a product owner can find here | lead | an implementation inventory standing in for feature value |
-| 2 | At-a-glance product shape | `## At a glance` | detail a member section owns |
-| 3 | Scope and boundaries, linking every unmerged document in this folder | `## Scope and boundaries` | a link to an unmaterialized path |
-| 4 | Feature catalog: user outcome, audience, availability, owning flow | `## Feature catalog` | internal refactor or dependency churn listed as a feature |
-| 5 | Success metrics: outcome, measure, instrumentation state, interpretation, external target token | `## Success metrics` | an invented target with no external source |
-| 6 | Release notes: released user impact, version/date, compatibility impact, feature links | `## Release notes` | an empty seed table left in place of an honest empty state |
-| 7 | Backlog traceability, only when ticket evidence exists: evidenced ticket id, feature, flow/change, release/status link | `## Backlog traceability` | a guessed ticket mapping |
+| 1 | One intro sentence: which questions this file answers and for whom | lead | an implementation inventory standing in for feature value; a fact a member section owns, previewed here |
+| 2 | Scope and boundaries, linking every unmerged document in this folder | `## Scope and boundaries` | a link to an unmaterialized path |
+| 3 | Feature catalog: user outcome, audience, availability, owning flow | `## Feature catalog` | internal refactor or dependency churn listed as a feature |
+| 4 | Success metrics: outcome, measure, instrumentation state, interpretation, external target token | `## Success metrics` | an invented target with no external source |
+| 5 | Release notes: released user impact, version/date, compatibility impact, feature links | `## Release notes` | an empty seed table left in place of an honest empty state |
+| 6 | Backlog traceability, only when ticket evidence exists: evidenced ticket id, feature, flow/change, release/status link | `## Backlog traceability` | a guessed ticket mapping |
 
 ## Keep out
 
@@ -43,5 +42,5 @@ Backlog traceability appears only when the repository carries ticket evidence.
 
 | Owns | Links to | Because |
 |---|---|---|
-| Section introduction, at-a-glance, scope, feature catalog, success metrics, release notes, and backlog traceability | each feature's owning `flow` document | the PO view links to the technical flow rather than restating its mechanism |
-| Nothing a folded member owns beyond hosting it | `product-owner.md#<section anchor>` | a folded member has no file of its own; its contract's own links resolve inside this file |
+| Section introduction, scope, feature catalog, success metrics, release notes, and backlog traceability | each feature's owning `flow` document | the PO view links to the technical flow instead of restating its mechanism |
+| Nothing a folded member owns beyond hosting it | `product-owner.md#<section anchor>` | a folded member has no own file; its contract's links resolve inside this file |

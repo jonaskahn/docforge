@@ -20,7 +20,7 @@ class RuntimeParityTests(unittest.TestCase):
             js_repo.mkdir()
             kwargs = {
                 "shapes": ("api-service", "library-sdk"),
-                "audiences": ("coding-agents",),
+                "audiences": ("product-owners",),
             }
             py_result = initialize("py", py_repo, "portfolio", **kwargs)
             js_result = initialize("js", js_repo, "portfolio", **kwargs)
@@ -147,47 +147,50 @@ class RuntimeParityTests(unittest.TestCase):
             self.assertEqual(contexts["py"]["source"], "codegraph")
             self.assertEqual(contexts["py"]["sourceOrigin"], "lock")
 
-    def test_agent_settings_merge_and_local_ignore_are_safe(self) -> None:
+    def test_migration_leaves_user_agent_settings_untouched(self) -> None:
+        """Docforge no longer merges `.claude/settings.json` or edits
+        `.gitignore` for a local agent file; a migrated manifest row for them is
+        dropped and the user's files keep every byte."""
         with tempfile.TemporaryDirectory() as tmp:
             results = []
+            settings_body = json.dumps({
+                "permissions": {"deny": ["Bash(custom-danger*)"]},
+                "env": {"KEEP_ME": "yes"},
+            }) + "\n"
             for runtime in ("py", "js"):
                 repo = Path(tmp) / runtime
                 (repo / ".claude").mkdir(parents=True)
-                (repo / ".claude" / "settings.json").write_text(
-                    json.dumps({
-                        "permissions": {"deny": ["Bash(custom-danger*)"]},
-                        "env": {"KEEP_ME": "yes"},
-                    }) + "\n",
-                    encoding="utf-8",
-                )
-                (repo / ".gitignore").write_text("build/\n", encoding="utf-8")
-                init = initialize(
-                    runtime, repo, "spine", audiences=("coding-agents",),
-                )
+                (repo / ".claude" / "settings.json").write_text(settings_body, encoding="utf-8")
+                (repo / "CLAUDE.local.md").write_text("# Local\n", encoding="utf-8")
+                (repo / ".gitignore").write_text("build/\nCLAUDE.local.md\n", encoding="utf-8")
+                init = initialize(runtime, repo, "spine")
                 self.assertEqual(init.returncode, 0, init.stderr)
-                for doc_id in ("claude_settings", "claude_local"):
-                    created = run(
-                        runtime, "scaffold_docs",
-                        "--repo", str(repo),
-                        "--manifest", str(repo / ".docforge" / "manifest.json"),
-                        "--document", doc_id,
-                    )
-                    self.assertEqual(created.returncode, 0, created.stderr)
-                settings = json.loads(
-                    (repo / ".claude" / "settings.json").read_text(encoding="utf-8")
+                manifest_path = repo / ".docforge" / "manifest.json"
+                manifest = load_manifest(repo)
+                manifest["version"] = "3.10"
+                manifest["documents"] = [
+                    {"id": "claude_settings", "path": ".claude/settings.json",
+                     "group": "agent-context", "status": "generated",
+                     "provenance_mode": "manifest"},
+                    {"id": "claude_local", "path": "CLAUDE.local.md",
+                     "group": "agent-context", "status": "generated",
+                     "provenance_mode": "manifest"},
+                ]
+                manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+                migrated = run(runtime, "migrate_metadata", "--repo", str(repo))
+                self.assertEqual(migrated.returncode, 0, migrated.stderr + migrated.stdout)
+                self.assertNotIn("UNMANAGED", migrated.stdout)
+                self.assertEqual(
+                    (repo / ".claude" / "settings.json").read_text(encoding="utf-8"), settings_body,
                 )
-                self.assertEqual(settings["env"], {"KEEP_ME": "yes"})
-                self.assertIn(
-                    "Bash(custom-danger*)", settings["permissions"]["deny"],
-                )
-                self.assertIn(
-                    "Bash(git reset --hard*)", settings["permissions"]["deny"],
-                )
+                self.assertEqual((repo / "CLAUDE.local.md").read_text(encoding="utf-8"), "# Local\n")
                 ignore = (repo / ".gitignore").read_text(encoding="utf-8")
-                self.assertEqual(ignore.count("CLAUDE.local.md"), 1)
-                self.assertIn("build/\n", ignore)
-                results.append((settings, ignore))
+                self.assertEqual(ignore, "build/\nCLAUDE.local.md\n")
+                current = load_manifest(repo)
+                self.assertEqual(current["documents"], [])
+                results.append(sorted(item["path"] for item in current["project"]["unmanaged_docs"]))
             self.assertEqual(results[0], results[1])
+            self.assertEqual(results[0], [])
 
     def test_check_staleness_cosmetic_status_output_parity(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -257,7 +260,7 @@ class RuntimeParityTests(unittest.TestCase):
             scope = [
                 "--tier", "diligence", "--layout", "compact",
                 "--shape", "library-sdk", "--audience", "engineers",
-                "--audience", "beginners", "--audience", "coding-agents", "--json",
+                "--audience", "beginners", "--audience", "product-owners", "--json",
             ]
             py_result = run("py", "manage_manifest", "preview", "--repo", str(repo), *scope)
             js_result = run("js", "manage_manifest", "preview", "--repo", str(repo), *scope)

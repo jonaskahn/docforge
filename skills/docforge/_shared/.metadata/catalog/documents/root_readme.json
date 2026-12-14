@@ -1,7 +1,7 @@
 {
   "id": "root_readme",
   "type": "root-readme",
-  "summary": "Purpose, audience, verified quick start, links to setup/architecture/limitations",
+  "summary": "One pitch sentence on what the repository delivers and for whom, and one link to the documentation index",
   "contract_file": "content/root/root-readme.contract.md",
   "path": "README.md",
   "group": "root",

@@ -1,23 +1,68 @@
-# Shared skill flags
+# Skill flags
 
-`/docforge` and `/docforge-revise` share these flags (combinable with a
-scope argument on revise where noted):
+This file owns **every** skill flag of all three entrypoints — its meaning,
+its per-entrypoint effect, and the flag → gate matrix. `help.md`, each
+`SKILL.md`, and every workflow carry at most a one-line summary plus a link
+here.
+
+## `/docforge` and `/docforge-revise`
+
+Shared by both (combinable with a scope argument on revise):
 
 | Flag | Effect |
 |---|---|
-| `--plan-only` | Analyze and show the plan / dry-run tree; do not write or re-ground document bodies. On `/docforge`, precheck, analyze, init/update manifest, show dry-run tree. On a scoped `/docforge-revise` (`flow` / `<area>` / `all`) **with no task clause**, run revise analysis (migrate, staleness, detect/catalog, audience prompt, dry-run tree / structure update). On a **bare** `/docforge-revise`, stop after the `migrate_metadata --dry-run` preview and never apply it (see [`workflows/revision.md`](workflows/revision.md) "Bare `/docforge-revise`"). Metadata is not a document body: whenever the scope reaches the flow gate, the gate still fires and `.docforge/flow-index.json` plus its main-standalone stubs are written, so the tree carries a real flow-document count — a targeted revise (a stated task clause; see [`workflows/revision.md`](workflows/revision.md) "Revise objective") never reaches the flow gate at all unless the task itself changes which flows are documented, so that guarantee narrows with it. |
-| `--auto-accept` | Display plans/trees/results, then continue without routine conversational pauses. What it never waives is owned by the [Flag → gate matrix](#flag--gate-matrix) below — every other document links here instead of restating the list. |
-| `--no-dashboard` | Skip the automatic dashboard build/serve at run completion ([`workflows/validation.md`](workflows/validation.md) "Dashboard auto-serve") — suppresses both the forced serve and, in compact layout, the dashboard offer. The run still validates and completes; render later with `/docforge-dashboard` (or the internal `dashboard start`). |
-| `--research <mode>` | Authorize external web research for this run. Modes: `official-primary` (standards bodies and normative specs, then official framework/platform/protocol/vendor documentation, then primary research papers; recommended), `official-only` (official documentation only, no primary research), `off` (no web access). An explicit flag is prior user confirmation for that run. Without it, planning agents that identify material external questions show them and ask before any web access — and `--auto-accept` never grants web access implicitly. On `--plan-only`, the selected policy is recorded but actual web research is deferred until a writing run |
-| `--vendor <id>` | Repeatable; selects which AI coding-agent vendors receive shim context files (`claude`, `codex`, `cursor`, `copilot`, `windsurf`, `aider`, `gemini`). Without it, only Claude outputs materialize (the existing default); each flag fans out one additional vendor's shim from the same kernel ([`references/profiles/audience-coding-agents.md`](references/profiles/audience-coding-agents.md) "Vendor fan-out") |
-| `--help` | Print this command's purpose and full parameter reference — the canonical text lives in [`help.md`](help.md) — then stop without loading a workflow. |
+| `--plan-only` | Analyze, show the plan / dry-run tree, then stop before the write phase. Files it writes, per path: [`--plan-only` writes](#--plan-only-writes) below |
+| `--auto-accept` | Display plans/trees/results, then continue without routine conversational pauses. What it never waives: the [Flag → gate matrix](#flag--gate-matrix) below. On revise, the flow selection gate stays mandatory, and the unmanaged-doc archive and retirement moves stay separately approved. On a bare `/docforge-revise` it has no effect (there are no pauses) |
+| `--no-dashboard` | Skip the dashboard step at run completion. Suppresses both the forced serve and, in compact layout, the dashboard offer. The run still validates and completes; render later with `/docforge-dashboard` (or the internal `dashboard start`). One of the dashboard exemptions owned by [`workflows/validation.md`](workflows/validation.md) "Dashboard auto-serve". No effect on a bare `/docforge-revise`, which has no dashboard step |
+| `--research <mode>` | Authorize external web research for this run. Modes: `official-primary` (standards bodies and normative specs, then official framework/platform/protocol/vendor documentation, then primary research papers; recommended), `official-only` (official documentation only, no primary research), `off` (no web access). The flag is prior user confirmation for that run. Without it, the run asks once, at its first research checkpoint, and never again ([`workflows/planning.md`](workflows/planning.md) "Architecture research consent"); `--auto-accept` never grants web access implicitly. On revise without it, preserve unchanged external references and mark claims needing revalidation `needs_review`. On `--plan-only`, record the selected policy but defer actual web research until a writing run |
+| `--help` | Print this command's purpose and parameter summary from [`help.md`](help.md), then stop without loading a workflow |
+
+### `--plan-only` writes
+
+The one rule: **`--plan-only` writes metadata, never a document body.** It
+never runs a `scaffold_docs` scaffold, never grounds or re-grounds a
+document, and never starts the dashboard. It may write only:
+
+- `.docforge/manifest.json` and the `.docforge/provenance/` sidecars
+  (migration, manifest init / update / reconcile, staleness sync);
+- the ledgers that record gate answers — `.docforge/architecture-plan.json`
+  (including the recorded research policy) and `.docforge/flow-analysis.json`;
+- `.docforge/flow-index.json`, plus one placeholder stub `.md` per
+  main-priority standalone flow, which `flow_index` writes together with the
+  index (each marked `Status: placeholder`), so the dry-run tree carries a
+  real flow-document count. Write these only when the run reaches the
+  flow gate.
+
+Per path:
+
+| Path | Runs, then stops | Flow index and stubs |
+|---|---|---|
+| `/docforge` | Precheck, analyze, manifest init/update, plan and architecture-pack gates, flow gate, dry-run tree | Written (Diligence and Portfolio; Spine has no flow gate) |
+| Scoped `/docforge-revise` (`flow` / `<area>` / `all`), no task clause | Migrate, staleness sync, detect/catalog, the suitable-missing-audiences prompt, the flow gate when the scope re-harvests flows, structure update / dry-run tree | Written when the scope re-harvests flows (`flow`, `all`); never on `<area>` |
+| Targeted `/docforge-revise` (a stated task clause; [`workflows/revision.md`](workflows/revision.md) "Revise objective") | Migrate, staleness sync, and only the steps whose gates the task opens, then the dry-run tree | Not written — a targeted revise never reaches the flow gate unless the task itself changes which flows are documented |
+| Bare `/docforge-revise` | The `migrate_metadata --dry-run` preview only ([`workflows/revision.md`](workflows/revision.md) "Bare `/docforge-revise` — metadata-only migration") | Nothing is written at all |
+| `/docforge-dashboard` | See the dashboard table below | Nothing is written at all |
+
+## `/docforge-dashboard`
+
+| Flag | Effect |
+|---|---|
+| `--force` | `start` only: ignore signatures and always regenerate generated output (`content/docs`, assets, navigation, app shell), keeping `node_modules` |
+| `--plan-only` | `start` only: preflight, metadata dry-run, signatures, and route plan; no conversion, no install, no writes, no server. On a legacy manifest, the metadata dry-run is the `migrate_metadata.{py,js} --dry-run` preview ([`workflows/dashboard.md`](workflows/dashboard.md) "Legacy manifest gate") |
+| `--auto-accept` | `/docforge-dashboard` has no interactive prompt of its own to skip. `start` always renders current documentation (build-if-changed), and its preflight gates apply the same way in both modes. Never authorizes installing Node.js, changing package files, or deleting the dashboard directory, and never suppresses scan or build-failure findings |
+| `--no-open` | `start` only: skip opening the default browser after the server is healthy |
+| `--port N` | `start` only: bind the dev server to port `N` instead of an auto-picked free port |
+| `--help` | Print this command's purpose and parameter summary from [`help.md`](help.md), then stop; run no workflow |
+
+`--no-dashboard` and `--research` do not apply to `/docforge-dashboard` (its
+purpose is the dashboard itself). `export`, `scan`, `status`, and `stop` take
+no skill flags.
 
 ## Flag → gate matrix
 
 `--auto-accept` waives *routine conversational pauses* and nothing else. The
-tables below are the complete list of what it does not waive; every other file
-links here rather than repeating it, so this stays the one place a gate's
-waiver status is decided.
+tables below are the complete list of what it does not waive. This is the one
+place a gate's waiver status is decided.
 
 **Side-effect gates** — each needs its own approval:
 
@@ -33,9 +78,8 @@ waiver status is decided.
 
 | Gate | Owner |
 |---|---|
-| Flow selection gate (which flows become documents) | [`references/graph/flow-derivation.md`](references/graph/flow-derivation.md) "Selection gate and write-back" |
+| Flow selection gate (which flows become documents) | [`references/graph/flow-derivation.md`](references/graph/flow-derivation.md) "Combined selection/research gate and write-back" |
 | Architecture-pack gate | [`workflows/planning.md`](workflows/planning.md) "Architecture-pack gate" |
-| Agent-context selection gate (which agent documents are added / updated / removed) | [`workflows/planning.md`](workflows/planning.md) "Agent-context selection gate (write-start)" |
 | Final intake confirmation | [`workflows/intake.md`](workflows/intake.md) "Confirmation summary" |
 
 The plan-tree view is *displayed* under `--auto-accept` but not paused on;
@@ -45,10 +89,7 @@ objective") never reaches the flow pipeline, so there is no gate there to
 waive.
 
 Manifest initialization is an ordinary, ungated planning step in both Review
-and Auto-accept — it is not on either list above.
-
-`--no-dashboard` does not apply to `/docforge-dashboard` (its purpose is the
-dashboard itself).
+and Auto-accept. It is not on either list above.
 
 There is no `--resume` or `--status` skill flag.
 

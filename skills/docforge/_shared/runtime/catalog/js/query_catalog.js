@@ -25,7 +25,7 @@ const COMPACT_DYNAMIC_CAP = 6;
 const INDEX_PATH = path.join(CATALOG_DIR, "index.json");
 const TYPES_DIR = path.join(CATALOG_DIR, "types");
 const PROFILES_DIR = path.join(CATALOG_DIR, "profiles");
-const PROFILE_DIMENSIONS = ["shapes", "platforms", "frameworks", "concerns", "audiences", "vendors"];
+const PROFILE_DIMENSIONS = ["shapes", "platforms", "frameworks", "concerns", "audiences"];
 // `timeline`, `mindmap`, `sankey`, `treemap`, and `C4` are documented by Mermaid
 // as experimental ("the syntax and properties can change in future releases"),
 // and `architecture-beta` / `block-beta` still require a `-beta` keyword. A
@@ -176,7 +176,6 @@ const GROUP_SUMMARIES = {
   contributing: "Contribution guidelines and root-level contributor docs.",
   records: "Architecture decision records.",
   portfolio: "Cross-repository portfolio layer for multi-repo diligence.",
-  "agent-context": "Agent-facing context: AGENTS.md and coding-agent views.",
 };
 // Spoken names for a group, so `--group` and `/docforge-revise <area>` accept
 // what a person would actually type. `flow`/`flows` is deliberately absent:
@@ -192,8 +191,6 @@ const GROUP_ALIASES = {
   sec: "security",
   contrib: "contributing",
   decisions: "records", adr: "records", adrs: "records",
-  agents: "agent-context", agent: "agent-context",
-  "coding-agents": "agent-context", ai: "agent-context",
 };
 
 // Canonical group ids for user-supplied names, aliases accepted. An empty or
@@ -990,7 +987,8 @@ function validatePresentation(value, label, errors, options = {}) {
 }
 
 const FACT_MAP_PATH = "content/fact-map.md";
-const FACT_MAP_ROW_RE = /^\|\s*([^|]+?)\s*\|\s*`([^`]+)`\s*\|\s*(.+?)\s*\|\s*(.+?)\s*\|$/gm;
+const FACT_MAP_SECTION_RE = /^## Ownership\n([\s\S]*?)(?=^## |(?![\s\S]))/m;
+const FACT_MAP_COLUMNS = 5;
 const KEEP_OUT_SECTION_RE = /## Keep out\n\n([\s\S]*?)\n\n## /;
 
 function keepOutTargets(contractText) {
@@ -1005,49 +1003,113 @@ function keepOutTargets(contractText) {
   return targets;
 }
 
-// Every row of `content/fact-map.md` names a fact class one document type
-// owns and one or more others are contested against. Agreement means: each
-// contested type's `## Keep out` table routes that fact to the owner —
-// otherwise the map and the contracts it describes have drifted apart.
-function validateFactMap() {
-  const errors = [];
+function singleId(cell) {
+  const match = /^`([^`]+)`$/.exec(cell.trim());
+  return match ? match[1] : null;
+}
+
+function pyRepr(value) {
+  // Python's repr of a str: single quotes unless the text holds one.
+  if (value.includes("'") && !value.includes('"')) return `"${value}"`;
+  return `'${value.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
+}
+
+// Rows of the `## Ownership` table in `content/fact-map.md`. Each row is
+// `{fact, owner, fallback, contested, how}`; `contested` is the list of
+// backticked ids in its cell, empty when the cell names every document
+// instead. A row whose owner or fallback cell is not exactly one backticked
+// id is reported, not guessed at.
+function parseFactMap() {
   const factMapFile = path.join(SKILL_ROOT, FACT_MAP_PATH);
-  if (!fs.existsSync(factMapFile)) return [`missing ${FACT_MAP_PATH}`];
+  if (!fs.existsSync(factMapFile)) return { rows: [], errors: [`missing ${FACT_MAP_PATH}`] };
   const text = fs.readFileSync(factMapFile, "utf8");
-  const rows = [...text.matchAll(FACT_MAP_ROW_RE)];
-  if (!rows.length) return [`${FACT_MAP_PATH}: no data rows found`];
-  for (const [, fact, owner, contested] of rows) {
-    let ownerDetail;
-    try {
-      ownerDetail = loadType(owner);
-    } catch {
-      errors.push(`fact-map row ${JSON.stringify(fact.trim())}: unknown owner id ${JSON.stringify(owner)}`);
+  const section = FACT_MAP_SECTION_RE.exec(text);
+  if (!section) return { rows: [], errors: [`${FACT_MAP_PATH}: no ## Ownership section`] };
+  const rows = [];
+  const errors = [];
+  let headerSeen = false;
+  for (const line of section[1].split("\n")) {
+    if (!line.startsWith("|")) continue;
+    const cells = line.trim().replace(/^\|+|\|+$/g, "").split("|").map((cell) => cell.trim());
+    if (!headerSeen) {
+      headerSeen = true;
       continue;
     }
-    const ownerContract = ownerDetail.contract_file;
-    if (!ownerContract || !fs.existsSync(path.join(SKILL_ROOT, ownerContract))) {
-      errors.push(`fact-map row ${JSON.stringify(fact.trim())}: owner ${JSON.stringify(owner)} has no contract file`);
+    if (cells.every((cell) => /^[-: ]*$/.test(cell))) continue;
+    if (cells.length !== FACT_MAP_COLUMNS) {
+      errors.push(`fact-map row ${pyRepr(cells[0])}: expected ${FACT_MAP_COLUMNS} cells, found ${cells.length}`);
       continue;
     }
-    for (const contestedId of [...contested.matchAll(/`([^`]+)`/g)].map((m) => m[1])) {
-      let contestedDetail;
-      try {
-        contestedDetail = loadType(contestedId);
-      } catch {
-        errors.push(`fact-map row ${JSON.stringify(fact.trim())}: unknown contested id ${JSON.stringify(contestedId)}`);
-        continue;
+    const [fact, ownerCell, fallbackCell, contestedCell, how] = cells;
+    const owner = singleId(ownerCell);
+    const fallback = singleId(fallbackCell);
+    if (owner === null) {
+      errors.push(`fact-map row ${pyRepr(fact)}: owner must be exactly one backticked id, found ${pyRepr(ownerCell)}`);
+    }
+    if (fallback === null) {
+      errors.push(`fact-map row ${pyRepr(fact)}: fallback must be exactly one backticked id, found ${pyRepr(fallbackCell)}`);
+    }
+    if (!how) errors.push(`fact-map row ${pyRepr(fact)}: empty 'How the non-owner refers to it' cell`);
+    if (owner === null || fallback === null) continue;
+    rows.push({
+      fact,
+      owner,
+      fallback,
+      contested: [...contestedCell.matchAll(/`([^`]+)`/g)].map((m) => m[1]),
+      how,
+    });
+  }
+  if (!rows.length && !errors.length) errors.push(`${FACT_MAP_PATH}: no data rows found`);
+  return { rows, errors };
+}
+
+function contractText(docId, role, fact, errors) {
+  let detail;
+  try {
+    detail = loadType(docId);
+  } catch {
+    errors.push(`fact-map row ${pyRepr(fact)}: unknown ${role} id ${pyRepr(docId)}`);
+    return { detail: null, text: null };
+  }
+  const contract = detail.contract_file;
+  if (!contract || !fs.existsSync(path.join(SKILL_ROOT, contract))) {
+    errors.push(`fact-map row ${pyRepr(fact)}: ${role} ${pyRepr(docId)} has no contract file`);
+    return { detail, text: null };
+  }
+  return { detail, text: fs.readFileSync(path.join(SKILL_ROOT, contract), "utf8") };
+}
+
+// Every row of `content/fact-map.md` names a fact class one document type
+// owns, one fallback type that writes it when the owner is not selected, and
+// the types contested against it. Agreement means: the owner and fallback
+// exist, the fallback is a different, non-router type, and each contested
+// type's `## Keep out` table routes that fact to the owner -- otherwise the
+// map and the contracts it describes have drifted apart.
+function validateFactMap() {
+  const { rows, errors } = parseFactMap();
+  const seen = new Set();
+  for (const row of rows) {
+    const { fact, owner, fallback } = row;
+    if (seen.has(fact)) errors.push(`fact-map row ${pyRepr(fact)}: duplicate fact class`);
+    seen.add(fact);
+    const ownerContract = contractText(owner, "owner", fact, errors);
+    if (ownerContract.detail === null || ownerContract.text === null) continue;
+    if (fallback === owner) {
+      errors.push(`fact-map row ${pyRepr(fact)}: fallback ${pyRepr(fallback)} is the owner itself`);
+    } else {
+      const fallbackContract = contractText(fallback, "fallback", fact, errors);
+      if (fallbackContract.detail !== null && fallbackContract.detail.answer_shape === "router") {
+        errors.push(`fact-map row ${pyRepr(fact)}: fallback ${pyRepr(fallback)} is a router and owns no fact`);
       }
-      const contestedContract = contestedDetail.contract_file;
-      if (!contestedContract || !fs.existsSync(path.join(SKILL_ROOT, contestedContract))) {
-        errors.push(`fact-map row ${JSON.stringify(fact.trim())}: contested id ${JSON.stringify(contestedId)} has no contract file`);
-        continue;
-      }
-      const contestedText = fs.readFileSync(path.join(SKILL_ROOT, contestedContract), "utf8");
-      const targets = keepOutTargets(contestedText);
+    }
+    for (const contestedId of row.contested) {
+      const contested = contractText(contestedId, "contested", fact, errors);
+      if (contested.text === null) continue;
+      const targets = keepOutTargets(contested.text);
       if (!targets.some((target) => target.includes(`\`${owner}\``))) {
         errors.push(
-          `fact-map row ${JSON.stringify(fact.trim())}: ${JSON.stringify(contestedId)}'s Keep out `
-          + `does not route to owner ${JSON.stringify(owner)}`,
+          `fact-map row ${pyRepr(fact)}: ${pyRepr(contestedId)}'s Keep out `
+          + `does not route to owner ${pyRepr(owner)}`,
         );
       }
     }
@@ -1217,6 +1279,9 @@ module.exports = {
   route,
   resolvePresentation,
   validate,
+  parseFactMap,
+  validateFactMap,
+  FACT_MAP_PATH,
   main,
   CATALOG_VERSION,
   COMPACT_CORE_CAP,

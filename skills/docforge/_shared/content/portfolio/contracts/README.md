@@ -15,8 +15,8 @@ Content contract files owned by the `portfolio` group.
 - `security-posture.md` → [security-posture.md](security-posture.md)
 - `system-context.md` → [system-context.md](system-context.md)
 
-One-line summaries are machine-readable via `query_catalog --category portfolio`.
+Machine-readable one-line summaries: `query_catalog --category portfolio`.
 
 ## Boundaries
 
-Files here are referenced by exact path from catalog records (`.metadata/catalog/documents/portfolio/`); do not rename without updating the referencing record.
+Catalog records (`.metadata/catalog/documents/portfolio/`) reference these files by exact path. Do not rename without updating the referencing record.

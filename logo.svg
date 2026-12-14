@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Docforge</title>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="#141414"/>
+  <path d="M136 96H300L376 172V384A32 32 0 0 1 344 416H136A32 32 0 0 1 104 384V128A32 32 0 0 1 136 96Z" fill="#F4EFE6"/>
+  <path d="M300 96V148A24 24 0 0 0 324 172H376Z" fill="#D9D1C3"/>
+  <rect x="148" y="168" width="120" height="22" rx="11" fill="#141414"/>
+  <rect x="148" y="214" width="176" height="22" rx="11" fill="#141414"/>
+  <rect x="148" y="260" width="88" height="22" rx="11" fill="#141414"/>
+  <circle cx="336" cy="350" r="96" fill="#E0301E"/>
+  <path d="M270 328H392V348H372L360 366V378H382A6 6 0 0 1 388 384V392H286V384A6 6 0 0 1 292 378H312V366L304 354Q282 350 270 328Z" fill="#141414"/>
+  <path d="M336 262L350 304H322Z M300 282L318 310L296 308Z M374 284L378 310L358 306Z" fill="#F4EFE6"/>
+</svg>

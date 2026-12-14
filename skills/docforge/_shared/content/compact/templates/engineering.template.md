@@ -2,16 +2,8 @@
 
 _Last reviewed: {{YYYY-MM-DD}}_
 
-{{Two or three sentences introducing the compact engineering section: what
-this file covers, why the engineering section exists, and who should read
-it. A reader with no prior project knowledge should understand how this
-repository is built and tested.}}
-
-## At a glance
-
-{{The engineering mental model: how a contributor gets from a fresh clone to
-a working, tested change. Establish the shape; the setup and testing sections
-below own the detail.}}
+{{One sentence: which questions this file answers and for whom. Facts
+belong to the sections below; do not preview them here.}}
 
 ## Scope and boundaries
 

@@ -35,8 +35,12 @@ const pf = require("../../common/js/provenance_frontmatter.js");
 const store = require("../../common/js/provenance_store.js");
 const { classifySource, rawBlobHash } = require("../../common/js/evidence_hash.js");
 const { scanFences } = require("../../common/js/markdown_fences.js");
-const { AGENT_CONTEXT_GROUP } = require("../../common/js/agent_context.js");
-const { MANIFEST_CURRENT, migrate: migrateManifestMetadata } = require("../../manifest/js/migrate_metadata.js");
+const { isLegacyAgentPath } = require("../../common/js/doc_roles.js");
+const {
+  MANIFEST_CURRENT,
+  isAgentRow,
+  migrate: migrateManifestMetadata,
+} = require("../../manifest/js/migrate_metadata.js");
 
 const TOOL_VERSION = "2.28.0";
 const TEMPLATE_VERSION = "1";
@@ -47,7 +51,7 @@ const DOC_PREFIX = "docs/";
 const COMPACT_TYPE = "compact-doc";
 const WRITTEN = new Set(["generated", "needs_review", "complete"]);
 const INACTIVE = new Set(["skipped", "retired"]);
-const NO_HUMAN_DOCS_MESSAGE = "no human-facing documentation to render; agent-context documents are excluded from the dashboard";
+const NO_HUMAN_DOCS_MESSAGE = "no human-facing documentation to render; the manifest has no active documents";
 const FRONTMATTER_HEAD_BYTES = 64 * 1024;
 const ASSET_EXTS = [".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".avif", ".ico", ".bmp"];
 const ASSET_MAX_BYTES = 10 * 1024 * 1024;
@@ -126,8 +130,12 @@ function manifestProvenance(doc) {
   return !!(doc.provenance && typeof doc.provenance === "object" && pf.SUPPORTED_SCHEMA_VERSIONS.has(doc.provenance.schema));
 }
 
+// Manifest records in the dashboard scope: every managed document.
+// Manifest records in the dashboard scope: every managed document. Rows for
+// agent outputs removed in Docforge 2.28 are skipped, so a manifest that has
+// not been migrated yet never renders them as pages.
 function dashboardDocuments(manifest) {
-  return (manifest.documents || []).filter((doc) => doc.group !== AGENT_CONTEXT_GROUP);
+  return (manifest.documents || []).filter((doc) => !isAgentRow(doc));
 }
 
 function hasHumanFacingDocuments(manifest) {
@@ -177,7 +185,7 @@ function routeForDoc(doc) {
 function buildLedger(docs) {
   const ledger = { pages: [], by_path: {}, by_url: {} };
   for (const doc of docs) {
-    if (doc.group === AGENT_CONTEXT_GROUP) continue;
+    if (isAgentRow(doc)) continue;
     const [output, url] = routeForDoc(doc);
     const page = {
       id: doc.id,
@@ -252,11 +260,8 @@ function renderSignature(repo, manifest) {
   const renderedPaths = new Set(
     renderedDocs.filter((doc) => doc.path.startsWith(DOC_PREFIX)).map((doc) => doc.path),
   );
-  const agentPaths = new Set(
-    (manifest.documents || []).filter((doc) => doc.group === AGENT_CONTEXT_GROUP).map((doc) => doc.path || ""),
-  );
   for (const rel of treeFiles(repo)) {
-    if (ASSET_EXTS.some((ext) => rel.endsWith(ext)) && !agentPaths.has(rel)) renderedPaths.add(rel);
+    if (ASSET_EXTS.some((ext) => rel.endsWith(ext))) renderedPaths.add(rel);
   }
   for (const rel of [...renderedPaths].sort()) {
     records.push(`file\x00${rel}\x00${sha256Bytes(fs.readFileSync(path.join(repo, rel)))}`);
@@ -668,6 +673,7 @@ function scan(repo, manifest, dashboardDir = null) {
   for (const rel of treeFiles(repo)) {
     if (!(rel.endsWith(".md") || rel.endsWith(".mdx")) || tracked.has(rel)) continue;
     if (`/${rel}`.includes("/_archive/") || rel.startsWith("_archive/") || selfManaged.has(rel)) continue;
+    if (isLegacyAgentPath(rel)) continue;
     problems.push({ kind: "untracked", doc: "", detail: rel, blocking: false });
   }
   for (const doc of docs) {
@@ -1398,8 +1404,8 @@ function planOnly(args, manifest, renderSig, shellSig, dashboard) {
   return ok ? 0 : 1;
 }
 
-// What to tell the user after a scan that found problems. An agents-only
-// repository has nothing for a browsable site to show. That is a scope fact, so
+// What to tell the user after a scan that found problems. A manifest with no
+// active documents has nothing for a browsable site to show. That is a scope fact, so
 // pointing the user at `/docforge-revise` would be wrong -- there is nothing to
 // fix.
 function reviseAdvice(scanResult) {

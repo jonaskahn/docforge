@@ -2,13 +2,14 @@
 
 _Last reviewed: {{YYYY-MM-DD}}_
 
-User-facing changelog, distinct from the root `CHANGELOG.md` (commit-level, technical). Built by walking merge commits since the last entry and translating each into user impact. Skip purely internal changes — refactors, dependency bumps, test additions — a reader who sees internal noise here stops reading.
+What each release means for users. The root `CHANGELOG.md` owns every version, date, and change; each entry here frames that release's impact and links to its changelog entry rather than re-listing the changes.
 
 
 ## {{vX.Y.Z}} — {{YYYY-MM-DD}}
 
-- {{User-facing change, in plain language}} ({{linked feature in feature-catalog.md, if applicable}})
-- {{...}}
+{{What this release means for users: the features it changed (linked to
+feature-catalog.md) and whether anyone must act.}} Changes:
+[{{vX.Y.Z}} in the changelog](../../../CHANGELOG.md#{{changelog-anchor}})
 
 <!-- One version heading per release. Add a `sections` entry per version so
      a later re-check knows which source changes already made it into notes. -->

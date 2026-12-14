@@ -1099,7 +1099,7 @@ def markdown(index: dict, tier: str, repo: Path) -> str:
         "awaiting confirmation; **documented** rows point at their flow document;",
         "**skipped** rows were examined and set aside. `Confidence` states how much",
         "evidence backs the candidate; `Reach` is steps / boundaries / changes.",
-        "Written deep-dives carry a one-paragraph summary in `Flow summaries`.",
+        "A documented row links its flow document and adds one line on what it does.",
         "",
     ]
 
@@ -1125,6 +1125,8 @@ def markdown(index: dict, tier: str, repo: Path) -> str:
                 name = link_for_row(row)
             else:
                 name = str(name).replace("|", "\\|")
+            if row["status"] == "documented" and row.get("summary"):
+                name = f"{name} — {summary_line(row['summary'])}"
             if row.get("doc_role") == "member" and row.get("composed_into"):
                 name = f"{name} → `{row['composed_into']}`"
             signature = str(entry.get("signature") or "").replace("|", "\\|")
@@ -1147,24 +1149,22 @@ def markdown(index: dict, tier: str, repo: Path) -> str:
             lines += ["## Ungrouped", ""]
         append_table(ungrouped)
 
-    documented_with_summary = [
-        row for row in flows
-        if row.get("status") == "documented" and row.get("summary")
-    ]
-    if documented_with_summary:
-        lines += ["## Flow summaries", ""]
-        for row in documented_with_summary:
-            name = (row.get("display_name") or row["name"]).replace("|", "\\|")
-            written = row.get("written_at") or ""
-            suffix = f" — reviewed {written}" if written else ""
-            lines += [f"### {name}{suffix}", "", str(row["summary"]), ""]
-
     lines += [
         f"_Generated {generated}; source of truth: `.docforge/flow-index.json`._",
         "",
     ]
     body = "\n".join(lines)
     return _render_doc(repo, "docs/flows/README.md", provenance, "Flows", body)
+
+
+def summary_line(text: object) -> str:
+    """The first sentence of a written flow summary, on one line.
+
+    The index is a router: a documented row carries its link, its title, and
+    one line -- never a paragraph that restates what the flow document owns."""
+    flat = " ".join(str(text).split())
+    match = re.match(r"(.+?[.!?])(?:\s|$)", flat)
+    return (match.group(1) if match else flat).replace("|", "\\|")
 
 
 def find_gitnexus_interchange(repo: Path) -> Path | None:

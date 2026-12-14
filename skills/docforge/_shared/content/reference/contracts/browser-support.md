@@ -8,7 +8,7 @@
 
 _Aliased with: `ui-components`, `styling` (same content contract)._
 
-The matrix table is the whole document: what full coverage means here is every browser this project claims to support, tested or manually verified, with its degradation behavior stated rather than left implicit.
+The matrix table is the whole document. Full coverage: every browser this project claims to support, tested or manually verified, with degradation behavior stated, not left implicit.
 
 ## Must present
 

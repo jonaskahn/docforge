@@ -14,7 +14,7 @@
         {
           "id": "root_readme",
           "path": "root_readme.json",
-          "summary": "Purpose, audience, verified quick start, links to setup/architecture/limitations"
+          "summary": "One pitch sentence on what the repository delivers and for whom, and one link to the documentation index"
         },
         {
           "id": "changelog",
@@ -136,12 +136,6 @@
       "kind": "folder",
       "index": "portfolio/index.json",
       "count": 11
-    },
-    {
-      "id": "agent-context",
-      "kind": "folder",
-      "index": "agent-context/index.json",
-      "count": 19
     }
   ]
 }

@@ -13,16 +13,15 @@
 | `contributing_index` | diligence |
 | `ownership` | diligence |
 
-The root `CONTRIBUTING.md` router stays a separate, always-present file; it is not a member of this group.
+The root `CONTRIBUTING.md` router stays a separate, always-present file. It is not a member of this group.
 
 ## Must present
 
 | # | Element | At | Done wrong |
 |---|---|---|---|
-| 1 | Section introduction: how this section guides a contributor once they've read the root router | lead | restating the root router's contribution path |
-| 2 | At-a-glance contribution path | `## At a glance` | detail owned by a member section |
-| 3 | Scope and boundaries, linking every unmerged document in this folder | `## Scope and boundaries` | a link to an unmaterialized path |
-| 4 | Owned areas with responsibility boundaries and escalation tokens | `## Ownership` | an invented person or team not evidenced in the repository |
+| 1 | One intro sentence: which questions this file answers and for whom | lead | the root router's contribution path restated; a fact a member section owns, previewed here |
+| 2 | Scope and boundaries, linking every unmerged document in this folder | `## Scope and boundaries` | a link to an unmaterialized path |
+| 3 | Owned areas with responsibility boundaries and escalation tokens | `## Ownership` | an invented person or team not evidenced in the repository |
 
 ## Keep out
 
@@ -36,5 +35,5 @@ The root `CONTRIBUTING.md` router stays a separate, always-present file; it is n
 
 | Owns | Links to | Because |
 |---|---|---|
-| Section introduction, at-a-glance, scope, and ownership boundaries | root `CONTRIBUTING.md` | the required-checks path lives there, not duplicated here |
-| Nothing a folded member owns | `contributing.md#<section anchor>` | a folded member has no file of its own; its contract's own links resolve inside this file |
+| Section introduction, scope, and ownership boundaries | root `CONTRIBUTING.md` | the required-checks path lives there, not duplicated here |
+| Nothing a folded member owns | `contributing.md#<section anchor>` | a folded member has no own file; its contract's links resolve inside this file |

@@ -1,8 +1,8 @@
 # Operator audience profile
 
 Select the `operators` audience when readers must deploy, observe, diagnose,
-recover, or safely change a running system. This is an operational view over
-repository and environment evidence; it does not turn unverified run commands
+recover, or safely change a running system. It is an operational view over
+repository and environment evidence. It does not turn unverified run commands
 or assumed ownership into facts.
 
 ## Generated structure
@@ -20,25 +20,24 @@ docs/operations/
 
 Shape-specific documents cover distribution, worker reliability,
 infrastructure apply/state/disaster recovery, device flashing and recovery,
-or network deployment. Select only the documents supported by the repository
-shape and evidence; an empty operational taxonomy is not a useful
-deliverable.
+or network deployment. Select only the documents the repository shape and
+evidence support. An empty operational taxonomy is not a useful deliverable.
 
 ## Content ownership
 
 ### `README.md`
 
 Route an operator from routine delivery to observability and
-scenario-specific runbooks. State the system boundary and link to the
-security posture for access and credential constraints; do not duplicate
-either child document.
+scenario-specific runbooks. State the system boundary. Link to the security
+posture for access and credential constraints. Do not duplicate either child
+document.
 
 ### Deployment and distribution
 
 Document the evidenced artifact path, prerequisite access, rollout sequence,
 verification signal, rollback boundary, and responsible role. Separate a
 verified command from a placeholder or an external approval. Deployment facts
-belong here; architecture explains why the components exist.
+belong here. Architecture explains why the components exist.
 
 ### Observability and runbooks
 

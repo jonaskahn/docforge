@@ -1,17 +1,17 @@
 # Deep-dive frame
 
 A shared completeness frame for every architecture explanation document. It is
-not a heading checklist — a fixed section is never added merely to pad a
-document. Instead, every architecture explanation should be able to answer
-each question below about the subject it owns; where a question's answer is
-material to the reader's decision it becomes content, and where it is
-inapplicable it is omitted. Expected-but-unevidenced concerns are stated as
-explicit evidence gaps, never silently dropped and never padded.
+not a heading checklist. Never add a fixed section merely to pad a document.
+Every architecture explanation should answer each question below about the
+subject it owns. Where an answer is material to the reader's decision, it
+becomes content. Where a question is inapplicable, omit it. State
+expected-but-unevidenced concerns as explicit evidence gaps; never drop them
+silently and never pad them.
 
 ## The frame questions
 
 - **What decision does this document support?** — the L0 claim: which
-  decision, review, diagnosis, or risk judgment a reader comes here to make.
+  decision, review, diagnosis, or risk judgment the reader comes to make.
 - **What boundary does it own?** — where the subject's responsibility starts
   and ends, including explicit non-responsibilities.
 - **What enters and leaves?** — inputs, outputs, public contracts, and
@@ -31,17 +31,17 @@ explicit evidence gaps, never silently dropped and never padded.
   requirements, limits, benchmarks, tests, or extension points.
 - **Which facts remain unknown?** — explicit evidence gaps, never invented
   facts.
-- **Which neighboring document owns excluded detail?** — routing to the
-  document that owns the detail this document deliberately leaves out.
+- **Which neighboring document owns excluded detail?** — route to the
+  document that owns the detail this document leaves out.
 
 ## Applying the frame
 
-Specialized architecture documents — AI integration, persistence, data flow,
-state, lifecycle, networking, triggers/jobs, model lifecycle, platform
-integration — retain their specific contracts and templates, and apply this
-frame where relevant to their own subject. The completeness questions replace
-word-count discipline: a document is deep enough when every question whose
-answer is material is answered from evidence, and short enough when no
-inapplicable section was added to look complete. Detail enforcement comes from
-semantic completeness (boundaries, mechanisms, failures, invariants, runtime
-scenarios, quality drivers), never from a minimum length.
+Specialized architecture documents keep their own contracts and templates:
+AI integration, persistence, data flow, state, lifecycle, networking,
+triggers/jobs, model lifecycle, platform integration. Each applies this frame
+where relevant to its subject. The completeness questions replace word-count
+discipline. A document is deep enough when every material question is answered
+from evidence. It is short enough when no inapplicable section was added to
+look complete. Detail comes from semantic completeness (boundaries, mechanisms,
+failures, invariants, runtime scenarios, quality drivers), never from a minimum
+length.

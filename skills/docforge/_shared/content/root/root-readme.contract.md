@@ -1,36 +1,35 @@
 # `root-readme`
 
-**Reader question** — "What does this repository deliver, does it fit what I need, and how do I get a first result?"
+**Reader question** — "What is this repository, and where is its documentation?"
 
 | Mode | Depth | Shape |
 |---|---|---|
 | Orientation | orientation | answer-first |
 
-The governing claim — what this delivers and whether it fits — comes before any setup detail; a runnable quick start makes that claim checkable.
+A pitch and a pointer: one sentence on what this delivers and for whom, then one link into the documentation index. A document the index routes to owns every other fact a newcomer wants.
 
 ## Must present
 
 | # | Element | At | Done wrong |
 |---|---|---|---|
-| 1 | What this repository delivers and who it's for, as a decision a prospective reader can act on | L0 | a feature list with no stated audience |
-| 2 | One runnable quick start, verified, before any environment or prerequisite detail | L1 | a quick start that requires reading setup first to run |
-| 3 | Capabilities described as outcomes, and meaningful boundaries named honestly | L1 | a capability claimed with no evidence, or a limitation left unstated |
-| 4 | A routing table sending each reader type to the document that owns their next question | L2 | the README trying to answer every question itself |
-| 5 | Environment choices, prerequisites, and recovery, linked out rather than inlined | L3 | the quick start growing into a second setup guide |
+| 1 | What this repository delivers and who it's for, in one pitch sentence a prospective reader can act on | L0 | a feature list with no stated audience |
+| 2 | One link to the documentation index, `docs/README.md` (the routing table itself only when the fact ledger makes this file its fallback) | L1 | a second routing table, or links that bypass the index |
+| 3 | The licence, linked to the licence file, when one exists | L3 | a licence named with no licence file in the repository |
 
 ## Keep out
 
 | Not here | Lives in |
 |---|---|
-| Deep architecture | `arch_high_level` |
+| The product's capabilities, listed or described | `product_overview` |
+| Non-goals and boundaries | `product_overview` |
+| A quick-start command block | `quickstart` |
 | Full setup procedure (environment choices, prerequisites, recovery) | `setup_guide` |
-| An unverified status, owner, support channel, command, or link | nowhere — omit unknown operational metadata rather than presenting a placeholder as fact |
+| Deep architecture | `arch_high_level` |
 | The complete reader-question routing table | `docs_index` |
+| An unverified status, owner, support channel, command, or link | nowhere — omit unknown operational metadata instead of presenting a placeholder as fact |
 
 ## Owns / links
 
 | Owns | Links to | Because |
 |---|---|---|
-| Purpose, audience, verified quick start, routing | `quickstart` | the under-a-minute verified first result is owned there |
-| — | `setup_guide` | linked when the quick start would need environment choices, prerequisites, or recovery |
-| — | `docs_index` | the documentation index owns the complete reader-question routing table |
+| The one-sentence pitch: what this delivers and for whom | `docs_index` | the documentation index owns routing to every reader question, including capabilities, quick start, and setup |

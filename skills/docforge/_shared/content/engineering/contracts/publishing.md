@@ -28,4 +28,4 @@
 | Owns | Links to | Because |
 |---|---|---|
 | Artifact identity, gates, publish mechanics, rollback/deprecate | `release_guide` | the project's release procedure is owned there |
-| What was published | `changelog` | the record is owned there, linked never restated |
+| What was published | `changelog` | the record is owned there; link, never restate |

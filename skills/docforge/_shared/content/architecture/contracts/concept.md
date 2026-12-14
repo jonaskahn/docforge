@@ -14,7 +14,7 @@ The concept's responsibility is the governing claim, named in one sentence befor
 |---|---|---|---|
 | 1 | The concept and the responsibility it owns, in one sentence | L0 | opening with the class that implements it instead of the responsibility |
 | 2 | What it models and its lifecycle/states, every state named before any is explained | L1 | one state explained fully while its siblings are still unnamed |
-| 3 | Invariants stated as rules that must always hold, not descriptions of current behavior | L2 | an invariant asserted for a concept that never actually transitions |
+| 3 | Invariants stated as rules that must always hold, not descriptions of current behavior | L2 | an invariant asserted for a concept that never transitions |
 | 4 | Relationships and the boundary where a neighbouring concept takes over | L2 | a neighbouring concept's own invariants folded into this one |
 | 5 | The failure boundary: what this concept guarantees will not happen, and what it does not protect against | L2 | a lifecycle asserted for a concept that never transitions |
 | 6 | Where it lives | L3 | a symbol-by-symbol implementation tour |

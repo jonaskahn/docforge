@@ -8,7 +8,7 @@
 
 _Aliased with: `localization` (same content contract)._
 
-Full coverage means every WCAG success-criteria area has a row, including the ones not yet verified — never omitted because they weren't reviewed.
+Full coverage: every WCAG success-criteria area has a row, including areas not yet verified. Never omit an area because it was not reviewed.
 
 ## Must present
 
@@ -31,4 +31,4 @@ Full coverage means every WCAG success-criteria area has a row, including the on
 | Owns | Links to | Because |
 |---|---|---|
 | The conformance claim: target level, per-area results, verification method | `po_features` | each supported interaction belongs to a feature owned there |
-| Unverified areas and unresolved gaps | `limitations` | limits are listed and linked to their owner rather than buried here |
+| Unverified areas and unresolved gaps | `limitations` | list limits and link them to their owner, not bury them here |

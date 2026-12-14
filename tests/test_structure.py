@@ -102,7 +102,6 @@ class SkillContentTests(unittest.TestCase):
         for question in (
             "Goal or action",
             "Documentation layout",
-            "Target readers",
             "Documentation tier",
             "Repository profiles",
             "Output audience",
@@ -130,10 +129,9 @@ class SkillContentTests(unittest.TestCase):
         self.assertIn("explicit confirmation before reconciling", intake)
         self.assertIn("Business analysts (BA)", intake)
         self.assertIn("Product owners (PO)", intake)
-        self.assertIn("Coding agents", intake)
+        self.assertNotIn("Coding agents", intake)
         self.assertIn("all six", intake)
         self.assertIn("never drop BA/PO from the", intake)
-        self.assertIn("never add Coding agents to it", intake)
         self.assertIn("`/docforge-revise flow`", intake)
         self.assertIn("Auto-accept (permissionless)", intake)
         self.assertIn("mode-only follow-up", intake)
@@ -211,189 +209,44 @@ class SkillContentTests(unittest.TestCase):
         self.assertIn("only candidate —", intake)
         self.assertIn('keep the "these are weak candidates"', intake)
 
-    def test_permanent_agent_context_isolation_is_stated_everywhere_it_binds(self) -> None:
-        """Agent outputs stand alone permanently, may deliberately duplicate
-        facts, and never participate in generated-document navigation."""
-        rules = compact_whitespace((SHARED_ROOT / "rules.md").read_text(encoding="utf-8"))
-        self.assertIn(
-            "Agent-context outputs are the deliberate exception: each is self-contained "
-            "and may duplicate facts, but contains zero documentation references",
-            rules,
-        )
-        self.assertIn(
-            "Generated non-agent documents never link or mention agent-context outputs.",
-            rules,
-        )
-
-        composition = compact_whitespace(
-            (SHARED_ROOT / "references" / "document-composition.md").read_text(encoding="utf-8")
-        )
-        self.assertIn(
-            "Every generated agent-context output directly contains the facts needed for "
-            "its own reader question. It may duplicate a fact from another output or from "
-            "human-facing documentation when that duplication makes the output independently useful.",
-            composition,
-        )
-        self.assertIn("The boundary is zero-reference isolation in both directions.", composition)
-        self.assertIn("Agent-context outputs are exempt from this no-duplication rule", composition)
-        self.assertIn(
-            "Agent-context compact sections retain their explicit duplication exception and "
-            "zero-reference isolation.",
-            composition,
-        )
-
-        quality = compact_whitespace(
-            (SHARED_ROOT / "references" / "quality-bar.md").read_text(encoding="utf-8")
-        )
-        self.assertIn("agent-context outputs contain no documentation references of any kind", quality)
-        self.assertIn(
-            "The two root kernels are complete self-contained duplicates rather than a redirect chain.",
-            quality,
-        )
-        self.assertIn("Self-contained agent-context duplication is allowed.", quality)
-        self.assertIn("`agent-context outbound`", quality)
-        self.assertIn("`agent-context leak`", quality)
-
-        profile = compact_whitespace(
-            (SHARED_ROOT / "references" / "profiles" / "audience-coding-agents.md").read_text(
-                encoding="utf-8"
-            )
-        )
-        self.assertIn(
-            "Every generated output is permanently self-contained and independently useful "
-            "for its own reader question.",
-            profile,
-        )
-        self.assertIn(
-            "The profile may repeat evidence-backed facts across outputs to preserve that property.",
-            profile,
-        )
-        self.assertIn("## Permanent isolation", profile)
-
-        intake = compact_whitespace(
-            (SHARED_ROOT / "workflows" / "intake.md").read_text(encoding="utf-8")
-        )
-        self.assertIn(
-            "Every agent-context output is self-contained and contains zero documentation references, "
-            "regardless of whether human documentation exists now or is added later.",
-            intake,
-        )
-
-        revision = compact_whitespace(
-            (SHARED_ROOT / "workflows" / "revision.md").read_text(encoding="utf-8")
-        )
-        self.assertIn(
-            "Agent-context isolation never changes with scope. Outputs remain self-contained and "
-            "zero-reference whether revised alone, alongside human-facing documentation, or after "
-            "the selected area set changes.",
-            revision,
-        )
-        self.assertIn("without a conversion prompt", revision)
-
-        validation = compact_whitespace(
-            (SHARED_ROOT / "workflows" / "validation.md").read_text(encoding="utf-8")
-        )
-        self.assertIn("every agent-context output contains zero documentation references", validation)
-        self.assertIn(
-            "no generated non-agent document mentions an agent-context output",
-            validation,
-        )
-        self.assertIn("`agent-context outbound` and `agent-context leak`", validation)
-
-        docs_tree = compact_whitespace(
-            (SHARED_ROOT / "references" / "docs-tree.md").read_text(encoding="utf-8")
-        )
-        self.assertIn(
-            "Every agent-context output is self-contained and sits outside generated documentation "
-            "navigation: no generated document links or refers to it, and it contains no documentation "
-            "reference itself.",
-            docs_tree,
-        )
-        index_instruction = compact_whitespace(
-            (SHARED_ROOT / "content" / "shared" / "folder-index.instruction.md").read_text(
-                encoding="utf-8"
-            )
-        )
-        self.assertIn(
-            "Agent-context outputs are permanently isolated and must never be linked or mentioned "
-            "by a generated non-agent document.",
-            index_instruction,
-        )
-
-        for text in (rules, composition, quality, profile, intake, revision, validation):
-            for obsolete in (
-                "agent_context_mode",
-                "agent-context mode",
-                "agent-mode",
-                "project.agent_context.mode",
-            ):
-                self.assertNotIn(obsolete, text)
-            self.assertNotRegex(
-                text,
-                r"(?i)(?:[`*]{1,2})?(?:linked|standalone)(?:[`*]{1,2})?\s+"
-                r"(?:agent-context\s+)?mode\b",
-            )
-
-    def test_coding_agent_profile_documents_compact_layout_and_requires_semantics(self) -> None:
-        """Compact folds seven topic views into docs/agents.md while four fixed
-        host outputs keep their own locations; and `requires` gates
-        evidence, not selection, so a capability-less view is selected and then
-        skipped rather than never appearing."""
-        profile = (SHARED_ROOT / "references" / "profiles" / "audience-coding-agents.md").read_text(encoding="utf-8")
-        prose = compact_whitespace(profile)
-        self.assertIn("Compact layout combines the seven topic views into one file.", prose)
-        self.assertIn("The tooling-owned root and local configuration outputs never fold:", prose)
-        compact_start = profile.index("Compact layout combines the seven topic views")
-        compact_end = profile.index("`CLAUDE.local.md` is added", compact_start)
-        compact_layout = profile[compact_start:compact_end]
-        for path in ("AGENTS.md", "CLAUDE.md", "CLAUDE.local.md", ".claude/settings.json"):
-            self.assertIn(path, compact_layout)
-        self.assertIn("docs/agents.md", compact_layout)
-        self.assertIn("The compact form presents those same seven topics in that order.", prose)
-        self.assertIn("`requires` gates evidence, not selection.", prose)
-        self.assertIn("## Permanent isolation", profile)
-
-    def test_intake_asks_target_readers_in_turn_one(self) -> None:
-        """The reader pick decides whether the agent-context group exists at
-        all, so it belongs beside Layout in Turn 1 — and the Turn-2 audience
-        control never re-asks it. The old twelve-group areas multi-select must
-        not survive."""
+    def test_agent_output_surface_is_gone_from_the_skill(self) -> None:
+        """Docforge 2.28 writes documentation for human readers only: the reader
+        pick, vendor fan-out, agent gate, and agent-only rules are removed. Only
+        the graph-provider safety rule and the notes that existing agent files
+        are ignored still name agent files."""
+        self.assertFalse((SHARED_ROOT / "references" / "profiles" / "audience-coding-agents.md").exists())
+        self.assertFalse((SHARED_ROOT / "content" / "agent-context").exists())
         intake = (SHARED_ROOT / "workflows" / "intake.md").read_text(encoding="utf-8")
-        prose = compact_whitespace(intake)
-        self.assertIn("**Target readers.**", intake)
-        turn_two = intake.index("### Turn 2 — Scope")
-        self.assertLess(intake.index("**Target readers.**"), turn_two)
-        self.assertNotIn("**Documentation areas.**", intake)
-        self.assertNotIn("Pick areas", intake)
-        # The three reader picks and their consequences.
-        self.assertIn("**Both** (recommended)", intake)
-        self.assertIn("**AI coding agents**", intake)
-        self.assertIn("**Human readers**", intake)
-        # Coding agents is decided here and never re-offered in Turn 2; the
-        # audience control states the pick as a baseline fact.
-        self.assertIn("lists the six reader audiences only and reports the pick", prose)
-        self.assertIn("Coding agents: included (from your reader choice)", intake)
-        self.assertIn("Coding agents: not generated", intake)
-        # The pick maps to init flags exactly — the single canonical mapping
-        # lives in planning.md (the init owner), never restated in intake.
         planning = (SHARED_ROOT / "workflows" / "planning.md").read_text(encoding="utf-8")
-        self.assertIn("**Target readers → init flags**", planning)
-        self.assertIn("`--group agent-context --audience coding-agents`", planning)
-        self.assertIn('project.groups: ["agent-context"]', planning)
-        self.assertIn("Never pass `--group agent-context`", planning)
-        # Tier becomes a fact when the agent-only scope makes it a no-op.
-        self.assertIn("Tier is reported as a fact when the pick is `AI coding agents`.", prose)
+        revision = (SHARED_ROOT / "workflows" / "revision.md").read_text(encoding="utf-8")
+        flags = (SHARED_ROOT / "flags.md").read_text(encoding="utf-8")
+        help_text = (SHARED_ROOT / "help.md").read_text(encoding="utf-8")
+        rules = compact_whitespace((SHARED_ROOT / "rules.md").read_text(encoding="utf-8"))
+        for text in (intake, planning, revision, flags, help_text):
+            self.assertNotIn("Target readers", text)
+            self.assertNotIn("Vendor fan-out", text)
+            self.assertNotIn("Agent-context selection gate", text)
+            self.assertNotIn("--vendor", text)
+            self.assertNotIn("coding-agents", text)
+        self.assertNotIn("Agent-context outputs", rules)
         self.assertIn(
-            "Every agent-context output is self-contained and contains zero documentation references, "
-            "regardless of whether human documentation exists now or is added later.",
-            prose,
+            "State a fact once in the document whose reader question owns it; link from others.",
+            rules,
         )
-        self.assertIn("Target readers: Both", prose)
-        # The removed multi-select's machinery must not survive: no root-file
-        # opt-in rule, no audience pre-check, no --groups rendering.
-        self.assertNotIn("Root files are opt-in", intake)
-        self.assertNotIn("pre-checks the audiences", intake)
-        self.assertNotIn("query_catalog.{py,js} --groups", intake)
+        hits = []
+        for path in sorted(SHARED_ROOT.rglob("*.md")):
+            if "runtime" in path.relative_to(SHARED_ROOT).parts[:1]:
+                continue
+            text = path.read_text(encoding="utf-8")
+            if "AGENTS.md" in text or "CLAUDE.md" in text:
+                hits.append(path.relative_to(SHARED_ROOT).as_posix())
+        self.assertEqual(
+            hits,
+            ["references/docs-tree.md", "references/graph/graph-sources.md", "workflows/validation.md"],
+        )
+        for rel in ("references/docs-tree.md", "workflows/validation.md"):
+            note = compact_whitespace((SHARED_ROOT / rel).read_text(encoding="utf-8"))
+            self.assertIn("left on disk untouched and ignored", note, rel)
 
     def test_revise_area_is_a_work_filter_not_a_scope_change(self) -> None:
         """Passing `--group` to reconcile for an `<area>` revise would nominate
@@ -406,15 +259,7 @@ class SkillContentTests(unittest.TestCase):
         self.assertIn("`<area>` is a **transient work filter**", prose)
         # `flow` is the pipeline keyword, never a group name.
         self.assertIn("`flow` and `flows` are **reserved**", prose)
-        self.assertIn("### Agent-context revision", revision)
-        self.assertIn("Agent-context isolation never changes with scope.", prose)
-        self.assertIn("Outputs remain self-contained and zero-reference", prose)
-        self.assertIn("without a conversion prompt", prose)
-        self.assertIn(
-            "Standard and compact layout switches remain content-preserving under the normal "
-            "split/merge mechanics.",
-            prose,
-        )
+        self.assertNotIn("### Agent-context revision", revision)
         self.assertNotIn("### Agent-context mode change", revision)
         for obsolete in ("agent_context_mode", "agent-mode", "--decision convert"):
             self.assertNotIn(obsolete, revision)
@@ -657,29 +502,30 @@ class SkillContentTests(unittest.TestCase):
         """scaffold_docs --audit has no scope filter, so a targeted revise
         that deliberately leaves pre-existing findings must complete on a
         baseline-diffed gate rather than exit zero -- and the dashboard's
-        existing blocked-findings contract absorbs the rest."""
+        existing blocked-findings contract absorbs the rest. Run completion is
+        owned by validation.md; revision.md only links to it."""
         revision = (SHARED_ROOT / "workflows" / "revision.md").read_text(encoding="utf-8")
         prose = compact_whitespace(revision)
         self.assertIn(
-            "completes on a baseline-diffed gate, not exit zero", prose
+            'finish the run exactly as [`validation.md`](validation.md) "Completion criteria"', prose
         )
-        self.assertIn("no scope filter", prose)
-        self.assertIn(
-            "no finding absent from the baseline", prose
-        )
-        self.assertIn("A finding this run introduced always blocks it.", prose)
-        self.assertIn(
-            "A structural run keeps the exit-zero requirement.", prose
-        )
-        self.assertIn(
-            "**Dashboard completion follows the blocked-findings contract.**", prose
-        )
+        self.assertIn("including the targeted revise's baseline-diffed gate", prose)
+        self.assertIn("once before writing (the baseline) and once after", prose)
         validation = (SHARED_ROOT / "workflows" / "validation.md").read_text(encoding="utf-8")
         vprose = compact_whitespace(validation)
         self.assertIn("**A targeted revise**", validation)
         self.assertIn("no scope filter", vprose)
         self.assertIn(
             "introduce nothing absent from a baseline run", vprose
+        )
+        self.assertIn("a finding this run introduced always blocks it.", vprose)
+        self.assertIn(
+            "A structural revise (no task clause) keeps the exit-zero requirement above unchanged.",
+            vprose,
+        )
+        self.assertIn("**Blocked by findings**", vprose)
+        self.assertIn(
+            "A targeted run blocked by a **baseline** finding completes the same way.", vprose
         )
 
     def test_planning_workflow_never_writes_against_stale_tree(self) -> None:
@@ -971,7 +817,7 @@ class SkillContentTests(unittest.TestCase):
         self.assertIn(f"to manifest {current} / provenance {provenance}", tools)
         self.assertIn(f"to {current} / provenance {provenance}", revision)
         self.assertIn(f"auto-migrated to {current}", dashboard)
-        self.assertIn(f"require a manifest {current} (or", dashboard)
+        self.assertIn(f"read a manifest 3.1–{current} as it", dashboard)
         # The stale forms each drift round produced must never return.
         self.assertNotIn("version-3.5", writing)
         self.assertNotIn("to 3.7 / 2.1", tools)
@@ -983,8 +829,8 @@ class SkillContentTests(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn(
-            f"bumps the manifest from `3.8` / `3.7` / `3.6` / `3.5` /\n"
-            f"`3.4` / `3.3` (or `3.2` / `3.1` / `3.0`) to `{current}`",
+            f"`3.10` / `3.9` / `3.8` / `3.7` / `3.6` / `3.5` / `3.4` / `3.3` (or `3.2` /\n"
+            f"`3.1` / `3.0`) to `{current}`",
             provenance_ref,
         )
         self.assertIn(f"rewrites convertible frontmatter to YAML {provenance}", provenance_ref)
@@ -1041,7 +887,7 @@ class SkillContentTests(unittest.TestCase):
         # single owner the four drifted copies were consolidated into.
         self.assertIn("## Flag → gate matrix", flags)
         self.assertIn("Architecture-pack gate", flags)
-        self.assertIn("Agent-context selection gate", flags)
+        self.assertNotIn("Agent-context selection gate", flags)
 
     def test_working_depth_and_subsystem_contracts_are_wired(self) -> None:
         """The working target depth and the subsystem deep-dive records are
@@ -1102,24 +948,47 @@ class SkillContentTests(unittest.TestCase):
 
     def test_completion_requires_dashboard_start_and_reported_url(self) -> None:
         """A run is complete only when the dashboard was started and its URL
-        reported; both entrypoints carry the completion contract, not just
-        the validation workflow."""
-        rules = (SHARED_ROOT / "rules.md").read_text(encoding="utf-8")
-        self.assertIn("started and its URL reported in the final response", rules)
-        self.assertIn("`--plan-only` and\n`--no-dashboard`", rules)
-        self.assertIn("never silently skipped", rules)
-        revision = (SHARED_ROOT / "workflows" / "revision.md").read_text(encoding="utf-8")
-        self.assertIn("## Completion", revision)
-        self.assertIn("whole-tree gate and the dashboard auto-serve step exactly as a fresh-start", revision)
-        for skill in (
-            ROOT / "skills" / "docforge" / "SKILL.md",
-            ROOT / "skills" / "docforge-revise" / "SKILL.md",
+        reported, or an exemption applied and was stated. validation.md owns
+        run completion and every dashboard exemption; rules.md, both
+        entrypoints, and revision.md carry a link to it, not a restatement."""
+        validation = (SHARED_ROOT / "workflows" / "validation.md").read_text(encoding="utf-8")
+        vprose = compact_whitespace(validation)
+        self.assertIn("**Started** — the URL is reported in the final response.", vprose)
+        self.assertIn("an unstated dashboard is never silently skipped, in any layout", vprose)
+        self.assertIn("This is the single list of dashboard exemptions", vprose)
+        for exemption in (
+            "**Never under `--plan-only`**",
+            "**Skip when the invocation included `--no-dashboard`**",
+            "**A bare `/docforge-revise` never starts the dashboard**",
+            "**Node.js 22+ / npm unavailable, or preflight fails**",
+            "**Blocked by findings**",
+            "**Compact layout offers instead of serves**",
         ):
-            text = skill.read_text(encoding="utf-8")
+            self.assertIn(exemption, vprose)
+        # The compact offer's answer is taken on the user's next turn.
+        self.assertIn("The user's answer arrives on their **next turn**", vprose)
+        self.assertIn("never inside this run", vprose)
+        link = '[`workflows/validation.md`](workflows/validation.md) "Completion criteria"'
+        rules = compact_whitespace((SHARED_ROOT / "rules.md").read_text(encoding="utf-8"))
+        self.assertIn(link, rules)
+        self.assertNotIn("compact layout", rules)
+        revision = compact_whitespace(
+            (SHARED_ROOT / "workflows" / "revision.md").read_text(encoding="utf-8")
+        )
+        self.assertIn("## Completion", revision)
+        self.assertIn('"Completion criteria" and "Dashboard auto-serve" define', revision)
+        for skill, prefix in (
+            (ROOT / "skills" / "docforge" / "SKILL.md", "./_shared"),
+            (ROOT / "skills" / "docforge-revise" / "SKILL.md", "../docforge/_shared"),
+        ):
+            text = compact_whitespace(skill.read_text(encoding="utf-8"))
             self.assertIn("## Completion", text)
-            self.assertIn("dashboard has been started", text)
-            self.assertIn("URL reported in the final response", text)
-            self.assertIn("Never finish a run with the docs", text)
+            self.assertIn(
+                f'[`{prefix}/workflows/validation.md`]({prefix}/workflows/validation.md) '
+                '"Completion criteria" and "Dashboard auto-serve" define it',
+                text,
+            )
+            self.assertNotIn("compact layout", text.lower())
 
     def test_dashboard_failure_requests_revision_before_open(self) -> None:
         """A failed dashboard build is never opened; the user is asked to
@@ -1183,6 +1052,16 @@ class SkillContentTests(unittest.TestCase):
         )
         help_text = (SHARED_ROOT / "help.md").read_text(encoding="utf-8")
         self.assertIn("`scan` (read-only diagnostics", help_text)
+        # Which findings block is one list, in dashboard.md; every other
+        # file links there rather than carrying its own (drifting) subset.
+        self.assertIn("**Blocking findings** — this is the one list", workflow)
+        for kind in ("`metadata`", "`broken_link`", "`route_plan`", "`invalid_mermaid`"):
+            self.assertIn(kind, workflow[workflow.index("**Blocking findings**"):])
+        self.assertIn('"Scan: you should revise again"', thin_prose)
+        revision = (SHARED_ROOT / "workflows" / "revision.md").read_text(encoding="utf-8")
+        for text in (thin, help_text, revision):
+            self.assertNotIn("invalid_mermaid", text)
+            self.assertNotIn("`route_plan`", text)
 
     def test_dashboard_legacy_manifest_gate(self) -> None:
         """A legacy manifest (any pre-3.0 version) is auto-migrated by
@@ -1267,8 +1146,8 @@ class SkillContentTests(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("/docforge", readme)
         self.assertIn("Intake asks scope in two short turns", readme)
-        self.assertIn("target readers", readme)
-        self.assertIn("Human, AI coding agents, or Both", readme)
+        self.assertNotIn("target readers", readme)
+        self.assertIn("documentation for human readers only", readme)
         self.assertIn("waits for your confirm before", readme)
         self.assertIn("grounded in the actual source", readme)
 
@@ -1536,6 +1415,136 @@ class RuntimeReadmeTests(unittest.TestCase):
             result = run(runtime, "validate_metadata")
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+
+
+class RuleOwnershipTests(unittest.TestCase):
+    """Each rule has exactly one owner file; every other file links to it."""
+
+    def read(self, *parts: str) -> str:
+        return compact_whitespace((SHARED_ROOT.joinpath(*parts)).read_text(encoding="utf-8"))
+
+    def test_flags_md_owns_every_flag_including_dashboard_flags(self) -> None:
+        flags = self.read("flags.md")
+        self.assertIn("This file owns **every** skill flag of all three entrypoints", flags)
+        self.assertIn("## `/docforge-dashboard`", flags)
+        for row in ("| `--force` |", "| `--no-open` |", "| `--port N` |"):
+            self.assertIn(row, flags)
+        # revision.md keeps no flag table of its own.
+        revision = self.read("workflows", "revision.md")
+        self.assertNotIn("| Flag | Effect on revise |", revision)
+        self.assertIn("Every flag, including its revise-specific effect", revision)
+        dashboard = self.read("workflows", "dashboard.md")
+        self.assertIn('is defined in [`flags.md`](../flags.md) "`/docforge-dashboard`"', dashboard)
+        thin = compact_whitespace(
+            (ROOT / "skills" / "docforge-dashboard" / "SKILL.md").read_text(encoding="utf-8")
+        )
+        self.assertNotIn("| Flag | Effect |", thin)
+        # help.md keeps one-line rows and links each table to flags.md.
+        help_text = (SHARED_ROOT / "help.md").read_text(encoding="utf-8")
+        self.assertEqual(3, help_text.count("Full definitions: [`flags.md`](flags.md)."))
+        for line in help_text.splitlines():
+            if line.startswith("| `--"):
+                self.assertLess(len(line), 120, line)
+
+    def test_plan_only_has_one_rule_for_what_it_writes(self) -> None:
+        flags = self.read("flags.md")
+        self.assertIn("### `--plan-only` writes", flags)
+        self.assertIn("**`--plan-only` writes metadata, never a document body.**", flags)
+        self.assertIn("one placeholder stub `.md` per main-priority standalone flow", flags)
+        link = '"`--plan-only` writes"'
+        self.assertIn(link, self.read("workflows", "planning.md"))
+        intake = self.read("workflows", "intake.md")
+        self.assertIn(link, intake)
+        self.assertNotIn("shows no placeholder documents", intake)
+        readme = compact_whitespace((ROOT / "README.md").read_text(encoding="utf-8"))
+        self.assertIn("`--plan-only` (metadata only, no document bodies)", readme)
+
+    def test_no_dashboard_scope_excludes_the_dashboard_skill(self) -> None:
+        readme = compact_whitespace((ROOT / "README.md").read_text(encoding="utf-8"))
+        self.assertIn("`--no-dashboard` (`/docforge` and `/docforge-revise` only)", readme)
+        self.assertIn("`--no-dashboard` and `--research` do not apply to `/docforge-dashboard`", self.read("flags.md"))
+
+    def test_revise_migrates_before_any_question(self) -> None:
+        skill = compact_whitespace(
+            (ROOT / "skills" / "docforge-revise" / "SKILL.md").read_text(encoding="utf-8")
+        )
+        self.assertIn("Migration runs first on every path, with no confirmation.", skill)
+        self.assertIn("Before any detection or writing, every scoped revise stops and asks first", skill)
+        self.assertNotIn("Before any migration", skill)
+        self.assertNotIn("the full two-turn question pack", skill)
+
+    def test_targeted_revise_lists_every_question_that_can_fire(self) -> None:
+        revision = self.read("workflows", "revision.md")
+        self.assertIn("### What a targeted revise asks", revision)
+        self.assertNotIn("asks at most three things", revision)
+        self.assertIn("Only two questions are standing — the only ones that can fire on every targeted revise", revision)
+        for question in (
+            "**Execution mode**",
+            "**Confirmation of the annotated plan tree**",
+            "**\"Just `<task>`, or a full structural refresh?\"**",
+            "**The baseline choice**",
+            "**\"Which documents?\"**",
+            "**One re-opened-gate question per gate**",
+        ):
+            self.assertIn(question, revision)
+
+    def test_research_policy_is_asked_once_per_run(self) -> None:
+        planning = self.read("workflows", "planning.md")
+        self.assertIn("The policy is asked **once per run**", planning)
+        self.assertIn("it never asks again", planning)
+        self.assertNotIn("the user has since changed their answer", planning)
+        flow = compact_whitespace(
+            (SHARED_ROOT / "references" / "graph" / "flow-derivation.md").read_text(encoding="utf-8")
+        )
+        self.assertIn("shown as already recorded and never asked again", flow)
+        self.assertNotIn("the explicitly authorized research policy with", flow)
+
+    def test_unmanaged_triage_is_a_turn_two_question_with_a_separate_move(self) -> None:
+        intake = self.read("workflows", "intake.md")
+        self.assertIn("This section is the one owner of what each turn contains", intake)
+        self.assertNotIn("no intake control", intake)
+        self.assertIn("its per-file choice is a Turn 2 question", intake)
+        revision = self.read("workflows", "revision.md")
+        self.assertIn("the per-file keep/archive choice is a Turn 2 question", revision)
+        self.assertIn("keeps its own separate approval", revision)
+        self.assertNotIn("not a separate stop after it", revision)
+        for skill in ("docforge", "docforge-revise"):
+            text = compact_whitespace((ROOT / "skills" / skill / "SKILL.md").read_text(encoding="utf-8"))
+            self.assertIn('"Turn structure"', text)
+        self.assertIn('"Turn structure"', self.read("ownership.md"))
+
+    def test_load_order_is_owned_by_skill_md_only(self) -> None:
+        for path in (SHARED_ROOT / "ownership.md", SHARED_ROOT / "README.md",
+                     SHARED_ROOT / "workflows" / "README.md"):
+            text = path.read_text(encoding="utf-8")
+            self.assertIn("SKILL.md#load-order", text, path)
+            self.assertNotIn("Always-load policy", text, path)
+        for command in (ROOT / "commands").glob("*.md"):
+            self.assertIn('"Load order" section', command.read_text(encoding="utf-8"), command)
+        self.assertNotIn("Always load with either skill entrypoint", self.read("rules.md"))
+
+    def test_single_owners_for_stop_test_staleness_and_completion(self) -> None:
+        ownership = (SHARED_ROOT / "ownership.md").read_text(encoding="utf-8")
+        self.assertEqual(1, ownership.count("- [`references/docs-tree.md`]"))
+        self.assertIn("the altitude vocabulary (L0–L3) and the stop test", compact_whitespace(ownership))
+        self.assertNotIn("completeness rule, and stop test", compact_whitespace(ownership))
+        self.assertIn("the only staleness owner", compact_whitespace(ownership))
+        validation = self.read("workflows", "validation.md")
+        self.assertNotIn("Owns: staleness checks", validation)
+        self.assertIn('"Staleness results"', validation)
+        self.assertNotIn("- `FRESH` —", validation)
+        audit = self.read("references", "document-audit.md")
+        self.assertIn("This file owns **per-document** completion", audit)
+        quality = self.read("references", "quality-bar.md")
+        self.assertIn("Completion is not owned here", quality)
+
+    def test_dashboard_scan_and_status_never_migrate(self) -> None:
+        dashboard = self.read("workflows", "dashboard.md")
+        self.assertIn("none of them upgrades a 3.x manifest", dashboard)
+        self.assertNotIn("upgraded in place by", dashboard)
+        self.assertNotIn("older 3.x shapes auto-migrate", dashboard)
+        help_text = self.read("help.md")
+        self.assertIn("`scan`/`status` never migrate", help_text)
 
 if __name__ == "__main__":
     unittest.main()

@@ -15,9 +15,9 @@ docs/product/business-analyst/
 └── requirements-traceability.md
 ```
 
-The dry-run plan must show all four paths and identify the three substantive
+The dry-run plan must show all four paths and mark the three substantive
 documents as `flow_graph` consumers. The profile does not make unrelated
-spine or agent documents depend on a flow graph.
+spine documents depend on a flow graph.
 
 ## Content ownership
 
@@ -37,7 +37,7 @@ Present each discovered flow in language a domain expert recognizes:
 - link to the canonical dynamic document under `docs/flows/`.
 
 The canonical dynamic flow owns technical sequence and detailed failure
-paths. This BA view owns the business-language summary and must not paste raw
+paths. This BA view owns the business-language summary. It must not paste raw
 call chains.
 
 ### `business-rules.md`
@@ -52,19 +52,19 @@ effect against source.
 Map only evidenced requirements to owning rules/flows, implementation areas,
 verification, and current status. Preserve stakeholder wording when
 available. Use one typed external token for a missing external requirement
-identifier or wording; never invent a ticket.
+identifier or wording. Never invent a ticket.
 
 ## Evidence recipe
 
 Follow the evidence loop in [`source-analysis.md`](../source-analysis.md):
 
 1. Query native provider flows first (Understand Anything domain flows or
-   GitNexus Process nodes); if unavailable, use Docforge's provisional
+   GitNexus Process nodes). If unavailable, use Docforge's provisional
    derivation from the selected code graph.
 2. Confirm actors, branches, rules, exceptions, and outcomes in narrow source
    paths returned by the graph.
 3. Inspect tests for executable verification.
 4. Use existing requirements/tickets only when present in source or connected
    by the user.
-5. Add provenance per section; if flow evidence is not ready, these three
+5. Add provenance per section. If flow evidence is not ready, these three
    documents wait at `planned`.

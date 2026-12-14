@@ -6,7 +6,7 @@
 |---|---|---|
 | Explanation | deep-dive | coverage-matrix |
 
-Full coverage means every control × repo cell filled with a status, including repos not yet reviewed, not just the ones with a finding.
+Full coverage: every control × repo cell has a status, including repos not yet reviewed, not only those with a finding.
 
 ## Must present
 
@@ -20,7 +20,7 @@ Full coverage means every control × repo cell filled with a status, including r
 
 | Not here | Lives in |
 |---|---|
-| A finding that is really about one repository's internals | that repo's own `threat_model` |
+| A finding about one repository's internals | that repo's own `threat_model` |
 | Member-level detail that adds no cross-repo information | nowhere — omit it |
 
 ## Owns / links

@@ -6,7 +6,7 @@
 |---|---|---|
 | Explanation | deep-dive | answer-first |
 
-System boundaries come first, before the loading pipeline is traced in the order it actually happens.
+System boundaries come first. Then trace the loading pipeline in actual order.
 
 _Aliased with: `gameplay-systems` (same content contract)._
 
@@ -33,5 +33,5 @@ _Aliased with: `gameplay-systems` (same content contract)._
 | Owns | Links to | Because |
 |---|---|---|
 | System boundaries, scenes/assets, loading, save state, platform builds | `arch_high_level` | this is the deep-dive of the asset/scene block named there |
-| A platform-specific build difference | `platform_integration` | per-platform packaging/runtime detail is owned there; this document only notes that a difference exists |
-| A known loading shortcut | `tech_debt` | a fixable shortcut in the pipeline is tracked there, not silently normalized here |
+| A platform-specific build difference | `platform_integration` | per-platform packaging/runtime detail is owned there; only note here that a difference exists |
+| A known loading shortcut | `tech_debt` | a fixable pipeline shortcut is tracked there, not silently normalized here |

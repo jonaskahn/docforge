@@ -32,6 +32,6 @@ _Aliased with: `authentication`, `rate-limits` (same content contract)._
 
 | Owns | Links to | Because |
 |---|---|---|
-| The operation surface: method/path, request and response shapes, examples | `api_errors` | the shared response envelope is restated once there and linked per endpoint |
+| The operation surface: method/path, request and response shapes, examples | `api_errors` | the shared response envelope is stated once there; link it per endpoint |
 | A deprecated operation and its replacement | `api_versioning` | the deprecation policy is owned there |
-| Per-operation auth and rate-limit class | `api_authentication`, `api_rate_limits` | each contract is owned by its own document; this one carries the class as a column |
+| Per-operation auth and rate-limit class | `api_authentication`, `api_rate_limits` | each contract has its own document; this one carries the class as a column |

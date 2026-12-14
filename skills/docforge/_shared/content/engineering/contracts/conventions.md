@@ -13,7 +13,7 @@
 | 1 | Conventions grouped by dimension (code structure, error handling, testing, review) | lead | generic style advice with no repository evidence |
 | 2 | Each convention cited to the lint rule, CI check, or repeated pattern that enforces or demonstrates it | the table | "we use dependency injection" asserted with no constructor pattern shown |
 | 3 | The consequence of not following it (a failing lint rule, a rejected review), where one exists | the table | a real enforcement consequence left unstated, reading as a suggestion instead of a rule |
-| 4 | Ordered by how often a contributor collides with it | the table | ordering by adoption date instead |
+| 4 | Ordered by how often a contributor collides with it | the table | ordered by adoption date instead |
 
 ## Keep out
 

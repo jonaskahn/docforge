@@ -28,6 +28,6 @@ _Aliased with: `model-card` (same content contract)._
 
 | Owns | Links to | Because |
 |---|---|---|
-| Dataset lineage, training/evaluation, artifact lineage, inference, limitations, drift, ownership | `dataset` | dataset owns the training data's own identity/producers/consumers contract; this document owns the pipeline that consumes it |
+| Dataset lineage, training/evaluation, artifact lineage, inference, limitations, drift, ownership | `dataset` | dataset owns the training data's identity/producers/consumers contract; this document owns the pipeline consuming it |
 | Evaluation numbers, intended-use boundaries | `model_card` | this document owns the pipeline; the card owns the report |
-| A privacy boundary in the training or inference data | `data_handling` | data classification and handling is owned there, linked not restated |
+| A privacy boundary in the training or inference data | `data_handling` | data classification and handling is owned there; link, not restate |

@@ -10,7 +10,7 @@
 
 | # | Element | At | Done wrong |
 |---|---|---|---|
-| 1 | One entry per release: what changed for users, whether they must act | per entry | a commit claimed as delivered with no release evidence |
+| 1 | One entry per release, linked to its `changelog` entry: which features changed and whether users must act | per entry | the changelog's change list re-listed here; a commit claimed as delivered with no release evidence |
 | 2 | Which versions or clients are affected | per entry | compatibility, migration, security, or availability implications left implicit |
 | 3 | A link to the owner document when a reader needs more than a summary | per entry | procedure detail duplicated instead of linked |
 
@@ -19,12 +19,12 @@
 | Not here | Lives in |
 |---|---|
 | A refactor, test-only change, or dependency noise with no user-visible effect | nowhere — omit unless it materially changes behavior |
-| The released-version record itself | `changelog` |
+| The released-version record itself: version, date, and the list of user-visible changes | `changelog` |
 
 ## Owns / links
 
 | Owns | Links to | Because |
 |---|---|---|
-| Released user impact, version/date, compatibility implications | `changelog` | the released-version record is owned there |
+| Each release's user-facing framing: affected features, required action, affected versions | `changelog` | the version, date, and list of user-visible changes are owned there; link per entry |
 | Affected capabilities | `po_features` | each changed feature is owned there |
-| A compatibility or migration implication needing procedure depth | `api_versioning`, `migration` | the owning guide is linked, not summarized |
+| A compatibility or migration implication needing procedure depth | `api_versioning`, `migration` | link the owning guide, not summarize it |

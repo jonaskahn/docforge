@@ -15,16 +15,14 @@ they exist to be imported, not executed.
 - Planning manifest document actions → `plan`.
 - Linting documents → `illustration_metrics`,
   `markdown_fences`.
-- Checking that a human-facing document does not reference the agent-context
-  group → `agent_context`.
 - Classifying a source's drift (fresh / cosmetic / stale) → `evidence_hash`.
 - Building a source permalink from the declared repository base → `repo_identity`.
 - Extracting declared dependencies from package manifests → `manifest_deps`.
-- Naming special outputs that bypass normal provenance → `special_files`.
 - Classifying project scale (`small` / `medium` / `large`) and suggesting a
   layout → `scale`.
 - Upgrading a 1.1–1.3 flow index to 1.4 (shared by `flow_index` and
   `migrate_metadata`) → `flow_index_schema`.
+- Deciding whether a manifest document is a router (owns no fact) → `doc_roles`.
 - Deciding whether a symbol name, file path, or graph layer reads as an entry
   surface (shared by `flow_index` and the graph sources) → `entry_vocabulary`.
 
@@ -35,7 +33,6 @@ All are paired libraries (Python snake_case / JS camelCase exports).
 | Script | Purpose | Read-only? |
 |---|---|---|
 | `_util` | JSON/error/manifest helpers, `.docforge/.gitignore` and `tmp/`/`scratch/` cleanup | mixes — mutates `.docforge` state |
-| `agent_context` | Manifest-derived inbound and outbound agent-context isolation checks | yes |
 | `evidence_hash` | Raw/normalized/range-scoped blob hashing and fresh/cosmetic/stale classification | yes |
 | `illustration_metrics` | Enforce per-illustration Mermaid/ASCII complexity bounds per target depth | yes |
 | `manifest_deps` | Extract dependency names + own-package identities from manifests (9 ecosystems) | yes |
@@ -44,9 +41,9 @@ All are paired libraries (Python snake_case / JS camelCase exports).
 | `provenance_frontmatter` | Restricted-YAML provenance codec: parse, v1→v2 migration, hashing; `emit_yaml` remains only to build pre-migration test fixtures | yes |
 | `provenance_store` | Folder-mirrored JSON sidecar store: sidecar-first reads, entry writes, inline-to-sidecar moves | mixes — writes `.docforge/provenance/` and strips migrated frontmatter |
 | `repo_identity` | Declared repository web base, forge flavor, and pinned-commit permalink construction | yes |
-| `special_files` | Constants: special output names and their template sources | yes |
 | `flow_index_schema` | Flow-index schema versioning and the additive 1.1–1.3→1.4 upgrade, shared by the flows runtime and metadata migration | yes |
 | `entry_vocabulary` | Entry-surface vocabulary: entry/surface name regexes, entry path segments, and the graph-layer word list | yes |
+| `doc_roles` | `INDEX_TYPES` (router types), `COMPACT_TYPE`, `INACTIVE_STATUSES`, `is_router` / `isRouter`, shared by `scaffold_docs`, `duplicate_content`, and `fact_ledger` | yes |
 | `scale` | Three-way project scale classification from the existing inventory walk + confirmed profile count; suggests `compact`/`standard` layout | yes |
 
 ## Details
@@ -92,9 +89,6 @@ All are paired libraries (Python snake_case / JS camelCase exports).
 - `repo_identity` — `git_remote_url`, `head_commit`, `detect`, `detect_flavor`,
   `normalize`, `blob_url`, `identity_of(manifest)`. Line-anchor syntax differs
   per forge, so a self-hosted host's flavor is declared, never guessed.
-- `special_files` — `SPECIAL_DOC_OUTPUTS` (AGENTS.md, CLAUDE.md,
-  CLAUDE.local.md) and `SPECIAL_DOC_SOURCES` (agents-kernel.md, claude-md.md,
-  claude-local-md.md).
 - `flow_index_schema` — `FLOW_INDEX_VERSION` / `SUPPORTED_FLOW_INDEX_VERSIONS`,
   `upgrade_index(index)`: version bump plus the `summary.written` count,
   additive only; raises on unsupported versions.
@@ -130,12 +124,13 @@ commands. The `cli/` launcher pair mirrors `_util`, `provenance_frontmatter`,
 and `manifest_deps` for import compatibility only (no CLI behavior). Known
 consumers:
 
-- `documents/` — `_util`, `plan`, `special_files`, `provenance_frontmatter`,
+- `documents/` — `_util`, `plan`, `provenance_frontmatter`,
   `provenance_store`, `illustration_metrics`,
-  `markdown_fences`, `agent_context`, `repo_identity`.
+  `markdown_fences`, `repo_identity`, `doc_roles`.
 - `manifest/` — `_util`, `plan`, `provenance_frontmatter`, `provenance_store`,
-  `evidence_hash`, `flow_index_schema` (migration merges the flow ledger).
-- `validation/` — `_util`, `provenance_frontmatter`, `special_files`.
+  `evidence_hash`, `flow_index_schema` (migration merges the flow ledger),
+  `doc_roles` (the fact ledger).
+- `validation/` — `_util`, `provenance_frontmatter`.
 - `catalog/` — `manifest_deps` (via `detect_profiles`), `scale` (via
   `detect_profiles --emit-gate-pack`, lazily to avoid the import cycle).
 - `portfolio/` — `manifest_deps` (via `discover_child_repos`).

@@ -48,7 +48,6 @@ class ManifestSelectionTests(unittest.TestCase):
             ("shapes", "infrastructure-platform"),
             ("audiences", "business-analysts"),
             ("audiences", "product-owners"),
-            ("audiences", "coding-agents"),
         ]
         with tempfile.TemporaryDirectory() as tmp:
             for tier in ("spine", "diligence", "portfolio"):
@@ -60,11 +59,6 @@ class ManifestSelectionTests(unittest.TestCase):
                     paths = {doc["path"] for doc in load_manifest(repo)["documents"]}
                     for selected in paths:
                         if not selected.startswith(("docs/", "docs-portfolio/")):
-                            continue
-                        # Agent topics are deliberately index-free: a
-                        # docs/agents/README.md would duplicate the isolated
-                        # views instead of adding a human-facing parent.
-                        if selected.startswith("docs/agents/"):
                             continue
                         parent = str(Path(selected).parent).replace(os.sep, "/")
                         while parent not in ("docs", "docs-portfolio", "."):
@@ -115,7 +109,7 @@ class ManifestSelectionTests(unittest.TestCase):
             repo = Path(tmp)
             result = initialize(
                 "py", repo, "diligence",
-                audiences=("product-owners", "coding-agents"),
+                audiences=("product-owners",),
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             paths = {doc["path"] for doc in load_manifest(repo)["documents"]}
@@ -132,14 +126,14 @@ class ManifestSelectionTests(unittest.TestCase):
             (repo / ".docforge" / "tickets.json").write_text("[]\n", encoding="utf-8")
             result = initialize(
                 "py", repo, "diligence",
-                audiences=("product-owners", "coding-agents"),
+                audiences=("product-owners",),
             )
             self.assertNotEqual(result.returncode, 0)
             # This test is about conditional/dynamic selection, not layout —
             # force standard so a small fixture's auto-detected scale doesn't
             # fold `conventions` into the compact `docs/engineering.md`.
             result = run("py", "manage_manifest", "init", "--repo", str(repo), "--tier", "diligence",
-                         "--audience", "product-owners", "--audience", "coding-agents",
+                         "--audience", "product-owners",
                          "--layout", "standard", "--force")
             self.assertEqual(result.returncode, 0, result.stderr)
             paths = {doc["path"] for doc in load_manifest(repo)["documents"]}
@@ -173,15 +167,10 @@ class ManifestSelectionTests(unittest.TestCase):
             repo = Path(tmp)
             result = initialize(
                 "py", repo, "spine",
-                audiences=("business-analysts", "product-owners", "coding-agents"),
+                audiences=("business-analysts", "product-owners"),
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             docs = {doc["id"]: doc for doc in load_manifest(repo)["documents"]}
-            self.assertNotIn("flow_graph", docs["agents_architecture"]["requires"])
-            self.assertNotIn("flow_graph", docs["agents_patterns"]["requires"])
-            self.assertNotIn("flow_graph", docs["agents_testing"]["requires"])
-            self.assertIn("flow_graph", docs["agents_flow"]["requires"])
-            self.assertIn("flow_graph", docs["agents_glossary"]["requires"])
             self.assertIn("flow_graph", docs["ba_process_flows"]["requires"])
             self.assertIn("flow_graph", docs["ba_business_rules"]["requires"])
             self.assertIn("flow_graph", docs["ba_requirements"]["requires"])
@@ -194,7 +183,7 @@ class ManifestSelectionTests(unittest.TestCase):
             repo = Path(tmp)
             result = initialize(
                 "py", repo, "spine",
-                audiences=("business-analysts", "product-owners", "coding-agents"),
+                audiences=("business-analysts", "product-owners"),
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             paths = {doc["path"] for doc in load_manifest(repo)["documents"]}
@@ -207,9 +196,6 @@ class ManifestSelectionTests(unittest.TestCase):
                 "docs/product/product-owner/feature-catalog.md",
                 "docs/product/product-owner/success-metrics.md",
                 "docs/product/product-owner/release-notes.md",
-                "AGENTS.md",
-                "docs/agents/architecture.md",
-                "docs/agents/flow.md",
             } <= paths)
             self.assertNotIn(
                 "docs/product/product-owner/backlog-traceability.md", paths,
@@ -1617,7 +1603,9 @@ class ManifestV11MigrationTests(unittest.TestCase):
                     manifest = load_manifest(repo)
                     self.assertEqual(manifest["version"], MANIFEST_VERSION)
                     self.assertEqual(manifest["project"]["tier"], "spine")
-                    self.assertEqual(manifest["project"]["profiles"]["audiences"], ["coding-agents"])
+                    # The legacy `agent-context` overlay no longer maps to an
+                    # audience: Docforge 2.28 writes no agent documents.
+                    self.assertEqual(manifest["project"]["profiles"]["audiences"], ["engineers", "beginners"])
                     docs = {doc["id"]: doc for doc in manifest["documents"]}
 
                     high = docs["arch_high_level"]
@@ -1653,13 +1641,18 @@ class ManifestV11MigrationTests(unittest.TestCase):
                     self.assertEqual(flow["type"], "flows")
                     self.assertEqual(flow["provenance"]["sections"][0]["sources"][0]["path"], "src/checkout.py")
 
-                    agents = docs["agents_kernel"]
-                    self.assertEqual(agents["status"], "generated")
-                    self.assertEqual(agents["provenance_mode"], "manifest")
-                    self.assertEqual(agents["provenance"]["doc_id"], "agents_kernel")
-                    agents_text = (repo / "AGENTS.md").read_text(encoding="utf-8")
-                    self.assertTrue(agents_text.startswith("# Legacy Repo"))
-                    self.assertNotIn("docforge_provenance", agents_text)
+                    # The legacy agent kernel row is dropped; the file stays
+                    # on disk byte-for-byte and is ignored, never recorded.
+                    self.assertNotIn("agents_kernel", docs)
+                    self.assertEqual(
+                        (repo / "AGENTS.md").read_text(encoding="utf-8"),
+                        "# Legacy Repo\n\nKernel.\n",
+                    )
+                    self.assertNotIn(
+                        "AGENTS.md",
+                        [item["path"] for item in manifest["project"]["unmanaged_docs"]],
+                    )
+                    self.assertNotIn("UNMANAGED", result.stdout)
 
                     self.assertFalse(any(doc["status"] == "complete" for doc in manifest["documents"]))
 
@@ -2259,7 +2252,7 @@ class PreviewTests(unittest.TestCase):
         "--shape", "library-sdk", "--platform", "container", "--framework", "kafka",
         "--concern", "observability", "--concern", "authentication",
         "--concern", "background-processing",
-        "--audience", "engineers", "--audience", "beginners", "--audience", "coding-agents",
+        "--audience", "engineers", "--audience", "beginners", "--audience", "business-analysts",
     ]
 
     def test_preview_writes_nothing(self) -> None:
@@ -2299,7 +2292,7 @@ class PreviewTests(unittest.TestCase):
                         self.assertEqual(cost[free], 0, free)
                     # The audience is the expensive pick, and the whole point of
                     # showing this before the user confirms.
-                    self.assertGreater(cost[("audiences", "coding-agents")], 0)
+                    self.assertGreater(cost[("audiences", "business-analysts")], 0)
 
     def test_preview_reports_the_constraint_instead_of_a_compact_count_at_portfolio(self) -> None:
         for runtime in ("py", "js"):
@@ -2367,38 +2360,30 @@ class GroupScopeTests(unittest.TestCase):
     after the tier/selector pass, so it can never add a document, and omitting
     it reproduces the unscoped selection exactly."""
 
-    def test_agents_only_scope_writes_no_human_tree(self) -> None:
+    def test_single_group_scope_selects_only_that_group(self) -> None:
         for runtime in ("py", "js"):
             with self.subTest(runtime=runtime), tempfile.TemporaryDirectory() as tmp:
                 repo = Path(tmp)
                 result = initialize(
-                    runtime, repo, "spine",
-                    audiences=("coding-agents",), layout="standard", groups=("agents",),
+                    runtime, repo, "spine", layout="standard", groups=("arch",),
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)
                 manifest = load_manifest(repo)
-                self.assertEqual(manifest["project"]["groups"], ["agent-context"])
+                self.assertEqual(manifest["project"]["groups"], ["architecture"])
                 self.assertEqual(
-                    {doc["group"] for doc in manifest["documents"]}, {"agent-context"}
+                    {doc["group"] for doc in manifest["documents"]}, {"architecture"}
                 )
-                paths = {doc["path"] for doc in manifest["documents"]}
-                self.assertIn("AGENTS.md", paths)
-                # The ancestor pass must not pull docs/README.md back in: an
-                # index listing only docs/agents/ is the human->agent reference
-                # the one-way boundary forbids.
-                self.assertNotIn("docs/README.md", paths)
-                self.assertNotIn("README.md", paths)
 
     def test_group_scope_is_subtractive_and_omitting_it_changes_nothing(self) -> None:
         for runtime in ("py", "js"):
             with self.subTest(runtime=runtime), tempfile.TemporaryDirectory() as tmp:
                 unscoped = Path(tmp) / "unscoped"
                 unscoped.mkdir()
-                initialize(runtime, unscoped, "spine", audiences=("coding-agents",), layout="standard")
+                initialize(runtime, unscoped, "spine", audiences=("product-owners",), layout="standard")
                 every = Path(tmp) / "every"
                 every.mkdir()
                 initialize(
-                    runtime, every, "spine", audiences=("coding-agents",), layout="standard",
+                    runtime, every, "spine", audiences=("product-owners",), layout="standard",
                     groups=tuple(row["id"] for row in json.loads(
                         run(runtime, "query_catalog", "--groups").stdout
                     )),
@@ -2410,14 +2395,14 @@ class GroupScopeTests(unittest.TestCase):
                 self.assertNotIn("groups", load_manifest(unscoped)["project"])
 
     def test_group_without_its_unlocking_audience_fails_by_name(self) -> None:
-        """Every agent-context type is audience-gated, so this scope selects
+        """At Spine every security type is audience-gated, so this scope selects
         zero. Writing an empty manifest would be worse than failing."""
         for runtime in ("py", "js"):
             with self.subTest(runtime=runtime), tempfile.TemporaryDirectory() as tmp:
                 repo = Path(tmp)
-                result = initialize(runtime, repo, "spine", groups=("agent-context",))
+                result = initialize(runtime, repo, "spine", groups=("security",))
                 self.assertNotEqual(result.returncode, 0)
-                self.assertIn("coding-agents", result.stderr + result.stdout)
+                self.assertIn("security-reviewers", result.stderr + result.stdout)
                 self.assertFalse((repo / ".docforge" / "manifest.json").exists())
 
     def test_unknown_group_names_the_allowlist(self) -> None:
@@ -2427,267 +2412,45 @@ class GroupScopeTests(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 combined = result.stderr + result.stdout
                 self.assertIn("unknown group: bogus", combined)
-                self.assertIn("agent-context", combined)
+                self.assertIn("architecture", combined)
+                self.assertNotIn("agent-context", combined)
 
 
-class AgentContextIsolationTests(unittest.TestCase):
-    """Agent context is one permanently isolated, catalog-owned surface.
+class AgentOutputsRemovedTests(unittest.TestCase):
+    """Docforge 2.28 writes no documents for AI coding agents: the selection
+    surface that produced them is gone from both runtimes."""
 
-    It has no project mode, no conversion command, and no folder index that
-    could become a bridge from the human documentation tree.
-    """
-
-    INSTRUCTION = "content/agent-context/agents-kernel.instruction.md"
-    PRESENTATION = {
-        "primary_audience": "coding-agents",
-        "code": "task-focused",
-        "related_docs": "none",
-        "repository_paths": "actionable-only",
-        "source_evidence": "provenance-only",
-    }
-    STANDARD_SHAPE = {
-        "agents_kernel": (
-            "AGENTS.md",
-            "content/agent-context/templates/agents-kernel.md",
-            INSTRUCTION,
-        ),
-        "claude_shim": (
-            "CLAUDE.md",
-            "content/agent-context/templates/agents-kernel.md",
-            INSTRUCTION,
-        ),
-        "claude_local": (
-            "CLAUDE.local.md",
-            "content/agent-context/templates/claude-local-md.md",
-            INSTRUCTION,
-        ),
-        "claude_settings": (
-            ".claude/settings.json",
-            "content/agent-context/templates/claude-settings.json",
-            INSTRUCTION,
-        ),
-        "agents_architecture": (
-            "docs/agents/architecture.md",
-            "content/agent-context/templates/agents-architecture.md",
-            INSTRUCTION,
-        ),
-        "agents_patterns": (
-            "docs/agents/patterns.md",
-            "content/agent-context/templates/agents-patterns.md",
-            INSTRUCTION,
-        ),
-        "agents_testing": (
-            "docs/agents/testing.md",
-            "content/agent-context/templates/agents-testing.md",
-            INSTRUCTION,
-        ),
-        "agents_tech_debt": (
-            "docs/agents/tech-debt.md",
-            "content/agent-context/templates/agents-tech-debt.md",
-            INSTRUCTION,
-        ),
-        "agents_flow": (
-            "docs/agents/flow.md",
-            "content/agent-context/templates/agents-flow.md",
-            INSTRUCTION,
-        ),
-        "agents_glossary": (
-            "docs/agents/glossary.md",
-            "content/agent-context/templates/agents-glossary.md",
-            INSTRUCTION,
-        ),
-    }
-    COMPACT_SHAPE = {
-        "agents_kernel": (
-            "AGENTS.md",
-            "content/agent-context/templates/agents-kernel.md",
-            INSTRUCTION,
-        ),
-        "claude_shim": (
-            "CLAUDE.md",
-            "content/agent-context/templates/agents-kernel.md",
-            INSTRUCTION,
-        ),
-        "claude_local": (
-            "CLAUDE.local.md",
-            "content/agent-context/templates/claude-local-md.md",
-            INSTRUCTION,
-        ),
-        "claude_settings": (
-            ".claude/settings.json",
-            "content/agent-context/templates/claude-settings.json",
-            INSTRUCTION,
-        ),
-        "agents_compact": (
-            "docs/agents.md",
-            "content/compact/templates/agents.template.md",
-            "content/compact/instructions.md",
-        ),
-    }
-    COMPACT_MEMBERS = [
-        "agents_architecture",
-        "agents_patterns",
-        "agents_testing",
-        "agents_tech_debt",
-        "agents_flow",
-        "agents_glossary",
-    ]
-
-    def _agents_only(self, runtime: str, repo: Path, layout: str = "standard") -> None:
-        result = initialize(
-            runtime, repo, "spine",
-            audiences=("coding-agents",), layout=layout, groups=("agents",),
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
-
-    def _complete_agent_docs(self, repo: Path) -> None:
-        path = repo / ".docforge" / "manifest.json"
-        manifest = json.loads(path.read_text(encoding="utf-8"))
-        for doc in manifest["documents"]:
-            if doc["group"] == "agent-context":
-                doc["status"] = "complete"
-                doc["audit"] = {
-                    "mode": "cold-pass", "verdict": "PASS",
-                    "timestamp": "x", "report_path": ".docforge/audits/x.md",
-                }
-        path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-
-    def test_agent_only_shapes_are_canonical_and_have_no_mode_or_index(self) -> None:
-        for runtime in ("py", "js"):
-            for layout, expected in (
-                ("standard", self.STANDARD_SHAPE),
-                ("compact", self.COMPACT_SHAPE),
-            ):
-                with self.subTest(runtime=runtime, layout=layout), tempfile.TemporaryDirectory() as tmp:
-                    repo = Path(tmp)
-                    self._agents_only(runtime, repo, layout)
-                    manifest = load_manifest(repo)
-                    self.assertNotIn("agent_context", manifest["project"])
-                    by_id = {doc["id"]: doc for doc in manifest["documents"]}
-                    self.assertEqual(set(by_id), set(expected))
-                    self.assertEqual({doc["group"] for doc in by_id.values()}, {"agent-context"})
-                    self.assertNotIn("agents_index", by_id)
-                    self.assertNotIn(
-                        "docs/agents/README.md",
-                        {doc["path"] for doc in by_id.values()},
-                    )
-                    for doc_id, (path, template, instruction) in expected.items():
-                        doc = by_id[doc_id]
-                        self.assertEqual(doc["path"], path, doc_id)
-                        self.assertEqual(doc["scaffold_template"], template, doc_id)
-                        self.assertEqual(doc["instruction_file"], instruction, doc_id)
-                        self.assertEqual(doc["presentation"], self.PRESENTATION, doc_id)
-                    if layout == "compact":
-                        self.assertEqual(
-                            by_id["agents_compact"]["compact_members"],
-                            self.COMPACT_MEMBERS,
-                        )
-
-    def test_human_only_manifest_also_has_no_agent_context_state(self) -> None:
+    def test_vendor_flag_and_coding_agents_audience_are_rejected(self) -> None:
         for runtime in ("py", "js"):
             with self.subTest(runtime=runtime), tempfile.TemporaryDirectory() as tmp:
                 repo = Path(tmp)
-                result = initialize(runtime, repo, "spine", layout="standard")
-                self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertNotIn("agent_context", load_manifest(repo)["project"])
+                vendor = run(
+                    runtime, "manage_manifest", "init", "--repo", str(repo),
+                    "--tier", "spine", "--vendor", "codex",
+                )
+                self.assertEqual(vendor.returncode, 2)
+                self.assertIn("--vendor", vendor.stdout + vendor.stderr)
+                audience = initialize(runtime, repo, "spine", audiences=("coding-agents",))
+                self.assertEqual(audience.returncode, 2)
+                self.assertIn("unknown audience: coding-agents", audience.stdout + audience.stderr)
+                self.assertFalse((repo / ".docforge" / "manifest.json").exists())
 
-    def test_adding_human_groups_preserves_completed_agent_documents(self) -> None:
+    def test_fresh_manifest_has_no_agent_state_or_outputs(self) -> None:
         for runtime in ("py", "js"):
             with self.subTest(runtime=runtime), tempfile.TemporaryDirectory() as tmp:
                 repo = Path(tmp)
-                self._agents_only(runtime, repo)
-                self._complete_agent_docs(repo)
-                before = {
-                    doc["id"]: {
-                        field: doc.get(field)
-                        for field in (
-                            "status", "audit", "scaffold_template",
-                            "instruction_file", "presentation",
-                        )
-                    }
-                    for doc in load_manifest(repo)["documents"]
-                    if doc["group"] == "agent-context"
-                }
-
-                result = run(
-                    runtime, "manage_manifest", "reconcile", "--repo", str(repo),
-                    "--group", "agents", "--group", "root",
+                result = initialize(
+                    runtime, repo, "diligence",
+                    audiences=("business-analysts", "product-owners", "operators", "security-reviewers"),
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertNotIn("agent-mode", result.stdout + result.stderr)
                 manifest = load_manifest(repo)
                 self.assertNotIn("agent_context", manifest["project"])
-                self.assertTrue(any(
-                    doc["group"] != "agent-context" for doc in manifest["documents"]
-                ))
-                after = {
-                    doc["id"]: {
-                        field: doc.get(field)
-                        for field in (
-                            "status", "audit", "scaffold_template",
-                            "instruction_file", "presentation",
-                        )
-                    }
-                    for doc in manifest["documents"]
-                    if doc["group"] == "agent-context"
-                }
-                self.assertEqual(after, before)
-
-    def test_agent_mode_command_is_absent_and_unknown(self) -> None:
-        for runtime in ("py", "js"):
-            with self.subTest(runtime=runtime), tempfile.TemporaryDirectory() as tmp:
-                repo = Path(tmp)
-                help_result = run(runtime, "manage_manifest", "--help")
-                self.assertEqual(help_result.returncode, 0, help_result.stderr)
-                self.assertNotIn("agent-mode", help_result.stdout + help_result.stderr)
-
-                result = run(
-                    runtime, "manage_manifest", "agent-mode", "--repo", str(repo),
-                    "--decision", "convert",
-                )
-                self.assertEqual(result.returncode, 2)
-                combined = result.stdout + result.stderr
-                self.assertIn("agent-mode", combined)
-                self.assertTrue(
-                    "unknown command" in combined or "invalid choice" in combined,
-                    combined,
-                )
-
-    def test_agent_related_docs_is_fixed_to_none(self) -> None:
-        for runtime in ("py", "js"):
-            with self.subTest(runtime=runtime), tempfile.TemporaryDirectory() as tmp:
-                repo = Path(tmp)
-                self._agents_only(runtime, repo)
-                original = next(
-                    doc for doc in load_manifest(repo)["documents"]
-                    if doc["id"] == "agents_architecture"
-                )
-                for related_docs in ("compact", "traceability"):
-                    result = run(
-                        runtime, "manage_manifest", "presentation", "--repo", str(repo),
-                        "--id", "agents_architecture", "--related-docs", related_docs,
-                    )
-                    self.assertEqual(result.returncode, 2)
-                    self.assertIn(
-                        "agent-context documents require --related-docs none",
-                        result.stdout + result.stderr,
-                    )
-                    current = next(
-                        doc for doc in load_manifest(repo)["documents"]
-                        if doc["id"] == "agents_architecture"
-                    )
-                    self.assertEqual(current, original)
-
-                accepted = run(
-                    runtime, "manage_manifest", "presentation", "--repo", str(repo),
-                    "--id", "agents_architecture", "--related-docs", "none",
-                )
-                self.assertEqual(accepted.returncode, 0, accepted.stderr)
-                current = next(
-                    doc for doc in load_manifest(repo)["documents"]
-                    if doc["id"] == "agents_architecture"
-                )
-                self.assertEqual(current["presentation"]["related_docs"], "none")
+                self.assertNotIn("vendors", manifest["project"]["profiles"])
+                paths = {doc["path"] for doc in manifest["documents"]}
+                for path in ("AGENTS.md", "CLAUDE.md", "CLAUDE.local.md", ".claude/settings.json"):
+                    self.assertNotIn(path, paths)
+                self.assertFalse(any(p.startswith(("docs/agents", ".agents/")) for p in paths))
 
 
 class AreaScopeVersusGroupScopeTests(unittest.TestCase):
@@ -2696,7 +2459,7 @@ class AreaScopeVersusGroupScopeTests(unittest.TestCase):
     the entire rest of the written tree for retirement."""
 
     def _written_tree(self, runtime: str, repo: Path) -> None:
-        initialize(runtime, repo, "spine", audiences=("coding-agents",), layout="standard")
+        initialize(runtime, repo, "spine", layout="standard")
         path = repo / ".docforge" / "manifest.json"
         manifest = json.loads(path.read_text(encoding="utf-8"))
         for doc in manifest["documents"]:
@@ -2718,7 +2481,7 @@ class AreaScopeVersusGroupScopeTests(unittest.TestCase):
                     "--dry-run",
                 )
                 full = run(runtime, "scaffold_docs", *args)
-                scoped = run(runtime, "scaffold_docs", *args, "--group", "agents")
+                scoped = run(runtime, "scaffold_docs", *args, "--group", "architecture")
                 self.assertEqual(scoped.returncode, 0, scoped.stderr)
                 self.assertLess(
                     scoped.stdout.count("\n"), full.stdout.count("\n"),
@@ -2737,12 +2500,12 @@ class AreaScopeVersusGroupScopeTests(unittest.TestCase):
                 self._written_tree(runtime, repo)
                 result = run(
                     runtime, "manage_manifest", "reconcile",
-                    "--repo", str(repo), "--group", "agents",
+                    "--repo", str(repo), "--group", "architecture",
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn("retire", result.stdout)
                 self.assertIn("docs_index", result.stdout)
-                self.assertEqual(load_manifest(repo)["project"]["groups"], ["agent-context"])
+                self.assertEqual(load_manifest(repo)["project"]["groups"], ["architecture"])
 
 
 if __name__ == "__main__":

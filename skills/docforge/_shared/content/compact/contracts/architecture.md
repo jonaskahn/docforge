@@ -6,7 +6,7 @@
 |---|---|---|
 | Orientation | orientation | merged-section-spine |
 
-At Spine every section here is Orientation/Explanation; the Diligence-only sections (whitebox decomposition, constraints, dependencies, tech debt) are Explanation/Reference internally, stated in each section's own lead, not in this facets row.
+At Spine every section is Orientation/Explanation. Diligence-only sections (whitebox decomposition, constraints, dependencies, tech debt) are Explanation/Reference internally. Each states this in its own lead, not in this facets row.
 
 ## What this file merges
 
@@ -43,9 +43,9 @@ At Spine every section here is Orientation/Explanation; the Diligence-only secti
 | `dataset` (one section per discovered dataset) | spine + data-pipeline (`discovered_dataset`) |
 | `architecture_subsystem` (up to six sections for discovered subsystems) | diligence (`discovered_subsystem`) |
 
-Up to six selected subsystem deep dives fold into this document as `##`
-sections; additional subsystem candidates remain rows in the merged file's
-candidate matrix unless the project switches to standard layout, where each
+Up to six selected subsystem deep dives fold in as `##`
+sections. Other subsystem candidates stay rows in the merged file's
+candidate matrix unless the project switches to standard layout; there each
 subsystem gets its own file under `docs/architecture/subsystems/`. The
 architecture-pack gate must state this loss of depth before confirmation.
 
@@ -53,23 +53,22 @@ architecture-pack gate must state this loss of depth before confirmation.
 
 | # | Element | At | Done wrong |
 |---|---|---|---|
-| 1 | Section introduction: the system mental model | lead | component-level detail promoted into the lead |
-| 2 | At-a-glance system mental model | `## At a glance` | detail a member section owns |
-| 3 | Scope and boundaries, linking every unmerged document in this folder | `## Scope and boundaries` | a link to an unmaterialized path |
-| 4 | High-level architecture: structure, boundaries, integration surfaces | `## High-level architecture` | component detail inside this section |
-| 5 | At Diligence: whitebox decomposition with one intra-block runtime scenario | `## Whitebox decomposition` | duplicating the high-level map inside this section |
-| 6 | At Diligence: hard constraints with design implication | `## Constraints` | a hard constraint restated inside the tech-debt section |
-| 7 | At Diligence: the dependency inventory | `## Dependencies` | operational-failure framing owned by tech-stack, restated here |
-| 8 | At Diligence: the tech-debt register | `## Tech debt` | a user-visible limitation filed as tech debt |
-| 9 | Every profile- or shape-gated member section that was actually selected, each carrying its own contract's fields in full | `## {{Member}}` | a shape-gated member appearing when its selector was never evidenced |
-| 10 | At Diligence: up to six selected subsystem deep-dive sections, each carrying the `architecture-subsystem` contract's fields | `## {{Subsystem}}` | a folded subsystem section whose internals were written from nothing |
+| 1 | One intro sentence: which questions this file answers and for whom | lead | component-level detail promoted into the lead; a fact a member section owns, previewed here |
+| 2 | Scope and boundaries, linking every unmerged document in this folder | `## Scope and boundaries` | a link to an unmaterialized path |
+| 3 | High-level architecture: structure, boundaries, integration surfaces | `## High-level architecture` | component detail inside this section |
+| 4 | At Diligence: whitebox decomposition with one intra-block runtime scenario | `## Whitebox decomposition` | the high-level map duplicated inside this section |
+| 5 | At Diligence: hard constraints with design implication | `## Constraints` | a hard constraint restated inside the tech-debt section |
+| 6 | At Diligence: the dependency inventory | `## Dependencies` | operational-failure framing owned by tech-stack, restated here |
+| 7 | At Diligence: the tech-debt register | `## Tech debt` | a user-visible limitation filed as tech debt |
+| 8 | Every selected profile- or shape-gated member section, each carrying its own contract's fields in full | `## {{Member}}` | a shape-gated member appearing when its selector was never evidenced |
+| 9 | At Diligence: up to six selected subsystem deep-dive sections, each carrying the `architecture-subsystem` contract's fields | `## {{Subsystem}}` | a folded subsystem section whose internals were written from nothing |
 
 ## Keep out
 
 | Not here | Lives in |
 |---|---|
 | Component-level detail a member contract reserves for its own document | that member's own section |
-| Invented architecture not grounded in source | nowhere — omit rather than invent |
+| Invented architecture not grounded in source | nowhere — omit, not invent |
 | Direct source-file navigation | provenance |
 | User-visible limitations inside tech debt | `limitations` |
 | A subsystem internals that exceeded the six-section fold cap | the standard-layout `docs/architecture/subsystems/` paths, linked from the candidate matrix |
@@ -78,5 +77,5 @@ architecture-pack gate must state this loss of depth before confirmation.
 
 | Owns | Links to | Because |
 |---|---|---|
-| Section introduction, at-a-glance, scope, and every selected member's content | every unmerged document in `docs/architecture/` | the fold covers the tier- and profile-selected members only; the rest keep their own paths |
-| Nothing a folded member owns beyond hosting it | `architecture.md#<section anchor>` | a folded member has no file of its own; its contract's own links resolve inside this file |
+| Section introduction, scope, and every selected member's content | every unmerged document in `docs/architecture/` | the fold covers only tier- and profile-selected members; the rest keep their own paths |
+| Nothing a folded member owns beyond hosting it | `architecture.md#<section anchor>` | a folded member has no own file; its contract's links resolve inside this file |

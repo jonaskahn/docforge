@@ -2,10 +2,10 @@
 
 **Applies when:** the repository deploys executable contracts or programs to a blockchain or distributed-ledger network.
 
-Deployed contract behavior is public, stateful, and often irreversible. The
-documentation must make the external surface, authority model, economic
-invariants, trust assumptions, deployment parameters, and upgrade or
-incident limits reviewable before a transaction is signed.
+Deployed contract behavior is public, stateful, and often irreversible. Docs
+must make the external surface, authority model, economic invariants, trust
+assumptions, deployment parameters, and upgrade or incident limits reviewable
+before a transaction is signed.
 
 ## Additions to the tree
 
@@ -35,7 +35,7 @@ transaction: conservation or accounting of value, authorization boundaries,
 collateral or supply constraints, price/oracle assumptions, and
 emergency-stop behavior. For each invariant, identify enforcement location,
 tests or monitoring that exercise it, and the consequence if it fails. Also
-list trusted actors and external dependencies; an unstated multisig, oracle,
+list trusted actors and external dependencies. An unstated multisig, oracle,
 sequencer, or admin key is a hidden security boundary.
 
 ## `operations/network-deployment.md`
@@ -52,5 +52,4 @@ independently verified on the target network.
 State what can be paused, upgraded, migrated, or recovered and what cannot.
 Include the response path for a compromised key, discovered vulnerability,
 oracle failure, and failed deployment. Do not promise rollback on a network
-where confirmed transactions are irreversible; name the compensating action
-instead.
+where confirmed transactions are irreversible. Name the compensating action.

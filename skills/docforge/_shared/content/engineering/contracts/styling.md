@@ -13,7 +13,7 @@ _Aliased with: `ui-components`, `browser-support` (same content contract)._
 | # | Element | At | Done wrong |
 |---|---|---|---|
 | 1 | The token system as data: name and value, not prose description | the table | tokens described in prose instead of listed as data |
-| 2 | How theming actually works (CSS variables, a theme provider, build-time generation) | L2 | the theming mechanism left unstated |
+| 2 | How theming works (CSS variables, a theme provider, build-time generation) | L2 | the theming mechanism left unstated |
 | 3 | Degradation behavior when a token is missing | L2 | a missing-token fallback left implicit |
 
 ## Keep out
@@ -29,4 +29,4 @@ _Aliased with: `ui-components`, `browser-support` (same content contract)._
 | Owns | Links to | Because |
 |---|---|---|
 | The token/theme system, degradation when a token is missing | `web_components` | component composition and general hierarchy are owned there |
-| Support policy, accessibility, performance claims | `browser_support`, `accessibility`, `performance_budgets` | each claim is linked to its owner, not restated |
+| Support policy, accessibility, performance claims | `browser_support`, `accessibility`, `performance_budgets` | link each claim to its owner, not restate |

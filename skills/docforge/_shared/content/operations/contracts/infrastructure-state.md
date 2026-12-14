@@ -12,7 +12,7 @@ _Aliased with: `infrastructure-apply`, `resources` (same content contract)._
 
 | # | Element | At | Done wrong |
 |---|---|---|---|
-| 1 | Where state lives, the locking mechanism that prevents concurrent writers, and who owns it | lead | a locking mechanism left unstated |
+| 1 | Where state lives, the locking mechanism preventing concurrent writers, and its owner | lead | a locking mechanism left unstated |
 | 2 | How drift is detected | L2 | drift detection left implicit |
 | 3 | The recovery procedure when actual infrastructure diverges from recorded state | L2 | a recovery procedure invented instead of linked to the authoritative tool procedure |
 

@@ -5,14 +5,13 @@ Depth per reader is owned by [`depth-and-audience.md`](depth-and-audience.md);
 audience-specific packs by
 [Business Analysts](profiles/audience-business-analysts.md),
 [Product Owners](profiles/audience-product-owners.md),
-[coding agents](profiles/audience-coding-agents.md),
 [operators](profiles/audience-operators.md), and
 [security reviewers](profiles/audience-security-reviewers.md).
 
 ## Three document classes
 
-Every document is one of these. The class follows from a single question: does
-more than one audience need this exact fact?
+Every document is one of these. One question sets the class: does more than
+one audience need this exact fact?
 
 | Class | Serves | Structure | Examples |
 |---|---|---|---|
@@ -21,69 +20,36 @@ more than one audience need this exact fact?
 | **Shared-fact spine** — single source | everyone, as lookup not narrative | One document, stated once, linked everywhere | `reference/glossary.md`, `architecture/dependencies.md`, `reference/configuration.md` |
 
 **Decision rule (per document and per section):**
-- More than one audience needs this exact fact? **No** → audience-specific. **Yes** → continue.
-- Is it a lookup fact (term, value, code)? **Yes** → shared-fact spine. **No** → aligned.
-- Is it a warning or critical constraint? → the topic `README.md` regardless.
+- More than one audience needs this exact fact? **No**: audience-specific. **Yes**: continue.
+- Is it a lookup fact (term, value, code)? **Yes**: shared-fact spine. **No**: aligned.
+- Is it a warning or critical constraint? Put it in the topic `README.md` regardless.
 
-A document's *class* (above) says who needs a fact and drives whether it is
-flat, promoted, or a shared spine. A document's *shape*
-([`document-shapes.md`](document-shapes.md)) says how the document that
-holds the fact is built — its spine and travel order. The two vary
-independently: a `shared-fact spine` document can be `lookup`-shaped
-(`glossary`) or `entry-catalog`-shaped (`tech_debt`), and an `aligned`
-document can be `answer-first` (`concept`) or `ordered-narrative` (`flow`).
+A document's *class* (above) says who needs a fact. It decides flat,
+promoted, or shared spine. A document's *shape*
+([`document-shapes.md`](document-shapes.md)) says how the holding document is
+built: its spine and travel order. The two vary independently. A
+`shared-fact spine` document can be `lookup`-shaped (`glossary`) or
+`entry-catalog`-shaped (`tech_debt`). An `aligned` document can be
+`answer-first` (`concept`) or `ordered-narrative` (`flow`).
 
-BA and PO stay distinct audience-specific packs: BA owns precise business-rule
-logic and requirement traceability; PO owns feature value, sequencing, and
-release notes. Averaging them into one "business" folder serves neither. Build
-BA depth when the codebase encodes non-trivial business logic; build PO depth
-when the repo ships user-facing features with an independent release
-lifecycle; skip either (and say so) for pure infrastructure or libraries.
-
-The `coding-agents` audience is orthogonal to these three classes: it answers
-which consumption modality needs a token-budgeted context, not which human
-reads. Every generated agent-context output directly contains the facts
-needed for its own reader question. It may duplicate a fact from another
-output or from human-facing documentation when that duplication makes the
-output independently useful.
-
-**The boundary is zero-reference isolation in both directions.** Agent-context
-outputs contain no Markdown links, URLs, `@` imports, references to peer-agent
-outputs or human-facing documents, or bare generated-document paths. Source
-and configuration paths and verified commands remain allowed. Generated
-non-agent documents never link, mention, or otherwise expose agent-context
-outputs. Agent-context files therefore sit outside the generated documentation
-navigation graph. The mechanical gate reports non-agent references as
-`agent-context leak` and outbound agent references as `agent-context outbound`.
+BA and PO stay distinct audience-specific packs. BA owns precise business-rule
+logic and requirement traceability. PO owns feature value, sequencing, and
+release notes. Do not average them into one "business" folder. Build BA depth
+when the codebase encodes non-trivial business logic. Build PO depth when the
+repo ships user-facing features with an independent release lifecycle. Skip
+either (and say so) for pure infrastructure or libraries.
 
 ## One owner per fact
 
-For non-agent documentation, choose the document whose reader question
-naturally owns a fact, write it there once, and link from every other view.
-Indexes summarize only enough to route; section READMEs own orientation
-(introduction, scope, reading path, and child map) and never duplicate
-child-owned facts. Human audience views do not restate architecture, flow
-steps, configuration, limitations, or glossary definitions.
-
-Agent-context outputs are exempt from this no-duplication rule and from normal
-navigation. Each repeats the minimum evidence-backed facts needed to answer
-its own reader question and never substitutes a documentation reference for
-those facts.
-
-| Fact | Owner | Linked from |
-|---|---|---|
-| Business rule logic | flow's `business-analyst.md`, once promoted | PO subfile links; does not restate |
-| Feature exists and what it is for | flow document + PO `feature-catalog.md` | BA traceability links to the feature |
-| Domain term definition | `reference/glossary.md` | every document links; none restates |
-| Flow steps and decision points | flow document | subfiles link for depth, once promoted |
-| Feature mechanism | flow's `engineering.md`, once promoted | flow document carries a one-line gist + link |
-| Warning / critical constraint | topic `README.md` | subfile may expand it |
-| Agent-specific non-obvious convention | each selected agent-context output whose reader question needs it | may repeat across isolated outputs; never cross-referenced |
-
-Ownership disputes between two *document types* rather than between
-audiences — tech-stack vs. the dependency inventory, a success metric vs. a
-roadmap entry, and other cross-type contests — are arbitrated in
-[`../content/fact-map.md`](../content/fact-map.md), not restated here.
+Choose the document whose reader question naturally owns a fact. Write it
+there once. Link from every other view. The one ownership table is
+[`../content/fact-map.md`](../content/fact-map.md): it names the owner of each
+contested fact class and the fallback when the owner is not selected. This
+file keeps no table of its own. Routers (section READMEs, the documentation
+index, the BA and PO indexes) own only one introductory sentence and a table
+of children, one line each. They never restate a child-owned fact. Human
+audience views do not restate architecture, flow steps, configuration,
+limitations, or glossary definitions.
 
 ## Atomic promotion
 
@@ -92,42 +58,50 @@ A flow or concept begins as one flat file, scaffolded from
 `<topic>/README.md` only in the same operation that writes at least one real
 deep-dive sibling, scaffolded from
 [`audience-deepdive.md`](../content/shared/audience-deepdive.template.md) (its
-comment block shapes the file per audience — business-analyst.md,
+comment block shapes the file per audience: business-analyst.md,
 engineering.md, or product-owner.md). Move the shared content into the
 README, update links, and materialize the deep dive atomically. A folder
-containing only README is a defect. Building a deep-dive means writing it
-and promoting in the same pass — never adding the link first and the file
-later.
+containing only README is a defect. Write the deep dive and promote in the
+same pass. Never add the link first and the file later.
+
+Inside a promoted topic, ownership splits by file, not by fact-map row:
+
+- The topic `README.md` owns the shared overview and every warning or critical
+  constraint. A subfile may expand one, never restate it.
+- `engineering.md` owns the mechanism. The README keeps a one-line gist plus a
+  link.
+- `business-analyst.md` names where each rule applies and links to its
+  `ba_business_rules` entry.
+- `product-owner.md` links feature value, metrics, and release framing to
+  their owners.
 
 ## Compact demotion
 
-Compact layout demotes a group in the mirror direction, governed by the same
-**One owner per fact** table and the same **Depth brake**: several documents
+Compact layout demotes a group in the mirror direction. The same
+**One owner per fact** rule and the same **Depth brake** govern it. Documents
 sharing one catalog `compact_group` become `##` sections of one merged file at
 the group's `compact_target`, ordered by `compact_order`. Every member keeps
-owning its facts; the merged file presents them as named sections with
-per-section provenance, never as a merged narrative. One non-agent fact still
-has one owner — a compact section is a member document hosted in a shared
-file, not a rewrite. Agent-context compact sections retain their explicit
-duplication exception and zero-reference isolation. Reversing the demotion
+owning its facts. The merged file presents them as named sections with
+per-section provenance, never as a merged narrative. A compact section is a
+member document hosted in a shared file, not a rewrite. Reversing the demotion
 (compact → standard) is atomic promotion run backwards: scaffold the
 component files, migrate each section's prose to its component, retire the
-merged file — no content lost in either direction (see `revision.md`).
+merged file. No content is lost in either direction (see `revision.md`).
 
-A group with dynamic children demotes too, and its index becomes the merged
-file's candidate matrix rather than a child map: `docs/flows.md` carries the
+A group with dynamic children demotes too. Its index becomes the merged
+file's candidate matrix, not a child map: `docs/flows.md` carries the
 complete flow matrix plus a section per folded flow. The matrix is the
-coverage statement, so every discovered instance keeps a row whether or not it
+coverage statement. Every discovered instance keeps a row, whether or not it
 earned a section.
 
-A group's membership grows with tier — the same `compact_group` can list a
-Spine-only core plus Diligence-only additions, and a project's manifest folds
-whichever subset its selected tier actually applies.
+A group's membership grows with tier. The same `compact_group` can list a
+Spine-only core plus Diligence-only additions. A project's manifest folds
+whichever subset its selected tier applies.
 
 ### Depth brakes
 
 Three caps bound a merged file. They differ in what they measure and where
-they are enforced, because only the first is knowable from the catalog alone:
+they are enforced. Only the first is knowable from the catalog alone:
 
 | Cap | Value | Bounds | Enforced by |
 |---|---|---|---|
@@ -135,9 +109,9 @@ they are enforced, because only the first is knowable from the catalog alone:
 | `COMPACT_SECTION_CAP` | 14 | Sections a project actually *materializes*, profile-driven members included | `manage_manifest` when it folds |
 | `COMPACT_DYNAMIC_CAP` | 6 | Sections one dynamic type gets in one file | `manage_manifest add --type <t>` |
 
-Past `COMPACT_CORE_CAP` the group is too broad for one file even in compact
-layout — authoring a second group with its own `compact_target` is the fix,
-not raising the cap. Past `COMPACT_SECTION_CAP` the group spills: the overflow
+Past `COMPACT_CORE_CAP` the group is too broad for one file, even in compact
+layout. Fix it by authoring a second group with its own `compact_target`; do
+not raise the cap. Past `COMPACT_SECTION_CAP` the group spills: the overflow
 keeps its own standard paths, linked from the merged file. Past
 `COMPACT_DYNAMIC_CAP` the instance stays a row in the file's candidate matrix,
 named and evidenced but not expanded. See
@@ -149,13 +123,11 @@ Write at the slowest-changing useful layer:
 
 - behavior and boundaries instead of private symbols;
 - file/module paths instead of line numbers;
-- source mentions in non-agent documents rendered as a readable noun phrase,
-  which becomes the link text of a commit-pinned permalink when the reader
-  must open, edit, run, or inspect the file, and stays unlinked backticked
-  prose otherwise — never a bare `file:line`, never a path as the visible
-  text (see `evidence-presentation.md`); agent-context outputs instead use
-  plain durable source or configuration paths because they cannot contain
-  links;
+- source mentions as a readable noun phrase. It is the link text of a
+  commit-pinned permalink when the reader must open, edit, run, or inspect the
+  file. Otherwise it stays unlinked backticked prose. Never a bare
+  `file:line`, never a path as the visible text (see
+  `evidence-presentation.md`);
 - observable contracts instead of implementation trivia;
 - decision rationale in append-only records;
 - volatile values in reference documents.
@@ -166,5 +138,5 @@ A behavior-preserving refactor should not falsify prose.
 
 Add depth when it changes a reader decision, implementation, diagnosis,
 review, or risk judgment. Do not create another file merely because a taxonomy
-slot could exist. Prefer the fewest documents that each hold a complete
+slot could exist. Prefer the fewest documents, each holding a complete
 subject in a single primary mode.

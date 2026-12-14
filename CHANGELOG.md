@@ -2,6 +2,73 @@
 
 ## 2.28.0
 
+- **Breaking: Docforge writes documentation for human readers only.** Every
+  feature that wrote instruction files for AI coding agents is removed: the
+  root kernels and shims (`AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`,
+  `.claude/settings.json`), the `.agents/rules/` layer rules, the
+  `docs/agents/` topic views and the compact `docs/agents.md`, and the vendor
+  shims for Codex, Cursor, Copilot, Windsurf, Aider, and Gemini. The skill
+  surface that selected them goes with them: the intake Turn 1 "Target
+  readers" question and vendor fan-out, the agent-context selection gate,
+  the `--vendor` flag, the `agents` revise area, the `coding-agents`
+  audience, and the `agent-context` catalog group with its contracts,
+  templates, and the `vendors` profile dimension. The runtime drops
+  `lint_agents_kernel`, `lint_compact_topics`, `agent_context`, and
+  `special_files` (Python and Node). Rules that existed only for agent
+  output — the duplication exception and zero-reference isolation in
+  `rules.md` rule 6, the agent-context leak/outbound audit findings, and the
+  related passages in the composition, quality-bar, docs-tree, audit,
+  validation, dashboard, and voice references — are removed. The
+  graph-provider safety rule that stops third-party tools from writing
+  `AGENTS.md` stays.
+- **Manifest 3.11 migration.** `migrate_metadata.{py,js}` (run first by every
+  `/docforge-revise`) loads any older manifest that still carries agent
+  output and strips the `coding-agents` audience, `profiles.vendors`, the
+  `agent-context` group, and every agent document row (plus their selection
+  origins and provenance sidecar entries). Existing agent files (`AGENTS.md`,
+  `CLAUDE.md`, shims, `docs/agents/`) are left on disk untouched and
+  ignored: never tracked, reported, archived or audited (unmanaged triage,
+  the audit's `unexpected` and `duplicate-content` checks, and the dashboard
+  scan skip them). A manifest whose only group is `agent-context` stops with
+  exit 2 and changes nothing, rather than silently widening to every group.
+  The dashboard skips agent rows in a manifest that has not been migrated yet.
+- **One owner per fact.** `content/fact-map.md` is now the only
+  fact-ownership table (the duplicate table in `document-composition.md` is
+  gone and the 40-row cap is lifted). It gains rows for capabilities,
+  non-goals, quick start, flow steps, business rules, release history,
+  traceability, libraries, and threats, and every row names a **fallback**
+  owner that writes the fact when the owner is not selected; every other
+  document links to it. `query_catalog --validate-fact-map` (Python and
+  Node) now requires a fallback per row that exists, differs from the owner,
+  and is not a router. Contracts' `Keep out` and `Owns / links` tables were
+  aligned with the map: the BA process-flows view frames and links each flow
+  instead of restating its steps, release notes link `CHANGELOG.md` entries,
+  backlog traceability links the requirements chain, the threat model links
+  register rows for dispositions, the dependency inventory links library
+  versions to the tech stack, and the architecture overview names the
+  product's capabilities by link to the product overview.
+- **Writer fact ledger.** New `manage_manifest fact-ledger [--document <id>]`
+  (Python and Node) writes `.docforge/fact-ledger.json` before fan-out: per
+  fact class, the owner and fallback with `selected` yes/no and the one host;
+  per selected document, the facts it owns and the facts it links to with
+  their paths (a compact member is a section of its host). Every writer card
+  carries that slice ("facts you own", "facts you link to").
+- **Thin routers.** Section and folder READMEs, `docs/README.md`, and the
+  BA/PO indexes are one introductory sentence plus one table, one line per
+  child. "At a glance", the mental-model section, and the "Start here" list
+  are removed, from compact hosts too. The root `README.md` is a one-sentence
+  pitch plus a link to `docs/README.md`, with no command block or routing
+  table. The flows index puts each written flow's one-line summary on its
+  matrix row instead of a separate summaries section.
+- **No licensed repetition.** Progressive disclosure no longer restates the
+  answer in full at L3, the flow contract no longer closes with the outcome
+  restated, and the compact product file no longer introduces the product
+  before its own `## Overview` does.
+- **`duplicate-content` audit finding.** `scaffold_docs --audit` (Python and
+  Node) compares paragraphs, list items, and table rows of every written,
+  non-router document under `docs/` and `docs-portfolio/` (8-word shingles,
+  Jaccard >= 0.8; headings, code blocks, HTML comments, link-only lines, and
+  units under 12 words skipped) and fails the whole-tree gate on a match.
 - **Prompt-surface revision: contradictions resolved, gates consolidated.**
   A prompt audit of the skill's own instruction files found the same rule
   duplicated across the always-loaded surface, with copies that had drifted

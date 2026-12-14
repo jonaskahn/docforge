@@ -31,5 +31,5 @@ _Aliased with: `api-reference`, `authentication` (same content contract)._
 | Owns | Links to | Because |
 |---|---|---|
 | Limit values by dimension, tiering, the 429 retry contract | `api_reference` | the surface these limits attach to is owned there; per-endpoint rate-limit classes are its columns |
-| Endpoint-specific authentication | `api_authentication` | the auth mechanism is owned there, linked not restated |
+| Endpoint-specific authentication | `api_authentication` | the auth mechanism is owned there; link, not restate |
 | The 429 code's machine-readable semantics | `api_errors` | codes, triggers, and retryability are owned there |

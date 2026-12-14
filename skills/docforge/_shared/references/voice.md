@@ -2,7 +2,7 @@
 
 This file owns the per-section voice vocabulary: one voice per group, stated
 as two or three concrete rules with a do/don't pair. Voice is a writing
-constraint, not a heading checklist — the independent audit checks the
+constraint, not a heading checklist. The independent audit checks the
 artifact against its group's voice the way it checks depth and mode.
 
 ## The vocabulary
@@ -17,7 +17,6 @@ artifact against its group's voice the way it checks depth and mode.
 | security | precise; hedge only where evidence is thin; never alarmist |
 | portfolio | executive; value and risk before mechanism |
 | contributing | welcoming imperative; assume competence, not context |
-| agent-context | terse imperative; the output is read, not browsed |
 
 ## Do / don't per group
 
@@ -31,18 +30,16 @@ artifact against its group's voice the way it checks depth and mode.
 | security | "Evidence establishes rate limiting at the gateway; the app layer is unverified." — hedge exactly where evidence stops | Sound the alarm ("critical vulnerability") without evidence, or stay silent about thin evidence |
 | portfolio | State the value or the risk before the mechanism that delivers it | Lead with architecture or inventory detail |
 | contributing | "Set up by running `make dev`." — assume competence, explain the project, not the tool | Condescend ("simply", "just") or assume shared team context |
-| agent-context | Facts, paths, and commands in short imperative lines | Links, narrative, or cross-references — outputs are self-contained and read as files |
 
 ## Adjacent authority
 
-Depth and audience per reader are owned by
-[`depth-and-audience.md`](depth-and-audience.md); this file owns only *how*
-a document at a given depth is phrased, never *what* it contains. Which
-altitude order and completeness rule a document follows is owned by
-[`document-shapes.md`](document-shapes.md) — a flow's "state the outcome
-before the steps" and engineering's "every step ends in a checkable result"
-are shape completeness rules, not phrasing, and live there. Writing
-mechanics that touch phrasing but are not voice — provider neutrality,
-presentation policy, evidence citation form — stay with
+[`depth-and-audience.md`](depth-and-audience.md) owns depth and audience per
+reader. This file owns only *how* a document at a given depth is phrased,
+never *what* it contains. [`document-shapes.md`](document-shapes.md) owns the
+altitude order and completeness rule a document follows. A flow's "state the
+outcome before the steps" and engineering's "every step ends in a checkable
+result" are shape completeness rules, not phrasing, and live there. Writing
+mechanics that touch phrasing but are not voice (provider neutrality,
+presentation policy, evidence citation form) stay with
 [`host-neutrality.md`](host-neutrality.md) and
 [`evidence-presentation.md`](evidence-presentation.md).

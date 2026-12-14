@@ -1,28 +1,27 @@
 # Code presentation
 
-Fenced blocks hold material readers can run, copy, inspect as a contract, or
-read as a diagram. **Never** a container for explanatory prose, source
-citations, or lists of implementation locations.
+Fenced blocks hold material readers run, copy, inspect as a contract, or read
+as a diagram. **Never** a container for explanatory prose, source citations, or
+lists of implementation locations.
 
 ## Policy
 
 - `contract-only` permits diagrams, literal output, schemas, configuration,
   and commands the document contract requires.
-- `task-focused` additionally permits the smallest verified example needed to
-  complete or verify the reader's task.
+- `task-focused` also permits the smallest verified example that completes or
+  verifies the reader's task.
 - **Never** paste repository implementation as proof of a claim. Ground the
-  claim in provenance and explain the behavior in prose instead.
-- Introduce every fence with a sentence and use a language tag. Keep expected
+  claim in provenance; explain the behavior in prose.
+- Introduce every fence with a sentence. Use a language tag. Keep expected
   output in a separate `text docforge-role=output` fence.
-- A document contract may require a command, payload, or diagram even for an
-  audience whose default is `contract-only`.
+- A document contract may require a command, payload, or diagram even when the
+  audience default is `contract-only`.
 
 ## Fence roles
 
-Use the language when it establishes the role: `bash`/`sh` for commands,
-`mermaid` for diagrams, and a concrete source or configuration language for a
-consumer-facing example. Use `docforge-role=` only when the language is
-ambiguous:
+Let the language set the role: `bash`/`sh` for commands, `mermaid` for
+diagrams, a concrete source or configuration language for a consumer-facing
+example. Use `docforge-role=` only when the language is ambiguous:
 
 | Role | Use for |
 |---|---|
@@ -34,5 +33,5 @@ ambiguous:
 | `structure` | trees, timelines, and record layouts |
 | `markup` | literal Markdown examples |
 
-The linter treats prose-like content in a `command`, `code`, `diagram`, or
+The linter flags prose-like content in a `command`, `code`, `diagram`, or
 `structure` fence as a defect when it is clearly not literal output or markup.

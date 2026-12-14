@@ -1,6 +1,6 @@
 # Engineering writing craft
 
-Writing-craft instructions for `engineering` group documents. Routes:
+Writing craft for `engineering` group documents. Routes:
 
 - `conventions` → [Conventions](#conventions-writing-craft)
 - `data_quality` → [Data-quality](#data-quality-writing-craft)
@@ -12,32 +12,31 @@ Writing-craft instructions for `engineering` group documents. Routes:
 
 ## Voice and linking craft
 
-Voice for this group is owned by [`voice.md`](../../references/voice.md):
-imperative and runnable, every step has an observable result. Name what a
-linked document owns before the link ("the project's release procedure is
-owned there," never "see `release-guide`"). What each side of a link owns,
-and why it is linked rather than restated, is each contract's
-`## Owns / links` table, not this section.
+[`voice.md`](../../references/voice.md) owns voice for this group: imperative
+and runnable; every step has an observable result. Name what a linked document
+owns before the link ("the project's release procedure is owned there," never
+"see `release-guide`"). Each contract's `## Owns / links` table, not this
+section, says what each side of a link owns and why it is linked, not
+restated.
 
 ## Conventions writing craft
 
-For every review convention, name the evidenced required reviewer or check, its
-applicable artifact or path, and the documented exception route. Cite a durable
-rule or representative source and distinguish a mandatory gate from a team habit.
+For every review convention, name the evidenced required reviewer or check,
+its applicable artifact or path, and the documented exception route. Cite a
+durable rule or representative source. Distinguish a mandatory gate from a
+team habit.
 
-State each convention as evidence, not advice: cite the lint rule, the CI
-check, or the repeated pattern across the codebase that actually enforces
-or demonstrates it — "we use dependency injection" needs the constructor
-pattern shown, not asserted. Drop any convention the repository doesn't
-actually evidence; generic style advice ("write clean code") has no place
-here regardless of how true it is.
+State each convention as evidence, not advice. Cite the lint rule, the CI
+check, or the repeated codebase pattern that enforces or demonstrates it: "we
+use dependency injection" needs the constructor pattern shown, not asserted.
+Drop any convention the repository doesn't evidence. Generic style advice
+("write clean code") has no place here, however true.
 
-Group by dimension — code structure, error handling, testing, review — and
-within each, order by how often a contributor collides with it, not by
-when it was adopted. State the consequence of not following the
-convention (a failing lint rule, a rejected review) where one exists; a
-convention with a real enforcement consequence reads as a rule, one
-without reads as a suggestion.
+Group by dimension — code structure, error handling, testing, review. Within
+each, order by how often a contributor collides with it, not by adoption date.
+State the consequence of not following the convention (a failing lint rule, a
+rejected review) where one exists. A convention with a real enforcement
+consequence reads as a rule; one without reads as a suggestion.
 
 ## Illustration
 
@@ -52,26 +51,24 @@ without reads as a suggestion.
 
 For each governed dataset, identify producer, transformation boundary, linked
 data contract, schema owner, and recovery or runbook handoff. Ground checks in
-their implementation; use a bounded ER diagram only for evidenced durable
+their implementation. Use a bounded ER diagram only for evidenced durable
 relationships, never inferred lineage or cardinality.
 
-Organize by quality dimension — accuracy, completeness, timeliness,
-validity, uniqueness, consistency — and for each, state what is actually
-checked and where the check runs (ingestion, transformation, or a
-scheduled audit). Distinguish a check that blocks bad data from one
-that only observes and alerts on it.
+Organize by quality dimension — accuracy, completeness, timeliness, validity,
+uniqueness, consistency. For each, state what is checked and where the check
+runs (ingestion, transformation, or a scheduled audit). Distinguish a check
+that blocks bad data from one that only observes and alerts.
 
 State what happens when a check fails: reject, quarantine, alert-only, or
-auto-correct. Where a quality guarantee is evidenced only by a sample or a
-subset, say so plainly rather than letting a scoped guarantee read as
-universal.
+auto-correct. Where only a sample or a subset evidences a quality guarantee,
+say so plainly. Do not let a scoped guarantee read as universal.
 
 ## Illustration
 
 - **Form:** a Markdown table mapping dimension to check and enforcement
   point.
-- **Renders:** per dimension — what is actually checked, where the check
-  runs, what happens on failure.
+- **Renders:** per dimension — what is checked, where the check runs, what
+  happens on failure.
 - **Trigger:** the table by default; a bounded Mermaid `erDiagram` only for
   evidenced durable relationships, never inferred lineage or cardinality —
   per the body prose above and
@@ -82,19 +79,17 @@ universal.
 Before publishing, name artifact identity, version-tag consistency, required
 build/test/approval gates, and the non-secret credential mechanism from
 manifests, CI, and history. State the evidenced bad-release branch
-(unpublish/yank, deprecate, or patch) and link the catalog-selected changelog.
+(unpublish/yank, deprecate, or patch). Link the catalog-selected changelog.
 
-One verified path: artifact, version source (where the version number
-actually comes from — a file, a tag, a generator), build and sign,
-registry or channel, verify, rollback or deprecate — in that order. Follow
-each step with its observable success signal, the same discipline
-`setup-guide` uses.
+Write one verified path, in this order: artifact, version source (where the
+version number comes from — a file, a tag, a generator), build and sign,
+registry or channel, verify, rollback or deprecate. Follow each step with its
+observable success signal, as `setup-guide` does.
 
-Give deprecation and rollback the same rigor as the happy path. Never
-include a secret value (registry token, signing key); name the mechanism,
-never the value. Keep changelog content
-out — this document is the mechanics of publishing, not the record of what
-was published.
+Give deprecation and rollback the same rigor as the happy path. Never include
+a secret value (registry token, signing key); name the mechanism, never the
+value. Keep changelog content out: this document is the mechanics of
+publishing, not the record of what was published.
 
 ## Illustration
 
@@ -109,19 +104,18 @@ was published.
 ## Release-guide writing craft
 
 For every release gate and rollback decision, state the evidenced check or
-approval, responsible role, release-health signal, and escalation trigger. Link
-to the catalog-selected changelog path: it owns released-change history, while
+approval, responsible role, release-health signal, and escalation trigger.
+Link to the catalog-selected changelog path: it owns released-change history;
 this guide owns the procedure.
 
-One verified path: prerequisites, version bump (state the scheme —
-SemVer or equivalent — and what triggers major versus minor versus patch),
-build, verification, publication, rollback — in that order. Follow each
-command with its observable success signal, the same discipline
-`setup-guide` uses.
+Write one verified path, in this order: prerequisites, version bump (state the
+scheme — SemVer or equivalent — and what triggers major versus minor versus
+patch), build, verification, publication, rollback. Follow each command with
+its observable success signal, as `setup-guide` does.
 
-Give rollback equal weight to publication, not an afterthought paragraph
-at the end. Keep changelog content out — this document is the procedure to
-release; `changelog` is the record of what was released.
+Give rollback equal weight to publication, not an afterthought paragraph. Keep
+changelog content out: this document is the procedure to release; `changelog`
+is the record of what was released.
 
 ## Illustration
 
@@ -136,21 +130,23 @@ release; `changelog` is the record of what was released.
 ## Setup-guide writing craft
 
 Ground every prerequisite, version, command, and success signal in manifests,
-CI, or local verification. Record unavailable external access as a typed unknown
-with its grantor; link configuration semantics and technology inventory to their
-reference owners rather than recreating them here.
+CI, or local verification. Record unavailable external access as a typed
+unknown with its grantor. Link configuration semantics and technology
+inventory to their reference owners; do not recreate them here.
 
-This is a how-to, not a tutorial (Diataxis distinction): the reader already wants to run
-the thing, not learn why it works. Write a single verified path from prerequisites to a
-running instance — one path, not a menu of alternatives.
+This is a how-to, not a tutorial (Diataxis distinction): the reader already
+wants to run the thing, not learn why it works. Write a single verified path
+from prerequisites to a running instance — one path, not a menu of
+alternatives.
 
-Use second person and the imperative, present tense, one command per step: "Run `X`," not
-"You could run `X`" or "Running `X` will...". Follow each command immediately with the
-observable success signal — the exact output or state a reader checks before moving on, not
-a paragraph of explanation. Introduce configuration immediately before it is needed, not as
-a wall of settings up front. Put common recovery steps beside the failure they fix, keyed by
-the symptom the reader is looking at, not by cause. Finish with the smallest useful
-verification and a short "what next."
+Use second person and the imperative, present tense, one command per step:
+"Run `X`," not "You could run `X`" or "Running `X` will...". Follow each
+command immediately with the observable success signal: the exact output or
+state a reader checks before moving on, not a paragraph of explanation.
+Introduce configuration immediately before it is needed, not as a wall of
+settings up front. Put common recovery steps beside the failure they fix,
+keyed by the symptom the reader sees, not by cause. Finish with the smallest
+useful verification and a short "what next."
 
 ## Illustration
 
@@ -165,42 +161,40 @@ verification and a short "what next."
 ## Styling writing craft
 
 State styling-specific component responsibilities and token-composition
-boundaries, linking general hierarchy to `ui-components`. Include
-an evidence-backed browser or feature fallback and link the authoritative
-support policy, accessibility, and performance claims to their owners.
+boundaries. Link general hierarchy to `ui-components`. Include an
+evidence-backed browser or feature fallback. Link the authoritative support
+policy, accessibility, and performance claims to their owners.
 
-State the token system (spacing, color, typography scale) as data — name
-and value — not prose description. State how theming actually works
-(CSS variables, a theme provider, build-time generation) and the
-degradation behavior when a token is missing. Keep this distinct from
-`ui-components`: that document owns composition, this
-one owns the token/theme system components consume.
+State the token system (spacing, color, typography scale) as data — name and
+value — not prose description. State how theming works (CSS variables, a theme
+provider, build-time generation) and the degradation behavior when a token is
+missing. Keep this distinct from `ui-components`: that document owns
+composition; this one owns the token/theme system components consume.
 
 ## Illustration
 
 - **Form:** a Markdown table for the token system; prose for the theming
   mechanism.
-- **Renders:** tokens as data — name and value — and how theming actually
-  works.
+- **Renders:** tokens as data — name and value — and how theming works.
 - **Trigger:** never — the token table plus theming prose, per
   [`../../references/illustration.md`](../../references/illustration.md).
 
 ## Testing-guide writing craft
 
-For each test layer, identify fixture source, setup/reset/cleanup, synthetic or
-sensitive-data status, and owner of each shared dependency. Derive commands and
-CI-only differences from manifests and CI, give each an observable pass
-condition, and retain unsupported environments as explicit limitations.
+For each test layer, identify fixture source, setup/reset/cleanup, synthetic
+or sensitive-data status, and owner of each shared dependency. Derive commands
+and CI-only differences from manifests and CI. Give each an observable pass
+condition. Keep unsupported environments as explicit limitations.
 
-Organize by test layer — unit, integration, end-to-end — a rough test
+Organize by test layer — unit, integration, end-to-end — as a rough test
 pyramid: fast and narrow at the top of the document, slow and broad at the
-bottom. Give each layer its own run command, what it covers, what it
-deliberately does not cover, and its isolation model (does it hit a real
-database, a container, a mock).
+bottom. Give each layer its own run command, what it covers, what it does not
+cover, and its isolation model (does it hit a real database, a container, a
+mock).
 
 Close with failure diagnosis: what a flaky-looking failure in each layer
-usually means, and the first thing to check — the how-to discipline
-(Diataxis) applied to "my tests are red," not generic testing philosophy.
+usually means, and the first thing to check. Apply the how-to discipline
+(Diataxis) to "my tests are red," not generic testing philosophy.
 
 ## Illustration
 

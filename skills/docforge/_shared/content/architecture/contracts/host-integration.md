@@ -6,7 +6,7 @@
 |---|---|---|
 | Explanation | deep-dive | answer-first |
 
-The host contract — what this extends, activation events, compatibility range — is the governing claim, stated before any single contribution point.
+The host contract is the governing claim: what this extends, activation events, compatibility range. State it before any single contribution point.
 
 _Aliased with: `extension-points` (same content contract)._
 
@@ -31,4 +31,4 @@ _Aliased with: `extension-points` (same content contract)._
 | Owns | Links to | Because |
 |---|---|---|
 | The host's place among neighbors and services | `arch_high_level` | the block this host extends is named there |
-| Permission rationale per point | `platform_permissions` | owned in the security group, linked not duplicated |
+| Permission rationale per point | `platform_permissions` | owned in the security group; link, not duplicate |

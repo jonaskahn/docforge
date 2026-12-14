@@ -1,8 +1,8 @@
 # Evidence presentation
 
 Provenance establishes that a claim is grounded. Reader-facing content explains
-the claim and routes the reader to the owning documentation. These are
-separate concerns.
+the claim and routes the reader to the owning documentation. Keep the two
+concerns separate.
 
 ## Policy
 
@@ -11,12 +11,12 @@ separate concerns.
 - Never show a bare source path, line range, or blob hash as a claim citation.
   Provenance carries the evidence; prose carries the claim.
 - Send the reader into source only through a **pinned permalink** built from
-  the repository base declared in the manifest, and only when they must open,
-  edit, run, or inspect that file. A link is not evidence and must never be
+  the repository base declared in the manifest. Do so only when they must open,
+  edit, run, or inspect that file. A link is not evidence. It must never be
   appended to a behavioral claim as if it were.
-- Use a compact `Related` footer only for generated documentation that already
-  exists and owns an adjacent topic. Omit the footer when there is no useful
-  destination.
+- Use a compact `Related` footer only for existing generated documentation
+  that owns an adjacent topic. Omit the footer when no useful destination
+  exists.
 
 ```markdown
 > **Related:** [Dead-letter replay](../flows/dlq-replay.md), [Worker recovery](../operations/worker-recovery.md).
@@ -32,14 +32,13 @@ does not establish the retention period.`
 
 ## Naming things a reader can find
 
-**Name the thing, then link it.** A source, module, or API mention is a
-**readable noun phrase** first — always. What changes is what that phrase may
-carry: when the reader genuinely needs to open the file, the phrase becomes the
-link text of a pinned permalink. Never the reverse: a path is never the visible
-text, because the URL already carries the location and the reader needs the
+**Name the thing, then link it.** A source, module, or API mention is always a
+**readable noun phrase** first. When the reader needs to open the file, the
+phrase becomes the link text of a pinned permalink. Never the reverse: a path
+is never the visible text. The URL carries the location; the reader needs the
 name.
 
-Public API surface is named in its own vocabulary (HTTP method + route, CLI
+Name public API surface in its own vocabulary (HTTP method + route, CLI
 command, exported name), not as a source location.
 
 | Situation | Write | Never |
@@ -54,7 +53,7 @@ command, exported name), not as a source location.
 
 ### How a link gets written
 
-The writer never types a commit sha. It writes the **authoring form** — a
+The writer never types a commit sha. It writes the **authoring form**: a
 readable label and a repository-relative path with an optional line range:
 
 ```markdown
@@ -62,29 +61,26 @@ The scheduler claims pending items and marks them `Crawling`
 ([the crawl-job runner](src/lib/crawler/crawlerjob.js#L397-L399)).
 ```
 
-`link_sources` then expands it into an absolute permalink pinned to the commit
-the document was grounded against, after checking that the path exists and the
-range is inside the file. A reference that fails either check is reported and
-left untouched, so a broken link fails at write time instead of for a reader.
+`link_sources` then checks that the path exists and the range is inside the
+file. It expands the reference into an absolute permalink pinned to the commit
+the document was grounded against. A reference that fails either check is
+reported and left untouched. A broken link fails at write time, not for a
+reader.
 
 Three rules keep the result honest:
 
-- **A bare `path:line` in prose is still a defect.** That form is what
-  permalinks replace, not a shorthand for them.
+- **A bare `path:line` in prose is still a defect.** Permalinks replace that
+  form; it is not a shorthand for them.
 - **Omit the line range unless it is the point.** A module-orientation mention
-  wants the file; a range that a routine refactor invalidates is worse than
-  none.
-- **Directory paths** keep a trailing `/` and stay unlinked backticked prose:
-  the boundary is the point, not a file.
-- **Never wrap the finished link in backticks.** Backticks turn it into a
-  code span, not a link: write `(see [the pricing revalidation
+  wants the file. A range a routine refactor invalidates is worse than none.
+- **Directory paths** keep a trailing `/` and stay unlinked backticked prose.
+  The boundary is the point, not a file.
+- **Never wrap the finished link in backticks.** Backticks make it a code
+  span, not a link: write `(see [the pricing revalidation
   path](pricing/cart.js#L88-L96))`, never `` (`[the pricing revalidation
-  path](pricing/cart.js#L88-L96)`) ``. The backtick-quoted form used
-  elsewhere in this document is this file's own notation for describing
-  syntax — never the literal thing to write into a document.
+  path](pricing/cart.js#L88-L96)`) ``. The backtick-quoted form elsewhere in
+  this document is this file's notation for describing syntax. It is never
+  the literal thing to write into a document.
 
-Agent-context outputs use bare durable paths: no links, no URLs, no line
-numbers
-([`profiles/audience-coding-agents.md`](profiles/audience-coding-agents.md)).
-Audiences whose routed `source_evidence` is `provenance-only` — security
-reviewers among them — receive no source links at all.
+Audiences whose routed `source_evidence` is `provenance-only`, security
+reviewers among them, receive no source links at all.

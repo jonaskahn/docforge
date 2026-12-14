@@ -6,14 +6,14 @@
 |---|---|---|
 | Reference | deep-dive | coverage-matrix |
 
-Full coverage means every evidenced requirement has a row; an incomplete chain is stated as a gap, never as proof the requirement is satisfied.
+Full coverage: every evidenced requirement has a row. State an incomplete chain as a gap, never as proof the requirement is satisfied.
 
 ## Must present
 
 | # | Element | At | Done wrong |
 |---|---|---|---|
 | 1 | Per requirement: evidence, owning rule/flow, implementation area, verification, current status | the table | an invented ticket identifier, stakeholder intent, or acceptance criterion |
-| 2 | Stakeholder wording and identifiers preserved when supplied, labeled by evidence type (source, test, history, external) | the table | an incomplete chain presented as satisfying the requirement |
+| 2 | Stakeholder wording and identifiers kept when supplied, labeled by evidence type (source, test, history, external) | the table | an incomplete chain presented as satisfying the requirement |
 | 3 | A typed external token where wording or identifier is unavailable, naming the evidence needed to resolve it | the table | an external requirement invented instead of marked with a typed unknown |
 
 ## Keep out
@@ -29,4 +29,4 @@ Full coverage means every evidenced requirement has a row; an incomplete chain i
 | Owns | Links to | Because |
 |---|---|---|
 | The chain from evidenced requirement to rule/flow, implementation, verification | `ba_business_rules` | the rule a requirement maps to is owned there |
-| Flow-level verification evidence | the relevant `flow` document | owned there, linked not repeated per requirement |
+| Flow-level verification evidence | the relevant `flow` document | owned there; link, not repeat per requirement |

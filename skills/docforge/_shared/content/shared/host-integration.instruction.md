@@ -1,23 +1,23 @@
 # Host-integration / extension-points writing craft
 
-Covers `host_integration` and `extension_points` — the host contract and
-its extension surface are one relationship viewed from two sides.
+Covers `host_integration` and `extension_points`: one relationship, the host
+contract and its extension surface, viewed from two sides.
 
 - State the host contract first: what this extends, activation events, and
   the compatibility range with host versions.
 - For each contribution/extension point: what it lets an integrator do, its
   permission scope, and the sandbox boundary — what it cannot reach.
 - State failure behavior when the host is incompatible or the extension
-  crashes; avoid a generic "how extension systems work" tutorial in favor of
-  this repository's actual contract.
+  crashes. Document this repository's actual contract, not a generic "how
+  extension systems work" tutorial.
 - `host_integration` owns the lifecycle explanation: activation,
   compatibility, sandbox, and failure boundary. `extension_points` is the
   stable lookup surface: for every point, record identifier, trigger,
   input/output contract, permission, compatibility, and source of truth.
-- Confirm declarations in manifests or host configuration and compatibility
-  in a test matrix when one exists.
-- Unsupported versions and unobserved host behavior remain explicit gaps;
-  link permission rationale to security rather than duplicating it.
+- Confirm declarations in manifests or host configuration. Confirm
+  compatibility in a test matrix when one exists.
+- Unsupported versions and unobserved host behavior remain explicit gaps.
+  Link permission rationale to security; do not duplicate it.
 
 ## Illustration
 
@@ -30,9 +30,9 @@ its extension surface are one relationship viewed from two sides.
 
 ## Linking craft
 
-Voice for `host_integration` follows `architecture`'s row in
-[`voice.md`](../../references/voice.md); voice for `extension_points`
-follows `reference`'s row. Name what a linked document owns before the
-link ("the block this host extends is named there," never "see
-`arch_high_level`"). What each side of a link owns is each contract's
-`## Owns / links` table, not this section.
+`host_integration` voice follows `architecture`'s row in
+[`voice.md`](../../references/voice.md); `extension_points` voice follows
+`reference`'s row. Name what a linked document owns before the link ("the
+block this host extends is named there," never "see `arch_high_level`"). Each
+contract's `## Owns / links` table, not this section, says what each side of a
+link owns.

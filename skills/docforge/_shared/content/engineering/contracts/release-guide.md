@@ -27,4 +27,4 @@
 | Owns | Links to | Because |
 |---|---|---|
 | The release procedure: gates, versioning, verification, rollback | `changelog` | the record of what was released is owned there |
-| The success-signal discipline | `setup_guide` | each command is followed by its observable signal, the same discipline |
+| The success-signal discipline | `setup_guide` | same discipline: each command followed by its observable signal |

@@ -1,9 +1,9 @@
 # Parallel execution
 
-Parallel work is read-only evidence collection, plus — at the orchestrator's
-discretion — artifact-only document writing by spawned sub-agents. The
-orchestrator owns planning, merging, manifest state, and final acceptance;
-workers never mutate the manifest.
+Parallel work is read-only evidence collection, plus artifact-only document
+writing by spawned sub-agents at the orchestrator's discretion. The
+orchestrator owns planning, merging, manifest state, and final acceptance.
+Workers never mutate the manifest.
 
 ## Safe fan-out
 
@@ -18,21 +18,21 @@ Fan out only across scopes that can be investigated independently:
   index it must not race, and never two workers on the same file).
 
 Workers must not edit repository files except under the parallel-writing
-contract: a spawned writer may materialize and edit **only its own document
-artifact** (and may scaffold no shared ancestor index — the orchestrator does
-that serially before fan-out). Only the orchestrator mutates
-`.docforge/manifest.json`: manifest commands perform unlocked full-file
+contract. A spawned writer may materialize and edit **only its own document
+artifact**. It may scaffold no shared ancestor index; the orchestrator does
+that serially before fan-out. Only the orchestrator mutates
+`.docforge/manifest.json`. Manifest commands perform unlocked full-file
 rewrites, so concurrent writers can silently lose state. This includes the
 graph provider: a worker never calls `precheck_graph` or `set-graph` and never
-selects or relocks a provider — it consumes the provider/flow already locked
+selects or relocks a provider. It consumes the provider/flow already locked
 into `manifest["graph"]` and handed to it in its document card (see
 [`../workflows/writing.md`](../workflows/writing.md)'s fan-out contract and
 [`graph/graph-sources.md`](graph/graph-sources.md) "Session persistence").
 
 Read-only discovery may run before the plan gate. No document writing starts
 until the complete tree and document cards pass that gate. Afterward, document
-writing follows `write_order`; the orchestrator writes serially or spawns
-sub-agents for independent documents in parallel, and applies every status
+writing follows `write_order`. The orchestrator writes serially or spawns
+sub-agents for independent documents in parallel. It applies every status
 transition serially in both modes. Manifest initialization, dynamic
 additions, status changes, provenance synchronization, and audit recording are
 always serial orchestrator operations.
@@ -65,7 +65,7 @@ Each worker returns one bounded result containing:
 - audit verdict and defects for audit work.
 
 Results must distinguish observed evidence from synthesis. A worker that
-cannot answer its question returns the gap and the retrieval step reached; it
+cannot answer its question returns the gap and the retrieval step reached. It
 does not expand into an unbounded repository scan.
 
 ## Merge and deduplication
@@ -77,6 +77,6 @@ canonical root, and document proposals by manifest id and path. Combine
 corroborating evidence without duplicating claims.
 
 Do not silently collapse disagreements. Prefer current direct source over
-summaries, record stale graph evidence as stale, and retain unresolved
-conflicts for targeted follow-up. Apply the merged manifest proposal once,
-redisplay any required structure update, then continue serial execution.
+summaries. Record stale graph evidence as stale. Keep unresolved conflicts for
+targeted follow-up. Apply the merged manifest proposal once, redisplay any
+required structure update, then continue serial execution.

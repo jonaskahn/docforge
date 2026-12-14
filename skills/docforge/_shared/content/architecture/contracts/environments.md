@@ -6,14 +6,14 @@
 |---|---|---|
 | Explanation | deep-dive | coverage-matrix |
 
-Full coverage means every dimension that differs across environments has a row, environments as columns, so a reader can spot every difference in one scan.
+Full coverage: every dimension that differs across environments has a row, environments as columns. A reader spots every difference in one scan.
 
 ## Must present
 
 | # | Element | At | Done wrong |
 |---|---|---|---|
 | 1 | Every dimension that differs (config, scale, data realism, service stubs), environments as columns | the matrix | an environment difference asserted with no configuration or CI-policy evidence |
-| 2 | The promotion boundary: what must be true before a change moves to the next environment, and who owns the gate | the matrix | a promotion gate left unstated |
+| 2 | The promotion boundary: what must be true before a change moves to the next environment; who owns the gate | the matrix | a promotion gate left unstated |
 | 3 | Configuration ownership per environment: which team or system controls it | the matrix | unverified parity or gate behavior presented as fact instead of unknown |
 
 ## Keep out

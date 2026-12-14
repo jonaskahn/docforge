@@ -2,15 +2,8 @@
 
 _Last reviewed: {{YYYY-MM-DD}}_
 
-{{Two or three sentences introducing the compact reference section: what a
-reader can look up here, why the reference section exists, and who should
-read it. A reader should understand what this file answers without reading
-everything first.}}
-
-## At a glance
-
-{{The reference coverage: the lookups this file provides and when a reader
-needs each one. Establish the shape; the sections below own the detail.}}
+{{One sentence: which questions this file answers and for whom. Facts
+belong to the sections below; do not preview them here.}}
 
 ## Scope and boundaries
 

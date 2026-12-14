@@ -14,6 +14,7 @@ import unittest
 from pathlib import Path
 
 from _support import (
+    MANIFEST_VERSION,
     blob_hash,
     initialize,
     load_manifest,
@@ -212,30 +213,6 @@ class SplitDocumentCatalogParityTests(unittest.TestCase):
 
 
 class Manifest39MigrationParityTests(unittest.TestCase):
-    CANONICAL_PRESENTATION = {
-        "primary_audience": "coding-agents",
-        "code": "task-focused",
-        "related_docs": "none",
-        "repository_paths": "actionable-only",
-        "source_evidence": "provenance-only",
-    }
-    OLD_PRESENTATION = {
-        **CANONICAL_PRESENTATION,
-        "related_docs": "traceability",
-    }
-    AGENT_AUDIT = {
-        "mode": "cold-pass",
-        "verdict": "PASS",
-        "timestamp": "2026-08-01T00:00:00+00:00",
-        "report_path": ".docforge/audits/agents_compact.md",
-    }
-    INDEX_AUDIT = {
-        "mode": "cold-pass",
-        "verdict": "PASS",
-        "timestamp": "2026-08-02T00:00:00+00:00",
-        "report_path": ".docforge/audits/agents_index.md",
-    }
-
     def _semantic_report(self, report: dict, repo: Path) -> dict:
         """Normalize only the repo prefix so payload semantics can be compared.
 
@@ -249,211 +226,7 @@ class Manifest39MigrationParityTests(unittest.TestCase):
                 item["doc"] = item["doc"][len(prefix):]
         return copied
 
-    def _seed_38_fixture(self, runtime: str, repo: Path) -> tuple[str, str]:
-        result = initialize(
-            runtime, repo, "spine",
-            audiences=("coding-agents",), groups=("agents",), layout="compact",
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
-        manifest_path = repo / ".docforge" / "manifest.json"
-        manifest = load_manifest(repo)
-        compact = next(
-            doc for doc in manifest["documents"] if doc["id"] == "agents_compact"
-        )
-        manifest["version"] = "3.8"
-        manifest["project"]["agent_context"] = {
-            "mode": "linked",
-            "decided_by": "derived",
-            "decided_at": "2026-08-01T00:00:00+00:00",
-        }
-        self.assertEqual(manifest["project"]["groups"], ["agent-context"])
-
-        source = repo / "source.txt"
-        source.write_text("migration evidence\n", encoding="utf-8")
-        source_hash = blob_hash(source.read_bytes())
-        compact.update({
-            "status": "complete",
-            "audit": dict(self.AGENT_AUDIT),
-            # These are the historical linked-mode pointers. The files keep
-            # their names in 3.10, but their contract is now permanently
-            # self-contained, so every written agent document is re-grounded.
-            "scaffold_template": "content/compact/templates/agents.template.md",
-            "instruction_file": "content/compact/instructions/agents.md",
-            "requires": ["code_graph", "flow_graph"],
-            "target_depth": "orientation",
-            "contract_revision": "2.19.0",
-            "presentation": dict(self.OLD_PRESENTATION),
-            "presentation_override": {"related_docs": "traceability"},
-            "compact_members": ["agents_index", *compact["compact_members"]],
-            "provenance": provenance(
-                doc_id="agents_compact",
-                path="docs/agents.md",
-                tier="spine",
-                target_depth="orientation",
-                section_id="coding-agent-views",
-                source_path="source.txt",
-                source_blob=source_hash,
-            ),
-        })
-        agents_index = {
-            "id": "agents_index",
-            "title": "Coding-agent views",
-            "description": "Historical coding-agent views index.",
-            "type": "folder-index",
-            "path": "docs/agents/README.md",
-            "group": "agent-context",
-            "selection": {
-                "origins": [{"kind": "audience", "id": "coding-agents"}],
-                "evidence": [],
-            },
-            "status": "complete",
-            "requires": [],
-            "scaffold_template": "content/shared/section-readme.template.md",
-            "instruction_file": "content/shared/folder-index.instruction.md",
-            "target_depth": "orientation",
-            "write_order": 204,
-            "nav_order": 80,
-            "provenance_mode": "sections",
-            "audit_profile": "router",
-            "contract_revision": "2.19.0",
-            "presentation": dict(self.OLD_PRESENTATION),
-            "provenance": provenance(
-                doc_id="agents_index",
-                path="docs/agents/README.md",
-                tier="spine",
-                target_depth="orientation",
-                section_id="coding-agent-views",
-                source_path="source.txt",
-                source_blob=source_hash,
-            ),
-            "audit": dict(self.INDEX_AUDIT),
-        }
-        manifest["documents"] = [compact, agents_index]
-        manifest["metadata"] = {
-            "total_documents": 2,
-            "planned": 0,
-            "in_progress": 0,
-            "generated": 0,
-            "needs_review": 0,
-            "complete": 2,
-            "skipped": 0,
-            "retired": 0,
-            "last_updated": "2026-08-02T00:00:00+00:00",
-        }
-        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-
-        compact_body = "# Coding-agent views\n\nHistorical compact body.\n"
-        index_body = "# Coding-agent views\n\nHistorical index body.\n"
-        write_written_doc(repo, compact, compact_body)
-        write_written_doc(repo, agents_index, index_body)
-        return compact_body, index_body
-
-    def test_3_8_to_3_9_retires_modes_and_preserves_index_for_reconcile(self) -> None:
-        reports = []
-        manifest_labels = []
-        snapshots = []
-        reconcile_outputs = []
-        with tempfile.TemporaryDirectory() as tmp:
-            for runtime in ("py", "js"):
-                with self.subTest(runtime=runtime):
-                    repo = Path(tmp) / runtime
-                    repo.mkdir()
-                    compact_body, index_body = self._seed_38_fixture(runtime, repo)
-                    result = run(
-                        runtime, "migrate_metadata", "--repo", str(repo), "--report",
-                    )
-                    self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
-                    report = json.loads(result.stdout)
-                    reports.append(self._semantic_report(report, repo))
-                    manifest_report = report["results"][0]
-                    manifest_labels.append(manifest_report["doc"])
-                    self.assertTrue(
-                        manifest_report["doc"].endswith(".docforge/manifest.json"),
-                        manifest_report,
-                    )
-                    self.assertIn(
-                        "retained as retirement candidate without touching its body: agents_index",
-                        manifest_report["detail"],
-                    )
-
-                    manifest = load_manifest(repo)
-                    self.assertEqual(manifest["version"], "3.10")
-                    self.assertNotIn("agent_context", manifest["project"])
-                    self.assertEqual(manifest["project"]["groups"], ["agent-context"])
-                    by_id = {doc["id"]: doc for doc in manifest["documents"]}
-                    retained = by_id["agents_compact"]
-                    self.assertEqual(retained["status"], "in_progress")
-                    self.assertIsNone(retained["audit"])
-                    self.assertEqual(
-                        retained["scaffold_template"],
-                        "content/compact/templates/agents.template.md",
-                    )
-                    self.assertEqual(
-                        retained["instruction_file"],
-                        "content/compact/instructions.md",
-                    )
-                    self.assertEqual(retained["requires"], [])
-                    self.assertEqual(retained["presentation"], self.CANONICAL_PRESENTATION)
-                    self.assertNotIn("presentation_override", retained)
-                    self.assertNotIn("agents_index", retained["compact_members"])
-                    self.assertEqual(
-                        (repo / "docs" / "agents.md").read_text(encoding="utf-8"),
-                        compact_body,
-                    )
-
-                    retired_candidate = by_id["agents_index"]
-                    self.assertEqual(retired_candidate["status"], "complete")
-                    self.assertEqual(retired_candidate["audit"], self.INDEX_AUDIT)
-                    index_path = repo / "docs" / "agents" / "README.md"
-                    self.assertTrue(index_path.is_file())
-                    self.assertEqual(index_path.read_text(encoding="utf-8"), index_body)
-                    snapshots.append({
-                        "version": manifest["version"],
-                        "groups": manifest["project"]["groups"],
-                        "retained": {
-                            field: retained.get(field)
-                            for field in (
-                                "status", "audit", "scaffold_template",
-                                "instruction_file", "requires", "presentation",
-                                "compact_members",
-                            )
-                        },
-                        "index": {
-                            field: retired_candidate.get(field)
-                            for field in ("status", "audit", "path")
-                        },
-                    })
-
-                    reconcile = run(
-                        runtime, "manage_manifest", "reconcile", "--repo", str(repo),
-                    )
-                    self.assertEqual(
-                        reconcile.returncode, 0, reconcile.stderr + reconcile.stdout,
-                    )
-                    self.assertIn("retire: agents_index", reconcile.stdout)
-                    self.assertNotIn("agent-mode", reconcile.stdout + reconcile.stderr)
-                    reconciled = load_manifest(repo)
-                    self.assertNotIn("agent_context", reconciled["project"])
-                    self.assertEqual(reconciled["project"]["groups"], ["agent-context"])
-                    reconciled_index = next(
-                        doc for doc in reconciled["documents"]
-                        if doc["id"] == "agents_index"
-                    )
-                    self.assertEqual(reconciled_index["status"], "complete")
-                    self.assertEqual(reconciled_index["audit"], self.INDEX_AUDIT)
-                    self.assertEqual(index_path.read_text(encoding="utf-8"), index_body)
-                    reconcile_outputs.append(normalized(reconcile.stdout, [repo]))
-
-        self.assertEqual(reports[0], reports[1])
-        self.assertEqual(snapshots[0], snapshots[1])
-        self.assertEqual(reconcile_outputs[0], reconcile_outputs[1])
-        self.assertEqual(
-            manifest_labels,
-            [".docforge/manifest.json", ".docforge/manifest.json"],
-            "migration reports must use the same repository-relative manifest label",
-        )
-
-    def test_3_7_upgrades_directly_to_3_9_with_runtime_parity(self) -> None:
+    def test_3_7_upgrades_directly_to_current_with_runtime_parity(self) -> None:
         reports = []
         snapshots = []
         with tempfile.TemporaryDirectory() as tmp:
@@ -463,20 +236,14 @@ class Manifest39MigrationParityTests(unittest.TestCase):
                     repo.mkdir()
                     result = initialize(
                         runtime, repo, "spine",
-                        audiences=("coding-agents",), groups=("agents",),
+                        audiences=("product-owners",), groups=("architecture",),
                         layout="standard",
                     )
                     self.assertEqual(result.returncode, 0, result.stderr)
                     manifest_path = repo / ".docforge" / "manifest.json"
                     manifest = load_manifest(repo)
                     manifest["version"] = "3.7"
-                    manifest["documents"] = [
-                        next(
-                            doc for doc in manifest["documents"]
-                            if doc["id"] == "agents_kernel"
-                        )
-                    ]
-                    manifest["project"].pop("agent_context", None)
+                    manifest["documents"] = []
                     scale_before = {
                         field: manifest["project"]["scale"][field]
                         for field in ("class", "layout", "decided_by")
@@ -500,8 +267,7 @@ class Manifest39MigrationParityTests(unittest.TestCase):
                     )
                     reports.append(self._semantic_report(json.loads(migrated.stdout), repo))
                     current = load_manifest(repo)
-                    self.assertEqual(current["version"], "3.10")
-                    self.assertNotIn("agent_context", current["project"])
+                    self.assertEqual(current["version"], MANIFEST_VERSION)
                     self.assertEqual(current["project"]["profiles"], profiles_before)
                     self.assertEqual(current["project"]["groups"], groups_before)
                     self.assertEqual(
@@ -530,7 +296,7 @@ class Manifest39MigrationParityTests(unittest.TestCase):
 
     def test_metadata_migration_merges_flow_index_and_backfills_standard_layout(self) -> None:
         """A bare metadata migration leaves every artifact at the newest
-        schema: manifest 3.10, and the flow ledger 1.2. A legacy manifest with
+        schema: the current manifest version, and the newest flow ledger. A legacy manifest with
         no scale record gets layout `standard` with `decided_by: "migration"`
         (never a silent compact fold), recording what detection would have
         said in `detected_layout`."""
@@ -598,7 +364,7 @@ class Manifest39MigrationParityTests(unittest.TestCase):
                     migrated = run(runtime, "migrate_metadata", "--repo", str(repo), "--report")
                     self.assertEqual(migrated.returncode, 0, migrated.stderr + migrated.stdout)
                     current = load_manifest(repo)
-                    self.assertEqual(current["version"], "3.10")
+                    self.assertEqual(current["version"], MANIFEST_VERSION)
                     scale = current["project"]["scale"]
                     self.assertEqual(scale["layout"], "standard")
                     self.assertEqual(scale["decided_by"], "migration")
@@ -627,6 +393,259 @@ class Manifest39MigrationParityTests(unittest.TestCase):
                     })
 
         self.assertEqual(snapshots[0], snapshots[1])
+
+
+class AgentOutputMigrationTests(unittest.TestCase):
+    """Manifest 3.11 strips the agent outputs Docforge 2.28 removed. Every
+    older manifest that still carries them must load without error, and the
+    user's own agent files must never be touched, tracked, or reported."""
+
+    AGENT_FILES = {
+        "AGENTS.md": "# Kernel\n\nHand-tuned by the team.\n",
+        "CLAUDE.md": "@AGENTS.md\n",
+        ".cursor/rules/agents.mdc": "---\nalwaysApply: true\n---\nRules.\n",
+    }
+
+    def _agent_row(self, doc_id: str, path: str, status: str, origins: list[dict]) -> dict:
+        return {
+            "id": doc_id,
+            "title": doc_id,
+            "type": doc_id.replace("_", "-"),
+            "path": path,
+            "group": "agent-context",
+            "selection": {"origins": origins, "evidence": []},
+            "status": status,
+            "requires": ["code_graph"],
+            "provenance_mode": "manifest",
+            "presentation": {
+                "primary_audience": "coding-agents",
+                "code": "task-focused",
+                "related_docs": "none",
+                "repository_paths": "actionable-only",
+                "source_evidence": "provenance-only",
+            },
+            "audit": None,
+        }
+
+    def _seed_310(self, runtime: str, repo: Path, groups: list[str]) -> Path:
+        result = initialize(
+            runtime, repo, "spine", groups=("architecture",), layout="standard",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        manifest_path = repo / ".docforge" / "manifest.json"
+        manifest = load_manifest(repo)
+        manifest["version"] = "3.10"
+        if groups:
+            manifest["project"]["groups"] = groups
+        else:
+            manifest["project"].pop("groups", None)
+        manifest["project"]["profiles"]["audiences"].append("coding-agents")
+        manifest["project"]["profiles"]["vendors"] = ["codex", "cursor"]
+
+        source = repo / "src" / "app.py"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text("print('app')\n", encoding="utf-8")
+        human = next(doc for doc in manifest["documents"] if doc["id"] == "arch_high_level")
+        human["status"] = "generated"
+        human["selection"]["origins"].append({"kind": "audience", "id": "coding-agents"})
+        human["provenance"] = provenance(
+            doc_id=human["id"], path=human["path"], tier="spine",
+            target_depth="working", section_id="system-in-context",
+            source_path="src/app.py", source_blob=blob_hash(source.read_bytes()),
+        )
+        write_written_doc(repo, human, "# High level\n\nBody.\n")
+
+        audience = [{"kind": "audience", "id": "coding-agents"}]
+        manifest["documents"] = [
+            human,
+            self._agent_row("agents_kernel", "AGENTS.md", "complete", audience),
+            self._agent_row("claude_shim", "CLAUDE.md", "generated", audience),
+            self._agent_row(
+                "vendor_cursor", ".cursor/rules/agents.mdc", "generated",
+                [*audience, {"kind": "vendor", "id": "cursor"}],
+            ),
+            # Planned and never written: dropped, and nothing to leave on disk.
+            self._agent_row("agents_architecture", "docs/agents/architecture.md", "planned", audience),
+        ]
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        for rel, body in self.AGENT_FILES.items():
+            target = repo / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(body, encoding="utf-8")
+        return manifest_path
+
+    def _snapshot(self, repo: Path) -> dict:
+        manifest = load_manifest(repo)
+        return {
+            "version": manifest["version"],
+            "profiles": manifest["project"]["profiles"],
+            "groups": manifest["project"].get("groups"),
+            "unmanaged": sorted(item["path"] for item in manifest["project"]["unmanaged_docs"]),
+            "documents": {
+                doc["id"]: doc["selection"]["origins"] for doc in manifest["documents"]
+            },
+        }
+
+    def test_strips_audience_vendors_group_and_agent_rows_with_parity(self) -> None:
+        snapshots = []
+        reports = []
+        with tempfile.TemporaryDirectory() as tmp:
+            for runtime in ("py", "js"):
+                with self.subTest(runtime=runtime):
+                    repo = Path(tmp) / runtime
+                    repo.mkdir()
+                    manifest_path = self._seed_310(runtime, repo, ["architecture", "agent-context"])
+
+                    dry = run(runtime, "migrate_metadata", "--repo", str(repo), "--dry-run")
+                    self.assertEqual(dry.returncode, 0, dry.stderr + dry.stdout)
+                    self.assertEqual(load_manifest(repo)["version"], "3.10")
+
+                    migrated = run(runtime, "migrate_metadata", "--repo", str(repo), "--report")
+                    self.assertEqual(migrated.returncode, 0, migrated.stderr + migrated.stdout)
+                    report = json.loads(migrated.stdout)
+                    self.assertTrue(report["changed"])
+                    by_doc = {}
+                    for item in report["results"]:
+                        by_doc.setdefault(item["doc"], []).append(item["action"])
+                    for rel in ("AGENTS.md", "CLAUDE.md", ".cursor/rules/agents.mdc"):
+                        self.assertEqual(by_doc[rel], ["migrate"], rel)
+                    self.assertEqual(by_doc["docs/agents/architecture.md"], ["migrate"])
+
+                    current = load_manifest(repo)
+                    self.assertEqual(current["version"], MANIFEST_VERSION)
+                    profiles = current["project"]["profiles"]
+                    self.assertNotIn("coding-agents", profiles["audiences"])
+                    self.assertNotIn("vendors", profiles)
+                    self.assertEqual(current["project"]["groups"], ["architecture"])
+                    self.assertNotIn("agent_context", current["project"])
+                    self.assertEqual([doc["id"] for doc in current["documents"]], ["arch_high_level"])
+                    self.assertEqual(
+                        current["documents"][0]["selection"]["origins"],
+                        [{"kind": "tier", "id": "spine"}],
+                    )
+                    self.assertNotIn("coding-agents", manifest_path.read_text(encoding="utf-8"))
+
+                    # The user's agent files stay byte-for-byte and are not recorded.
+                    for rel, body in self.AGENT_FILES.items():
+                        self.assertEqual((repo / rel).read_text(encoding="utf-8"), body, rel)
+                    snapshot = self._snapshot(repo)
+                    self.assertEqual(snapshot["unmanaged"], [])
+
+                    # Idempotent: a second run strips nothing more.
+                    again = run(runtime, "migrate_metadata", "--repo", str(repo), "--report")
+                    self.assertEqual(again.returncode, 0, again.stderr + again.stdout)
+                    self.assertNotIn(
+                        "unmanaged", [item["action"] for item in json.loads(again.stdout)["results"]]
+                    )
+                    self.assertEqual(self._snapshot(repo), snapshot)
+
+                    snapshots.append(snapshot)
+                    reports.append(sorted(
+                        (item["doc"], item["action"], item["detail"])
+                        for item in report["results"]
+                        if item["doc"] in by_doc and "agent output" in item["detail"]
+                    ))
+        self.assertEqual(snapshots[0], snapshots[1])
+        self.assertEqual(reports[0], reports[1])
+
+    def test_plain_run_never_lists_agent_files_left_on_disk(self) -> None:
+        outputs = {}
+        with tempfile.TemporaryDirectory() as tmp:
+            for runtime in ("py", "js"):
+                with self.subTest(runtime=runtime):
+                    repo = Path(tmp) / runtime
+                    repo.mkdir()
+                    self._seed_310(runtime, repo, [])
+                    result = run(runtime, "migrate_metadata", "--repo", str(repo))
+                    self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+                    self.assertNotIn("UNMANAGED", result.stdout)
+                    for rel in self.AGENT_FILES:
+                        self.assertNotIn(rel, result.stdout)
+                    lines = result.stdout.splitlines()
+                    for rel, body in self.AGENT_FILES.items():
+                        self.assertEqual((repo / rel).read_text(encoding="utf-8"), body, rel)
+                    # An empty scope stays empty: no group is added or removed.
+                    self.assertNotIn("groups", load_manifest(repo)["project"])
+                    outputs[runtime] = lines
+        self.assertEqual(outputs["py"], outputs["js"])
+
+    def test_agent_files_on_disk_are_ignored_by_migration_audit_and_scan(self) -> None:
+        passage = (
+            "Receipts enter through the HTTP surface and are finished by the queue "
+            "consumers, which own every slow step and retry each failed extraction."
+        )
+        on_disk = {
+            **self.AGENT_FILES,
+            "docs/agents.md": "# Agents\n\n" + passage + "\n",
+            "docs/agents/architecture.md": "# Architecture\n\n" + passage + "\n",
+            "docs/agents/x.md": "# X\n\n" + passage + "\n",
+        }
+        seen = {}
+        with tempfile.TemporaryDirectory() as tmp:
+            for runtime in ("py", "js"):
+                with self.subTest(runtime=runtime):
+                    repo = Path(tmp) / runtime
+                    repo.mkdir()
+                    self._seed_310(runtime, repo, ["architecture"])
+                    for rel, body in on_disk.items():
+                        (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+                        (repo / rel).write_text(body, encoding="utf-8")
+                    before = {rel: (repo / rel).read_bytes() for rel in on_disk}
+
+                    migrated = run(runtime, "migrate_metadata", "--repo", str(repo))
+                    self.assertNotIn("UNMANAGED", migrated.stdout)
+                    self.assertEqual(load_manifest(repo)["project"]["unmanaged_docs"], [])
+                    for rel, data in before.items():
+                        self.assertEqual((repo / rel).read_bytes(), data, rel)
+
+                    manifest_path = repo / ".docforge" / "manifest.json"
+                    audit = run(
+                        runtime, "scaffold_docs", "--repo", str(repo),
+                        "--manifest", str(manifest_path), "--audit",
+                    )
+                    scan = run(runtime, "dashboard", "scan", "--repo", str(repo), "--json")
+                    untracked = [
+                        problem["detail"] for problem in json.loads(scan.stdout)["problems"]
+                        if problem["kind"] == "untracked"
+                    ]
+                    for rel in on_disk:
+                        self.assertNotIn(rel, audit.stdout, rel)
+                        self.assertNotIn(rel, untracked, rel)
+                    self.assertNotIn("DUPLICATE-CONTENT", audit.stdout)
+
+                    # Unmanaged triage never takes them: no record, no archive move.
+                    for action in ("add", "archive"):
+                        refused = run(
+                            runtime, "manage_manifest", "unmanaged", "--repo", str(repo),
+                            "--action", action, "--path", "docs/agents/x.md",
+                        )
+                        self.assertEqual(refused.returncode, 2, refused.stdout)
+                        self.assertIn("legacy agent file", refused.stderr)
+                    self.assertEqual(load_manifest(repo)["project"]["unmanaged_docs"], [])
+                    for rel, data in before.items():
+                        self.assertEqual((repo / rel).read_bytes(), data, rel)
+                    seen[runtime] = (migrated.returncode, audit.returncode, refused.stderr.strip())
+        self.assertEqual(seen["py"], seen["js"])
+
+    def test_agents_only_scope_stops_without_widening_or_writing(self) -> None:
+        errors = {}
+        with tempfile.TemporaryDirectory() as tmp:
+            for runtime in ("py", "js"):
+                with self.subTest(runtime=runtime):
+                    repo = Path(tmp) / runtime
+                    repo.mkdir()
+                    manifest_path = self._seed_310(runtime, repo, ["agent-context"])
+                    before = manifest_path.read_bytes()
+                    for extra in ((), ("--dry-run",)):
+                        result = run(runtime, "migrate_metadata", "--repo", str(repo), *extra)
+                        self.assertEqual(result.returncode, 2, result.stdout)
+                        self.assertIn("agent-context only", result.stderr)
+                        self.assertIn("will not widen the scope to every group", result.stderr)
+                        self.assertEqual(manifest_path.read_bytes(), before)
+                    for rel, body in self.AGENT_FILES.items():
+                        self.assertEqual((repo / rel).read_text(encoding="utf-8"), body, rel)
+                    errors[runtime] = result.stderr.strip()
+        self.assertEqual(errors["py"], errors["js"])
 
 
 if __name__ == "__main__":

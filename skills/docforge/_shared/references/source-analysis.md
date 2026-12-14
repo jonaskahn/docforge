@@ -1,7 +1,7 @@
 # Source analysis
 
 Use the provider selected through `graph-sources.md`. This file owns the
-provider-neutral evidence loop; provider references own the skill/MCP/CLI
+provider-neutral evidence loop. Provider references own the skill/MCP/CLI
 commands.
 
 ## Evidence order
@@ -28,9 +28,9 @@ Use this bounded retrieval ladder:
    evidence, or release framing that current source cannot establish.
 
 Do not read an entire directory, package, or repository into context for
-convenience. Directory-wide context reads hide evidence gaps and defeat the
-retrieval bounds. If the ladder still cannot establish a derivable fact,
-record the gap rather than widening scope without a new evidence question.
+convenience. Directory-wide reads hide evidence gaps and defeat the retrieval
+bounds. If the ladder still cannot establish a derivable fact, record the gap.
+Do not widen scope without a new evidence question.
 
 Read manifests for commands, versions, configuration, and published surface.
 Declared dependencies also confirm and augment the frameworks and shapes
@@ -39,9 +39,9 @@ Declared dependencies also confirm and augment the frameworks and shapes
 existing documentation as evidence, never as unquestioned truth.
 
 Ask narrow capability questions. Retrieve the files and edges that answer the
-current document contract rather than requesting a generic system summary.
-Do this once for the planning inventory and again for each document's narrower
-evidence card. A ready index that is never queried does not ground a plan.
+current document contract, not a generic system summary. Do this once for the
+planning inventory and again for each document's narrower evidence card. A
+ready index that is never queried does not ground a plan.
 
 ## Evidence by document family
 
@@ -55,17 +55,16 @@ evidence card. A ready index that is never queried does not ground a plan.
 | portfolio | child-repository discovery, member manifests, each member's graph evidence |
 | Business Analyst | native/provisional flows, source-confirmed rules, tests, connected requirement evidence |
 | Product Owner | reachable capabilities, release history, instrumentation, stakeholder evidence |
-| coding-agent context | entry points, representative paths, tests, constraints, hotspots |
 
 Treat graph output as evidence to synthesize, not prose to paste. If evidence
 cannot establish an external value, use one typed token. If evidence should
-establish a fact but does not, query or inspect further; do not punt it.
+establish a fact but does not, query or inspect further. Do not punt it.
 
 Synthesize every source mention into a readable noun phrase, never a raw
 path, `file:line` string, or symbol dump. When the reader must open the file,
-that phrase becomes the link text of a permalink written in the authoring form
-(`[readable label](path/to/file.ext#L10-L20)`) and expanded to a pinned URL by
-`link_sources`. The rendering form, when a mention earns a link, and the
+the phrase becomes the link text of a permalink written in the authoring form
+(`[readable label](path/to/file.ext#L10-L20)`). `link_sources` expands it to a
+pinned URL. The rendering form, when a mention earns a link, and the
 do/don't pairs live in
 [`evidence-presentation.md`](evidence-presentation.md) "Naming things a
 reader can find".

@@ -3,9 +3,9 @@
 **Applies when:** the repository exposes commands intended for a shell, scripts, CI, or an interactive terminal interface.
 
 A command is both a human interface and an automation contract. Its most
-consequential behavior is usually not the implementation but its argument
+consequential behavior is usually not the implementation. It is argument
 grammar, configuration precedence, streams, output stability, exit codes, and
-behavior when no terminal is attached.
+behavior with no terminal attached.
 
 ## Additions to the tree
 
@@ -31,16 +31,16 @@ behavior.
 Define the output contract once: which data goes to stdout, diagnostics to
 stderr, stable machine-readable formats, color/progress behavior when output
 is not a TTY, and any versioned JSON schema. Give every non-zero exit code a
-stable meaning and recommended caller response. A script must never need to
-parse decorative human output to determine success.
+stable meaning and recommended caller response. A script must never parse
+decorative human output to determine success.
 
 ## Configuration and environment
 
 Document the full precedence order across flags, environment variables,
 configuration files, project-local files, and defaults. For every credential
-input, state the secure mechanism and explicitly prohibit command-line
-secrets if they would leak through process listings or shell history. Include
-the command that reveals the effective configuration with secrets redacted.
+input, state the secure mechanism. Explicitly prohibit command-line secrets if
+they would leak through process listings or shell history. Include the command
+that reveals the effective configuration with secrets redacted.
 
 ## Shell integration
 

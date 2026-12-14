@@ -6,7 +6,7 @@
 |---|---|---|
 | Explanation | deep-dive | answer-first |
 
-The portfolio-wide boundary is the governing claim, held at Context-level zoom; member-repo internals are explicitly out of scope.
+The portfolio-wide boundary is the governing claim, held at Context-level zoom. Member-repo internals are out of scope.
 
 ## Must present
 

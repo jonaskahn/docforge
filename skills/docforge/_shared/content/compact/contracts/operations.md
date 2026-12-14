@@ -23,24 +23,23 @@
 | `runbooks_index` | diligence |
 | `runbook` (one section per discovered runbook) | diligence (`discovered_runbook`) |
 
-The runbook register comes with the fold: every discovered runbook keeps a row whether or not it earned a section.
+The runbook register comes with the fold. Every discovered runbook keeps a row, whether or not it earned a section.
 
 ## Must present
 
 | # | Element | At | Done wrong |
 |---|---|---|---|
-| 1 | Section introduction: how this system is deployed and operated | lead | provider marketing standing in for operational fact |
-| 2 | At-a-glance operational shape | `## At a glance` | detail a member section owns |
-| 3 | Scope and boundaries, linking every unmerged document in this folder | `## Scope and boundaries` | a link to an unmaterialized path |
-| 4 | Deployment: environments, artifact path, rollout, rollback, verification | `## Deployment` | a rollout with no stated rollback |
-| 5 | Observability: signals, ownership, correlation, alert intent, blind spots | `## Observability` | a blind spot left unstated |
-| 6 | The runbook register, and one section per folded runbook carrying trigger, verified steps, and recovery outcome | `## Runbooks` | a register-only runbook written up as though its procedure had been verified |
+| 1 | One intro sentence: which questions this file answers and for whom | lead | provider marketing standing in for operational fact; a fact a member section owns, previewed here |
+| 2 | Scope and boundaries, linking every unmerged document in this folder | `## Scope and boundaries` | a link to an unmaterialized path |
+| 3 | Deployment: environments, artifact path, rollout, rollback, verification | `## Deployment` | a rollout with no stated rollback |
+| 4 | Observability: signals, ownership, correlation, alert intent, blind spots | `## Observability` | a blind spot left unstated |
+| 5 | The runbook register, and one section per folded runbook carrying trigger, verified steps, and recovery outcome | `## Runbooks` | a register-only runbook written up as if its procedure were verified |
 
 ## Keep out
 
 | Not here | Lives in |
 |---|---|
-| Provider marketing | nowhere — state the verified capability only |
+| Provider marketing | nowhere — state only the verified capability |
 | An unverified runbook procedure | the register, status unverified |
 | Direct source-file navigation | provenance |
 
@@ -48,5 +47,5 @@ The runbook register comes with the fold: every discovered runbook keeps a row w
 
 | Owns | Links to | Because |
 |---|---|---|
-| Section introduction, at-a-glance, scope, deployment, observability, and the runbook register with its folded sections | every unmerged document in `docs/operations/` | the fold covers the tier- and profile-selected members only; the rest keep their own paths |
-| Nothing a folded member owns beyond hosting it | `operations.md#<section anchor>` | a folded member has no file of its own; its contract's own links resolve inside this file |
+| Section introduction, scope, deployment, observability, and the runbook register with its folded sections | every unmerged document in `docs/operations/` | the fold covers only tier- and profile-selected members; the rest keep their own paths |
+| Nothing a folded member owns beyond hosting it | `operations.md#<section anchor>` | a folded member has no own file; its contract's links resolve inside this file |

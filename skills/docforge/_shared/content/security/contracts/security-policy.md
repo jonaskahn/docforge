@@ -6,7 +6,7 @@
 |---|---|---|
 | Orientation | orientation | answer-first |
 
-The governing claim — what's in scope and how to report — comes before the procedure; this page is a procedure, not a threat analysis.
+The governing claim (what's in scope, how to report) comes before the procedure. This page is a procedure, not a threat analysis.
 
 ## Must present
 
@@ -15,7 +15,7 @@ The governing claim — what's in scope and how to report — comes before the p
 | 1 | Supported scope: which versions or components are in scope | L0 | reporting steps given before scope is stated |
 | 2 | What testing is not authorized (no destructive testing, no data exfiltration, no social engineering) | L1 | authorized and unauthorized testing merged into one paragraph |
 | 3 | The reporting procedure: what to include, as a separate list from what not to do | L1 | disclosure instructions vague enough that a reporter must guess the next step |
-| 4 | Response commitments: acknowledgement window, using typed tokens for any unconfirmed value | L2 | an invented timeline, address, or number with no confirmed source |
+| 4 | Response commitments: acknowledgement window, with typed tokens for any unconfirmed value | L2 | an invented timeline, address, or number with no confirmed source |
 | 5 | A safe-harbor commitment, only when an accountable policy decision establishes it, stated explicitly and unconditionally where it applies | L3 | technical threat-model detail folded into this page |
 
 ## Keep out

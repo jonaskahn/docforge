@@ -12,7 +12,7 @@
 |---|---|---|---|
 | 1 | One row per owned area (a directory, service, or domain — not "everything") | the table | an area with no stated responsibility boundary, reading as "owns everything here" |
 | 2 | The responsibility boundary: what owning it means (review authority, on-call, or both) | the table | an invented owner with no CODEOWNERS file or team declaration |
-| 3 | An escalation token: a team name or channel, never an individual's name that will go stale | the table | an individual's name used as the escalation token |
+| 3 | An escalation token: a team name or channel, never an individual's name, which goes stale | the table | an individual's name used as the escalation token |
 | 4 | Rows ordered by how often a contributor needs to find that owner | the table | alphabetical ordering |
 
 ## Keep out

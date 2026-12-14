@@ -55,10 +55,11 @@ from runtime.common.python.provenance_frontmatter import (
 )
 from runtime.common.python import provenance_store as store
 from runtime.common.python.evidence_hash import classify_source, raw_blob_hash
-from runtime.common.python.agent_context import AGENT_CONTEXT_GROUP
 from runtime.common.python.markdown_fences import scan_fences
+from runtime.common.python.doc_roles import is_legacy_agent_path
 from runtime.manifest.python.migrate_metadata import (
     MANIFEST_CURRENT,
+    is_agent_row,
     migrate as migrate_manifest_metadata,
 )
 
@@ -72,7 +73,7 @@ COMPACT_TYPE = "compact-doc"
 WRITTEN = {"generated", "needs_review", "complete"}
 INACTIVE = {"skipped", "retired"}
 NO_HUMAN_DOCS_MESSAGE = (
-    "no human-facing documentation to render; agent-context documents are excluded from the dashboard"
+    "no human-facing documentation to render; the manifest has no active documents"
 )
 FRONTMATTER_HEAD_BYTES = 64 * 1024
 ASSET_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".avif", ".ico", ".bmp"}
@@ -142,9 +143,8 @@ def read_frontmatter_head(target: Path) -> tuple[str, int] | None:
 
 
 def _manifest_provenance(doc: dict) -> bool:
-    """Root documents with `provenance_mode: manifest` (for example
-    `AGENTS.md`) carry no YAML frontmatter; their provenance lives in the
-    manifest instead."""
+    """Root documents with `provenance_mode: manifest` carry no YAML
+    frontmatter; their provenance lives in the manifest instead."""
     if doc.get("provenance_mode") != "manifest":
         return False
     provenance = doc.get("provenance")
@@ -152,11 +152,11 @@ def _manifest_provenance(doc: dict) -> bool:
 
 
 def dashboard_documents(manifest: dict) -> list[dict]:
-    """Manifest records in the human-facing dashboard scope."""
-    return [
-        doc for doc in manifest.get("documents", [])
-        if doc.get("group") != AGENT_CONTEXT_GROUP
-    ]
+    """Manifest records in the dashboard scope: every managed document.
+
+    Rows for agent outputs removed in Docforge 2.28 are skipped, so a manifest
+    that has not been migrated yet never renders them as pages."""
+    return [doc for doc in manifest.get("documents", []) if not is_agent_row(doc)]
 
 
 def has_human_facing_documents(manifest: dict) -> bool:
@@ -208,7 +208,7 @@ def route_for_doc(doc: dict) -> tuple[str, str]:
 def build_ledger(docs: list[dict]) -> dict:
     ledger = {"pages": [], "by_path": {}, "by_url": {}}
     for doc in docs:
-        if doc.get("group") == AGENT_CONTEXT_GROUP:
+        if is_agent_row(doc):
             continue
         output, url = route_for_doc(doc)
         page = {
@@ -270,9 +270,9 @@ def _manifest_projection(manifest: dict) -> list[dict]:
 def render_signature(repo: Path, manifest: dict) -> str:
     """Working-tree signature of human-facing render inputs only.
 
-    Agent-context records are excluded by manifest group. Included Markdown,
-    renderable assets, render-relevant sidecar metadata, and the human manifest
-    projection remain; git state and repository package files do not."""
+    Included Markdown, renderable assets, render-relevant sidecar metadata,
+    and the human manifest projection remain; git state and repository
+    package files do not."""
     records: list[str] = []
     projection = _manifest_projection(manifest)
     rendered_docs = included_documents(repo, manifest)
@@ -282,13 +282,9 @@ def render_signature(repo: Path, manifest: dict) -> str:
         doc["path"] for doc in rendered_docs
         if doc["path"].startswith(DOC_PREFIX)
     }
-    agent_paths = {
-        doc.get("path", "") for doc in manifest.get("documents", [])
-        if doc.get("group") == AGENT_CONTEXT_GROUP
-    }
     rendered_paths.update(
         rel for rel in tree_files(repo)
-        if rel.endswith(tuple(ASSET_EXTS)) and rel not in agent_paths
+        if rel.endswith(tuple(ASSET_EXTS))
     )
     for rel in sorted(rendered_paths):
         records.append(f"file\x00{rel}\x00{sha256_bytes((repo / rel).read_bytes())}")
@@ -724,6 +720,8 @@ def scan(repo: Path, manifest: dict, dashboard_dir: Path | None = None) -> dict:
         if not rel.endswith((".md", ".mdx")) or rel in tracked:
             continue
         if "/_archive/" in f"/{rel}" or rel.startswith("_archive/") or rel in self_managed:
+            continue
+        if is_legacy_agent_path(rel):
             continue
         problems.append({"kind": "untracked", "doc": "", "detail": rel, "blocking": False})
     for doc in docs:
@@ -1385,9 +1383,9 @@ def _plan_only(args: argparse.Namespace, manifest: dict, render_sig: str, shell_
 def revise_advice(scan_result: dict) -> str:
     """What to tell the user after a scan that found problems.
 
-    An agents-only repository has nothing for a browsable site to show. That is
-    a scope fact, so pointing the user at `/docforge-revise` would be wrong --
-    there is nothing to fix."""
+    A manifest with no active documents has nothing for a browsable site to
+    show. That is a scope fact, so pointing the user at `/docforge-revise`
+    would be wrong -- there is nothing to fix."""
     if scan_result.get("no_human_docs"):
         return NO_HUMAN_DOCS_MESSAGE
     return "you should revise again: run /docforge-revise to fix the documentation"

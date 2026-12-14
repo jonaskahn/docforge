@@ -23,25 +23,24 @@
 
 | # | Element | At | Done wrong |
 |---|---|---|---|
-| 1 | Section introduction: how this repository is built and tested | lead | generic style advice with no repository evidence |
-| 2 | At-a-glance engineering practices | `## At a glance` | detail a member section owns |
-| 3 | Scope and boundaries, linking every unmerged document in this folder | `## Scope and boundaries` | a link to an unmaterialized path |
-| 4 | Setup instructions, verified end to end | `## Setup` | a step with no checkable outcome |
-| 5 | Testing instructions | `## Testing` | a test command that was never actually run |
-| 6 | At Diligence: evidenced conventions, when a conventions source exists | `## Conventions` | a convention invented with no source |
-| 7 | At Diligence: the release procedure | `## Release` | a release step the member contract keeps out |
+| 1 | One intro sentence: which questions this file answers and for whom | lead | generic style advice with no repository evidence; a fact a member section owns, previewed here |
+| 2 | Scope and boundaries, linking every unmerged document in this folder | `## Scope and boundaries` | a link to an unmaterialized path |
+| 3 | Setup instructions, verified end to end | `## Setup` | a step with no checkable outcome |
+| 4 | Testing instructions | `## Testing` | a test command that was never run |
+| 5 | At Diligence: evidenced conventions, when a conventions source exists | `## Conventions` | a convention invented with no source |
+| 6 | At Diligence: the release procedure | `## Release` | a release step the member contract keeps out |
 
 ## Keep out
 
 | Not here | Lives in |
 |---|---|
 | Commands or rules a member contract keeps out | that member's own document |
-| Generic style advice with no repository evidence | nowhere — omit rather than invent |
+| Generic style advice with no repository evidence | nowhere — omit, not invent |
 | Direct source-file navigation | provenance |
 
 ## Owns / links
 
 | Owns | Links to | Because |
 |---|---|---|
-| Section introduction, at-a-glance, scope, and every selected member's content | every unmerged document in `docs/engineering/` | the fold covers the tier- and profile-selected members only; the rest keep their own paths |
-| Nothing a folded member owns beyond hosting it | `engineering.md#<section anchor>` | a folded member has no file of its own; its contract's own links resolve inside this file |
+| Section introduction, scope, and every selected member's content | every unmerged document in `docs/engineering/` | the fold covers only tier- and profile-selected members; the rest keep their own paths |
+| Nothing a folded member owns beyond hosting it | `engineering.md#<section anchor>` | a folded member has no own file; its contract's links resolve inside this file |

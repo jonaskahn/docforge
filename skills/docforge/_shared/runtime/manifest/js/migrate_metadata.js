@@ -1,8 +1,12 @@
 #!/usr/bin/env node
 "use strict";
-/* Migrate Docforge manifest metadata to 3.10 / provenance 2.2.
+/* Migrate Docforge manifest metadata to 3.11 / provenance 2.2.
  *
- * Upgrades manifest 3.9 (seeding each document's catalog-owned
+ * Upgrades manifest 3.10 (stripping the agent outputs Docforge 2.28 no longer
+ * writes: the `coding-agents` audience, `profiles.vendors`, the
+ * `agent-context` group, and every agent document row; agent files on disk
+ * are left untouched and ignored) and manifest 3.9
+ * (seeding each document's catalog-owned
  * `dominant_form`) and manifest 3.3 (seeding the project's
  * `unmanaged_docs` list) and
  * manifest 3.2 / provenance 2.0 (seeding each document's
@@ -13,7 +17,7 @@
  * frontmatter, including pre-schema `doc` / `graph_snapshot` shapes, while
  * preserving section evidence), and re-registers any older legacy manifest —
  * 1.1 (`project_context` / `document_groups`), 2.0 (flat `documents` with
- * overlay profiles), or any other pre-3.0 shape — as 3.10: written documents
+ * overlay profiles), or any other pre-3.0 shape — as 3.11: written documents
  * are adopted as `generated` with provenance 2.2, bodies preserved, and plan
  * entries kept. When a document cannot be converted to complete provenance
  * 2.0 (missing or unparseable frontmatter, conversion failure, or incomplete
@@ -24,16 +28,15 @@
 const fs = require("fs");
 const path = require("path");
 const { dumpJson, fail, loadManifest, readJson } = require("../../common/js/_util.js");
+const { isLegacyAgentPath } = require("../../common/js/doc_roles.js");
 const pf = require("../../common/js/provenance_frontmatter.js");
 const store = require("../../common/js/provenance_store.js");
-const { SPECIAL_DOC_OUTPUTS } = require("../../common/js/special_files.js");
 const { computeScale, layoutFor } = require("../../common/js/scale.js");
 const queryCatalog = require("../../catalog/js/query_catalog.js");
 const { flowCapabilityOf, resolveFirstReady } = require("../../graph/js/graph_source_registry.js");
 
-const MANIFEST_CURRENT = "3.10";
-const MANIFEST_IN_PLACE = ["3.10", "3.9", "3.8", "3.7", "3.6", "3.5", "3.4", "3.3", "3.2", "3.1", "3.0"];
-const MARKDOWN_EXCEPTIONS = SPECIAL_DOC_OUTPUTS;
+const MANIFEST_CURRENT = "3.11";
+const MANIFEST_IN_PLACE = ["3.11", "3.10", "3.9", "3.8", "3.7", "3.6", "3.5", "3.4", "3.3", "3.2", "3.1", "3.0"];
 const WRITTEN = new Set(["generated", "needs_review", "complete"]);
 const SCALAR_FIELDS = ["doc_id", "path", "generated_at", "tier", "target_depth"];
 const MANIFEST_LOAD = {
@@ -44,7 +47,6 @@ const LEGACY_TIER_MAP = { core: "spine", standard: "diligence", extended: "portf
 const LEGACY_OVERLAY_MAP = {
   "business-analyst": ["audiences", "business-analysts"],
   "product-owner": ["audiences", "product-owners"],
-  "agent-context": ["audiences", "coding-agents"],
   api: ["shapes", "api-service"],
   web: ["shapes", "web-app"],
   library: ["shapes", "library-sdk"],
@@ -53,6 +55,17 @@ const LEGACY_OVERLAY_MAP = {
 };
 const PROFILE_DIMENSIONS = ["shapes", "platforms", "frameworks", "concerns", "audiences"];
 const STATUSES = ["planned", "in_progress", "generated", "needs_review", "complete", "skipped", "retired"];
+// Docforge 2.28 removed every output written for AI coding agents. An older
+// manifest may still carry them; these name what the 3.11 step strips.
+const REMOVED_AGENT_GROUP = "agent-context";
+const REMOVED_AGENT_AUDIENCE = "coding-agents";
+const REMOVED_AGENT_DOC_IDS = new Set([
+  "agents_index", "agents_kernel", "agents_compact", "agents_architecture",
+  "agents_conventions", "agents_flow", "agents_glossary", "agents_layer_rule",
+  "agents_patterns", "agents_tech_debt", "agents_testing", "claude_local",
+  "claude_settings", "claude_shim", "vendor_aider", "vendor_codex",
+  "vendor_copilot", "vendor_cursor", "vendor_gemini", "vendor_windsurf",
+]);
 const ORIGIN_KINDS = new Set([
   "tier", "shape", "platform", "framework", "concern", "audience", "condition", "dynamic", "ancestor",
   "compact",
@@ -265,7 +278,7 @@ function writeMigrated(repo, doc, manifest, text, migrated, dryRun, detail, requ
 
 function migrateDocumentFile(repo, doc, manifest, dryRun, requireComplete = null) {
   const result = { doc: doc.path, action: "skip", detail: "" };
-  if (doc.provenance_mode === "manifest" || MARKDOWN_EXCEPTIONS.has(path.basename(doc.path))) {
+  if (doc.provenance_mode === "manifest") {
     result.detail = "manifest-only provenance";
     return result;
   }
@@ -523,73 +536,111 @@ function constrainScaleLayout(project) {
   return true;
 }
 
-// Drop mode state and pin retained agent documents to catalog metadata. A
-// written agents_index is left untouched so reconcile can nominate it for the
-// normal explicit retirement workflow without changing its body.
-function migrateAgentContext39(manifest) {
-  let changed = false;
-  const project = isPlainObject(manifest.project) ? manifest.project : null;
-  if (project && Object.prototype.hasOwnProperty.call(project, "agent_context")) {
-    delete project.agent_context;
-    changed = true;
-  }
+class AgentOnlyScopeError extends Error {}
 
-  const docs = manifest.documents;
-  if (!Array.isArray(docs)) return changed;
-
-  for (const doc of docs) {
-    if (Array.isArray(doc.compact_members)) {
-      const retained = doc.compact_members.filter((member) => (
-        (member && typeof member === "object" ? member.id : member) !== "agents_index"
-      ));
-      if (retained.length !== doc.compact_members.length) {
-        doc.compact_members = retained;
-        changed = true;
-      }
-    }
-  }
-
-  const agentDocs = docs.filter(
-    (doc) => doc.group === "agent-context" && doc.id !== "agents_index",
+// True for a manifest row that names an agent output Docforge 2.28 removed.
+function isAgentRow(doc, group = undefined) {
+  if (!isPlainObject(doc)) return false;
+  const docPath = String(doc.path || "");
+  return (
+    (group !== undefined ? group : doc.group) === REMOVED_AGENT_GROUP
+    || REMOVED_AGENT_DOC_IDS.has(doc.id)
+    || isLegacyAgentPath(docPath)
   );
-  if (!agentDocs.length) return changed;
+}
 
-  const maps = loadCatalogMaps();
-  const audiences = project && isPlainObject(project.profiles)
-    ? project.profiles.audiences || []
-    : [];
-  for (const doc of agentDocs) {
-    const definition = matchDefinition(
-      maps,
-      String(doc.id || ""),
-      doc.type,
-      String(doc.path || ""),
+// Stop before any write when `agent-context` is the manifest's only group.
+// Removing the group would leave an empty `project.groups`, and an empty scope
+// means every group: the run would silently widen an agents-only manifest to
+// the whole catalog. That is a scope decision for the user.
+function checkAgentOnlyScope(manifest) {
+  const groups = isPlainObject(manifest.project) ? manifest.project.groups : null;
+  if (Array.isArray(groups) && groups.length && groups.every((group) => group === REMOVED_AGENT_GROUP)) {
+    throw new AgentOnlyScopeError(
+      "manifest scope is agent-context only (project.groups = "
+      + "[\"agent-context\"]); Docforge 2.28 no longer writes agent documents, "
+      + "and migration will not widen the scope to every group. Nothing was "
+      + "changed: choose the human documentation groups to cover and re-run "
+      + "`manage_manifest init --group <group>`, or delete the manifest. "
+      + "Existing agent files stay on disk untouched.",
     );
-    if (!definition) continue;
-    const [primaryAudience, presentation] = queryCatalog.resolvePresentation(definition, audiences);
-    const canonical = {
-      scaffold_template: definition.template_file,
-      instruction_file: definition.instruction_file === undefined ? null : definition.instruction_file,
-      requires: [...(definition.requires || [])],
-      presentation: { primary_audience: primaryAudience, ...presentation },
-    };
-    for (const [field, value] of Object.entries(canonical)) {
-      if (JSON.stringify(doc[field]) !== JSON.stringify(value)) {
-        doc[field] = value;
-        changed = true;
+  }
+}
+
+function stripOrigins(doc) {
+  const selection = doc.selection;
+  if (!isPlainObject(selection) || !Array.isArray(selection.origins)) return false;
+  const origins = selection.origins;
+  const kept = origins.filter((origin) => !(
+    isPlainObject(origin)
+    && (
+      origin.kind === "vendor"
+      || (origin.kind === "audience" && origin.id === REMOVED_AGENT_AUDIENCE)
+      || ((origin.kind === "ancestor" || origin.kind === "compact") && REMOVED_AGENT_DOC_IDS.has(origin.id))
+    )
+  ));
+  if (kept.length === origins.length) return false;
+  selection.origins = kept.length ? kept : [{ kind: "dynamic", id: "docforge-2.28-migration" }];
+  return true;
+}
+
+// Manifest 3.11: remove every agent-output entry an older manifest holds.
+// Strips the `coding-agents` audience, `profiles.vendors`, the `agent-context`
+// group from `project.groups`, the retired `project.agent_context` state,
+// agent document rows, and references to them from the rows that remain.
+// Never touches, records, or reports an agent file on disk: AGENTS.md,
+// CLAUDE.md, and vendor shims stay the user's and Docforge ignores them.
+// Returns one report per stripped row. Call checkAgentOnlyScope first.
+function stripAgentOutputs(manifest, repo) {
+  const reports = [];
+  const project = isPlainObject(manifest.project) ? manifest.project : null;
+  if (project) {
+    delete project.agent_context;
+    const profiles = project.profiles;
+    if (isPlainObject(profiles)) {
+      delete profiles.vendors;
+      if (Array.isArray(profiles.audiences) && profiles.audiences.includes(REMOVED_AGENT_AUDIENCE)) {
+        profiles.audiences = profiles.audiences.filter((audience) => audience !== REMOVED_AGENT_AUDIENCE);
       }
     }
-    if (Object.prototype.hasOwnProperty.call(doc, "presentation_override")) {
-      delete doc.presentation_override;
-      changed = true;
-    }
-    if (WRITTEN.has(doc.status)) {
-      doc.status = "in_progress";
-      doc.audit = null;
-      changed = true;
+    if (Array.isArray(project.groups) && project.groups.includes(REMOVED_AGENT_GROUP)) {
+      project.groups = project.groups.filter((group) => group !== REMOVED_AGENT_GROUP);
     }
   }
-  return changed;
+  const docs = manifest.documents;
+  if (!Array.isArray(docs)) return reports;
+  const removed = docs.filter((doc) => isAgentRow(doc));
+  if (removed.length) manifest.documents = docs.filter((doc) => !isAgentRow(doc));
+  for (const doc of manifest.documents) {
+    stripOrigins(doc);
+    if (Array.isArray(doc.compact_members)) {
+      const kept = doc.compact_members.filter((member) => (
+        !REMOVED_AGENT_DOC_IDS.has(isPlainObject(member) ? member.id : member)
+      ));
+      if (kept.length !== doc.compact_members.length) doc.compact_members = kept;
+    }
+    const override = doc.presentation_override;
+    if (isPlainObject(override) && override.primary_audience === REMOVED_AGENT_AUDIENCE) {
+      delete override.primary_audience;
+      if (!Object.keys(override).length) delete doc.presentation_override;
+    }
+  }
+  for (const doc of removed) {
+    reports.push({
+      doc: String(doc.path || ""),
+      action: "migrate",
+      detail: "agent output removed in Docforge 2.28; manifest entry dropped",
+    });
+  }
+  return reports;
+}
+
+// Forget Docforge provenance for the agent rows just stripped. The agent
+// files themselves are never read or written.
+function dropAgentSidecars(repo, reports) {
+  for (const item of reports) {
+    if (item.action === "migrate" && item.doc) store.removeEntry(repo, item.doc);
+  }
 }
 
 function migrateManifestObject(manifest, repo, demoteIncomplete = false) {
@@ -630,7 +681,6 @@ function migrateManifestObject(manifest, repo, demoteIncomplete = false) {
   if (isPlainObject(manifest.project) && constrainScaleLayout(manifest.project)) {
     changed = true;
   }
-  if (upgradedVersion && migrateAgentContext39(manifest)) changed = true;
   // Schema 3.7 added two measurement signals. Refresh them on any upgrade —
   // signals are measurements; class/layout/decided_by (possible user
   // decisions) are never re-derived.
@@ -692,14 +742,9 @@ function migrate(repo, manifestPath, dryRun) {
     return migrateLegacy(repo, manifestPath, raw, dryRun);
   }
   const manifest = loadManifest(manifestPath, MANIFEST_LOAD);
+  checkAgentOnlyScope(manifest);
   const reports = [];
-  const retirementCandidates = (manifest.documents || [])
-    .filter((doc) => (
-      raw.version !== MANIFEST_CURRENT
-      && doc.id === "agents_index"
-      && WRITTEN.has(doc.status)
-    ))
-    .map((doc) => String(doc.id));
+  const agentReports = stripAgentOutputs(manifest, repo);
   const requireComplete = {};
   for (const doc of manifest.documents || []) {
     if (typeof doc.id === "string") requireComplete[doc.id] = WRITTEN.has(doc.status);
@@ -713,16 +758,17 @@ function migrate(repo, manifestPath, dryRun) {
   )
     ? relativeManifest.split(path.sep).join("/")
     : manifestPath;
-  const candidateDetail = retirementCandidates.length
-    ? `; retained as retirement candidate without touching its body: ${retirementCandidates.sort().join(", ")}`
-    : "";
+  const removedCount = agentReports.filter((item) => item.action === "migrate").length;
+  const agentDetail = removedCount ? `; ${removedCount} agent outputs removed` : "";
+  const manifestChanged = objectChanged || agentReports.length > 0;
   reports.push({
     doc: manifestLabel,
-    action: objectChanged ? "migrate" : "skip",
-    detail: objectChanged
-      ? `manifest version -> ${MANIFEST_CURRENT}; provenance objects normalized${candidateDetail}`
+    action: manifestChanged ? "migrate" : "skip",
+    detail: manifestChanged
+      ? `manifest version -> ${MANIFEST_CURRENT}; provenance objects normalized${agentDetail}`
       : `manifest already ${manifest.version}`,
   });
+  reports.push(...agentReports);
   for (const doc of manifest.documents || []) {
     const mustComplete = Object.prototype.hasOwnProperty.call(requireComplete, doc.id)
       ? requireComplete[doc.id]
@@ -731,6 +777,7 @@ function migrate(repo, manifestPath, dryRun) {
   }
   if (!dryRun) {
     migrateManifestObject(manifest, repo, true);
+    dropAgentSidecars(repo, agentReports);
     fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
   }
   const flowIndexReport = migrateFlowIndex(repo, dryRun);
@@ -981,7 +1028,7 @@ function buildLegacyEntry(definition, legacyDoc, docPath, group, status, provena
   const id = String(legacyDoc.id || "");
   let provenanceMode = legacyDoc.provenance_mode;
   if (provenanceMode !== "sections" && provenanceMode !== "manifest") {
-    provenanceMode = MARKDOWN_EXCEPTIONS.has(path.basename(docPath)) ? "manifest" : "sections";
+    provenanceMode = "sections";
   }
   const targetDepth = legacyDoc.target_depth || (definition && definition.target_depth) || "orientation";
   let selection = legacyDoc.selection;
@@ -1078,9 +1125,15 @@ function migrateLegacy(repo, manifestPath, manifest, dryRun) {
   let failed = 0;
   let fallback = 0;
   let writeOrder = 1000;
+  const agentRows = [];
   for (const [legacyDoc, group] of legacyDocuments(manifest)) {
     const docId = String(legacyDoc.id || "");
     const docPath = String(legacyDoc.path || "");
+    if (isAgentRow(legacyDoc, group)) {
+      // Agent outputs are not re-registered: their files stay untouched.
+      agentRows.push({ id: docId, path: docPath, group: REMOVED_AGENT_GROUP });
+      continue;
+    }
     let legacyStatus = legacyDoc.status || "planned";
     if (!STATUSES.includes(legacyStatus)) legacyStatus = "planned";
     const sections = legacySections(legacyDoc);
@@ -1129,13 +1182,16 @@ function migrateLegacy(repo, manifestPath, manifest, dryRun) {
       ? `adopted as ${status} (${detail})`
       : `adopted as ${status} without catalog match (${detail})`;
     reports.push({ doc: docPath, action: "migrate", detail: entryDetail });
-    if (needsRewrite && WRITTEN.has(status) && docPath.endsWith(".md") && !MARKDOWN_EXCEPTIONS.has(path.basename(docPath)) && !dryRun) {
+    if (needsRewrite && WRITTEN.has(status) && docPath.endsWith(".md") && !dryRun) {
       const target = path.join(repo, docPath);
       const text = fs.readFileSync(target, "utf8");
       writeOutput(repo, legacyDoc, text, provenance, dryRun);
     }
   }
+  newManifest.documents.push(...agentRows);
+  const agentReports = stripAgentOutputs(newManifest, repo);
   if (!dryRun) {
+    dropAgentSidecars(repo, agentReports);
     fs.writeFileSync(manifestPath, dumpJson(newManifest), "utf8");
   }
   let manifestLabel;
@@ -1150,9 +1206,10 @@ function migrateLegacy(repo, manifestPath, manifest, dryRun) {
     detail: `manifest version -> ${MANIFEST_CURRENT}; re-registered from ${version} ` +
       `(${adopted} adopted, ${keptPlanned} planned/in-progress, ${skipped} skipped, ${failed} failed, ${fallback} generic)`,
   });
+  reports.splice(1, 0, ...agentReports);
   const flowIndexReport = migrateFlowIndex(repo, dryRun);
   if (flowIndexReport) reports.push(flowIndexReport);
-  return { reports, changed: Boolean(adopted || keptPlanned || failed) };
+  return { reports, changed: Boolean(adopted || keptPlanned || failed || agentReports.length) };
 }
 
 function main(argv) {
@@ -1223,5 +1280,8 @@ module.exports = {
   provenanceFromManifest,
   provenanceGaps,
   markForAgentRegen,
+  stripAgentOutputs,
+  checkAgentOnlyScope,
+  isAgentRow,
   MANIFEST_CURRENT,
 };

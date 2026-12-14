@@ -9,10 +9,10 @@ node or GitNexus Process into a document.
 
 A step is **one hop in the graph, carrying a `file` and (where the source has
 it) a `line`**. "Content is indexed into Elasticsearch → `src/lib/utils/searchUtils.lib.js`"
-is a paraphrase of a subsystem, not a step; `indexContent` at
+is a paraphrase of a subsystem, not a step. `indexContent` at
 `src/lib/utils/searchUtils.lib.js:88` is a step.
 
-The division of labour follows from that:
+Division of labour:
 
 | Layer | Owns | Never |
 |---|---|---|
@@ -20,9 +20,9 @@ The division of labour follows from that:
 | The agent/LLM | Outcome, actors, branch conditions, rules, failures | Inventing step order |
 
 If the graph cannot evidence an ordered chain, say so in the index and leave
-the flow a `candidate` — do not narrate one. Every step in a v2 analysis
+the flow a `candidate`. Do not narrate one. Every step in a v2 analysis
 records `evidence: "graph"` (walked out of the code graph) or
-`"source"` (read in a file); a step with neither a locator nor a source
+`"source"` (read in a file). A step with neither a locator nor a source
 citation is not a documented step.
 
 ## Build the complete index
@@ -43,70 +43,72 @@ node runtime/cli/js/flow_index.js revise --repo <repo> \
   [--main-limit N]  # default follows project.scale.class: 15 / 25 / 40
 ```
 
-`--main-limit` defaults are **scale-aware**: the deep-dive document budget
+`--main-limit` defaults are **scale-aware**. The deep-dive document budget
 follows `project.scale.class` from the manifest (small 15, medium 25,
 large 40; fallback 15 when the manifest is missing or names an unknown
-class). An explicit `--main-limit` always wins; 0 / negative counts as
+class). An explicit `--main-limit` always wins. 0 / negative counts as
 "not passed". `--max-flows` on `derive_flow_graph prepare` scales the same
 way (small 15, medium 30, large 50).
 
-There are no provider flags — but the session lock decides whose evidence is
+There are no provider flags, but the session lock decides whose evidence is
 read. With a provider locked in `manifest["graph"]`, harvest collects that
-provider's flow evidence and leaves other providers' artifacts alone (falling
-through only if the locked provider yields nothing, and naming the fallback in
-`sources`). Without a lock, harvest and revise discover whatever flow
+provider's flow evidence and leaves other providers' artifacts alone. It falls
+through only if the locked provider yields nothing, and names the fallback in
+`sources`. Without a lock, harvest and revise discover whatever flow
 evidence the repository holds. Understand Anything `.ua/domain-graph.json`
 and `.ua/knowledge-graph.json` are read in place. GitNexus flows arrive as
 the auto-discovered interchange `.docforge/tmp/gitnexus-flows.json` (see
 below). A code graph without native flows contributes derived candidates
 through `flow_index import --analysis` (see "Derived candidates").
 
-The equivalent Node command uses `flow_index.js` (scripts and README:
+The Node command uses `flow_index.js` (scripts and README:
 [`../../runtime/flows/README.md`](../../runtime/flows/README.md)). Harvest
 writes `.docforge/flow-index.json` (schema **1.4**; a 1.1–1.3 index is upgraded
-additively on load) during repository
-discovery with `main` / `deferred` priorities. Revise re-harvests, merges
-with the existing index (preserving `documented`, `skipped`, written
-`summary` / `written_at`), sets other
-rows to `placeholder`, creates stub markdown **only for main-priority
-standalone** placeholders, prunes orphan scaffold stubs for
-deferred/`index_only`/`member` rows, and prints a NOTICE listing main
-standalone flows eligible for full documentation.
+additively on load) during repository discovery with `main` / `deferred`
+priorities. Revise:
+
+- re-harvests and merges with the existing index (preserving `documented`,
+  `skipped`, written `summary` / `written_at`);
+- sets other rows to `placeholder`;
+- creates stub markdown **only for main-priority standalone** placeholders;
+- prunes orphan scaffold stubs for deferred/`index_only`/`member` rows;
+- prints a NOTICE listing main standalone flows eligible for full
+  documentation.
 
 Bare verb symbols (`get`, `save`, `create`, …) receive deterministic
-`{module}-{symbol}` slugs when a module path is available, so the docs tree
-is not flooded with `save-2.md`-style collisions.
+`{module}-{symbol}` slugs when a module path is available. This prevents
+`save-2.md`-style collisions.
 
-After the manifest tree has passed the plan gate and `flows_index` reaches
-its write turn, run `flow_index.{py,js} render --repo <repo>` to project that
+After the manifest tree passes the plan gate and `flows_index` reaches
+its write turn, run `flow_index.{py,js} render --repo <repo>`. It projects the
 machine record into `docs/flows/README.md`. Rendering is document writing and
 never precedes the plan gate.
 
-For GitNexus, the deterministic interchange at
-`.docforge/tmp/gitnexus-flows.json` is produced by a **command**, not by hand:
+For GitNexus, a **command** produces the deterministic interchange at
+`.docforge/tmp/gitnexus-flows.json`, not a hand edit:
 
 ```sh
 python3 runtime/cli/python/graph_source_gitnexus_reader.py --repo <repo> --interchange
 node runtime/cli/js/graph_source_gitnexus_reader.js --repo <repo> --interchange
 ```
 
-or by emitting the same shape from the GitNexus MCP/cypher interface
+or emit the same shape from the GitNexus MCP/cypher interface
 ([`graph-source-gitnexus.md`](graph-source-gitnexus.md)). Harvest discovers it
 automatically; there is no CLI flag. When a GitNexus index is ready and the
-interchange is absent, `flow_index harvest` **fails naming this command**
-rather than silently skipping a native flow source.
+interchange is absent, `flow_index harvest` **fails naming this command**. It
+never silently skips a native flow source.
 
 The interchange carries `Route`, `Process`, and `Community` properties.
 Processes are heuristic Entry-to-Terminal paths, not business flows. Group them
-by `entryPointId`, retain the terminal set and community crossing as reach
-evidence, and emit one candidate per entry. Each process carries its ordered
-`STEP_IN_PROCESS` steps; harvest merges them across processes sharing an entry,
-de-duplicating the shared early hops, and stores the sequence in `evidence`.
-`stepCount` remains the fallback for an interchange produced without `steps`.
-Community **IDs** stay distinct for boundary/reach math; area strings and the
+by `entryPointId`. Keep the terminal set and community crossing as reach
+evidence. Emit one candidate per entry. Each process carries its ordered
+`STEP_IN_PROCESS` steps. Harvest merges them across processes sharing an entry,
+de-duplicates the shared early hops, and stores the sequence in `evidence`.
+`stepCount` stays the fallback for an interchange produced without `steps`.
+Community **IDs** stay distinct for boundary/reach math. Area strings and the
 compact `.docforge/tmp/communities.md` table collapse duplicate
-`heuristicLabel` values so agent/LLM analysis is not flooded. Harvest and
-revise also merge near-duplicate candidates after exact `entry_ref` merge:
+`heuristicLabel` values, so agent/LLM analysis is not flooded. After exact
+`entry_ref` merge, harvest and revise also merge near-duplicate candidates:
 same `filePath` + `slugify(name)`, or the same lowercased signature. On
 merge, union evidence and unique area labels; prefer confirmed confidence.
 The deterministic interchange object is:
@@ -120,39 +122,39 @@ The deterministic interchange object is:
 }
 ```
 
-`steps` is optional for back-compatibility, but an interchange without it
-reduces a native ordered process to a number.
+`steps` is optional for back-compatibility. Without it, a native ordered
+process shrinks to a number.
 
 For Understand Anything, native `domain-graph.json` flow nodes are confirmed
-candidates. They are authoritative but may be incomplete. Scan
-`knowledge-graph.json` for additional candidates through presentation/API and
+candidates: authoritative but possibly incomplete. Scan
+`knowledge-graph.json` for more candidates through presentation/API and
 application/service layer membership, tour context, and entry-like
-file/symbol names. A knowledge graph containing only `contains` edges
-supplies structure, not an ordered call flow.
+file/symbol names. A knowledge graph with only `contains` edges supplies
+structure, not an ordered call flow.
 
 ## Derived candidates
 
 When the selected code graph has no native flow evidence (CodeGraph-only,
 or any provider without native flows), flows still come from the available
-code graph — the candidates are derived, then imported into the index so
-the write-start selection gate works for every provider.
+code graph. Candidates are derived, then imported into the index, so the
+write-start selection gate works for every provider.
 
 **CodeGraph is not data-free here.** `graph_source_codegraph_reader` reads
 `.codegraph/codegraph.db` read-only and supplies ranked entry points plus
-ordered call chains, so `harvest` works on a CodeGraph-only repository and
-`prepare` emits real clusters instead of an instruction to go look. Each
-cluster's `paths` are ordered hops with `file` and `line` — the step skeleton.
-The analyzer's job is to name the outcome and confirm branches, rules, and
-failures against source or `codegraph_explore`, **not** to invent the order.
+ordered call chains. So `harvest` works on a CodeGraph-only repository, and
+`prepare` emits real clusters, not an instruction to go look. Each
+cluster's `paths` are ordered hops with `file` and `line`: the step skeleton.
+The analyzer names the outcome and confirms branches, rules, and failures
+against source or `codegraph_explore`. It does **not** invent the order.
 
-Two limits worth knowing before writing:
+Two limits:
 
 - Chains stop where CodeGraph stops. Method dispatch through a service object
   (`contentService.getActivities()`) resolves to the object, not the method, so
   a chain can end at a `constant`. Continue from there by reading the file.
-- A self-recursive handler is a one-hop chain, not a deep one; the walk's cycle
-  guard is why. Without it a single self-edge fabricates a chain to the depth
-  limit.
+- A self-recursive handler is a one-hop chain, not a deep one, because of the
+  walk's cycle guard. Without the guard, a single self-edge fabricates a chain
+  to the depth limit.
 
 ```sh
 python3 runtime/cli/python/derive_flow_graph.py prepare --repo <repo> \
@@ -168,8 +170,8 @@ node runtime/cli/js/flow_index.js import --repo <repo> \
 ### Derived candidate interchange (schema 2, legacy evidence)
 
 Write `.docforge/tmp/derived-flow-analysis.json` in this shape. The older v1 shape
-(`{name, entryPoint?, domain?, steps[{order, name, path?}]}`) still imports,
-but it has nowhere to put six of the seven facts
+(`{name, entryPoint?, domain?, steps[{order, name, path?}]}`) still imports.
+It has nowhere to put six of the seven facts
 [`../../content/flows/flow.contract.md`](../../content/flows/flow.contract.md)
 requires, so everything but the name and a step count was discarded on import.
 
@@ -197,21 +199,24 @@ requires, so everything but the name and a step count was discarded on import.
 v2 requires `trigger.kind`, `outcome`, and a `file` on every step; import
 refuses the pack otherwise and writes nothing.
 
-`import` builds `entry_ref` from `entryPoint` — signature and file from the
-same place, so the two always agree — sets `confidence: confirmed`
-only when **every** step carries a graph `nodeId` (so an LLM-only flow never
-outranks a graph-derived one), derives `reach.boundaries` from the distinct
-top-level directories the steps span, and copies steps, branches, rules,
-failures, actors, and outcome into `evidence`.
+`import`:
+
+- builds `entry_ref` from `entryPoint`, taking signature and file from the
+  same place, so the two always agree;
+- sets `confidence: confirmed` only when **every** step carries a graph
+  `nodeId`, so an LLM-only flow never outranks a graph-derived one;
+- derives `reach.boundaries` from the distinct top-level directories the
+  steps span;
+- copies steps, branches, rules, failures, actors, and outcome into
+  `evidence`.
 
 The interchange seeds durable candidate rows. It is not the adaptive v3 deep
-pack and cannot make a row analysis-ready. The subsequent `flow_analysis`
-phase preserves it as legacy evidence while investigators fill the missing
-guarantee, runtime patterns, modules, gaps, and document design. Rows are
-finalized (rank / slug / main
-budget), then merged with the existing index through the same
-state-preserving merge `revise` uses — documented and skipped rows keep
-their status, summaries, and organization; new rows land as `placeholder`
+pack and cannot make a row analysis-ready. The later `flow_analysis` phase
+keeps it as legacy evidence while investigators fill the missing guarantee,
+runtime patterns, modules, gaps, and document design. Rows are finalized
+(rank / slug / main budget), then merged with the existing index through the
+same state-preserving merge `revise` uses. Documented and skipped rows keep
+their status, summaries, and organization. New rows land as `placeholder`
 rows awaiting the selection gate. Derived evidence is provisional: confirm
 business rules against source before publishing deep-dive flow documents.
 
@@ -228,15 +233,15 @@ rank, `priority` (`main` or `deferred`), status (`main`, `deferred`,
 | `doc_path` | Markdown path under `docs/flows/` (null for member/index_only) |
 
 Harvest defaults: main → `standalone` + `docs/flows/{slug}.md`; deferred →
-`index_only` + null path. Only main-priority **standalone** rows may be added
-as dynamic deep-dive documents in the manifest. Deferred/`index_only` rows
+`index_only` + null path. Add only main-priority **standalone** rows as
+dynamic deep-dive documents in the manifest. Deferred/`index_only` rows
 stay in the index until promoted. Members stay in the index under their
 parent.
 
 ## Organize names, families, and composition
 
 After `harvest` or `revise`, and **before** deep-dive analysis, run the
-organize step so naming and grouping are settled:
+organize step to settle naming and grouping:
 
 ```sh
 python3 runtime/cli/python/flow_index.py organize emit --repo <repo>
@@ -261,8 +266,8 @@ ranks, and organization rules. The agent/LLM proposes:
   `composed_into` pointing at a standalone parent (use `compose_members` on
   the parent update)
 
-`organize apply` validates stable ids, slug uniqueness, and path shape;
-updates the index; moves or refreshes stubs; and prunes orphan scaffolds.
+`organize apply` validates stable ids, slug uniqueness, and path shape. It
+updates the index, moves or refreshes stubs, and prunes orphan scaffolds.
 
 ### Layout rules
 
@@ -272,11 +277,11 @@ updates the index; moves or refreshes stubs; and prunes orphan scaffolds.
   boundaries, failure domains, or operational ownership are.
 - **Family folder** when ≥3 documentable siblings or composed parents share a
   domain (`docs/flows/email/…`).
-- **Main budget** (`--main-limit`) still caps deep-dives; members do not
-  consume separate deep-dive slots. The default is scale-aware —
-  small 15, medium 25, large 40 per `project.scale.class` — so a large
-  repo's deep-dive budget grows with its breadth without an explicit flag.
-- README render groups by family; deferred/`index_only` rows list without
+- **Main budget** (`--main-limit`) still caps deep-dives. Members do not
+  consume separate deep-dive slots. The default is scale-aware
+  (small 15, medium 25, large 40 per `project.scale.class`), so a large
+  repo's budget grows with its breadth without an explicit flag.
+- README render groups by family. Deferred/`index_only` rows list without
   stub files.
 
 Human shorthand: **primary** ≈ main + standalone/parent; **secondary** ≈
@@ -288,54 +293,59 @@ parallel priority enum.
 Which harvested candidates become deep-dive documents is a **user
 decision at write start** (fresh start: after the plan gate, before
 writing; revise flow: after the flow-mode question and analysis). The
-gate is mandatory — `--auto-accept` never waives it; the user must
-choose to proceed. See the owning workflows:
+gate is mandatory. `--auto-accept` never
+waives it; the user must choose to proceed. See the owning workflows:
 [`../../workflows/planning.md`](../../workflows/planning.md) "Flow gate
 (write-start)" and [`../../workflows/revision.md`](../../workflows/revision.md)
 "`/docforge-revise flow`".
 
 - **Analysis depth.** Main-priority standalone rows get full v3 cards and cold
-  review. Deferred rows get
-  summary-level context only — name, trigger, entry ref, reach, one-line
-  evidence — enough to decide promotion. A promoted row is deep-analyzed
-  before writing.
-- **Prompt.** Every candidate is listed with its reader question,
+  review. Deferred rows get summary-level context only (name, trigger, entry
+  ref, reach, one-line evidence), enough to decide promotion. Deep-analyze a
+  promoted row before writing.
+- **Prompt.** List every candidate with its reader question,
   characteristics, document design, exact external questions, and affected
   artifacts. Approved decomposition proposals show the parent/child hierarchy
-  and reason. Main standalone rows are pre-selected; deferred rows are
-  promotable; budget = `--main-limit` deep-dives (default follows
-  `project.scale.class`: small 15, medium 25, large 40, fallback 15),
-  exceeding it needs explicit confirmation.
+  and reason. Main standalone rows are pre-selected. Deferred rows are
+  promotable. Budget = `--main-limit` deep-dives (default follows
+  `project.scale.class`: small 15, medium 25, large 40, fallback 15).
+  Exceeding it needs explicit confirmation.
 - **Decide and apply.** Record flow selection, approved decomposition ids, and
-  the explicitly authorized research policy with `flow_analysis decide`, then
+  the run's one research policy with `flow_analysis decide` — shown as
+  already recorded and never asked again when an earlier checkpoint (or
+  `--research`) settled it; asked here only when this gate is the run's first
+  research checkpoint
+  ([`../../workflows/planning.md`](../../workflows/planning.md) "Architecture
+  research consent", its one-policy-per-run rule) — then
   run `flow_index apply-analysis`. Continue mechanically with
   `flow_index.{py,js} update`:
   promote → `--priority main --status placeholder`; demote →
   `--priority deferred`; decline → `--status skipped`. The command
-  normalizes `doc_role` / `doc_path` to match: promoted rows become
-  `standalone` with a `docs/flows/{slug}.md` path; skipped/demoted rows
-  become `index_only` with no path. On a revise flow,
-  `flow_index.{py,js} revise` into the real index runs **first** — a
-  row the re-harvest introduced does not exist in the real index yet,
-  and `update` fails on an unknown id; on a fresh start, `harvest`
-  already wrote the real index, so no revise step is needed. Then
+  normalizes `doc_role` / `doc_path` to match. Promoted rows become
+  `standalone` with a `docs/flows/{slug}.md` path. Skipped/demoted rows
+  become `index_only` with no path. On a revise flow, run
+  `flow_index.{py,js} revise` into the real index **first**. A row the
+  re-harvest introduced does not exist in the real index yet, and `update`
+  fails on an unknown id. On a fresh start, `harvest` already wrote the real
+  index, so no revise step is needed. Then run
   `manage_manifest.{py,js} add --type flow` for each selected
   standalone.
 - **Write-back.** After a flow document passes lint and its independent
   audit, the orchestrator runs
-  `flow_index.{py,js} update --id <flow-id> --summary "<one-paragraph
-  outcome>" --written` — refused unless the row is `documented`. The
-  rendered matrix shows these summaries in its `Flow summaries` section.
-  Never run by a parallel writer; the index stays orchestrator-serial.
+  `flow_index.{py,js} update --id <flow-id> --summary "<one-line
+  outcome>" --written`. It is refused unless the row is `documented`. The
+  rendered matrix shows the summary's first sentence beside the row's link,
+  never a paragraph. A parallel writer never runs it; the index stays
+  orchestrator-serial.
 
 ## Flow pipeline
 
-The full pipeline is identical in fresh-start planning and
-`/docforge-revise flow`; only the harvest mode and the prompt's per-row
+The pipeline is identical in fresh-start planning and
+`/docforge-revise flow`. Only the harvest mode and the prompt's per-row
 actions differ. Fresh start: after the plan gate, before the first
 document write. Revise: after the flow-mode question and analysis. The
-mandatory selection gate and its `update` mapping live in "Selection
-gate and write-back" above.
+mandatory selection gate and its `update` mapping live in "Combined
+selection/research gate and write-back" above.
 
 1. **Precheck** — `precheck_graph.{py,js} --repo <repo> --need flow`.
    Native flow graph first; CodeGraph-only → Docforge-derived
@@ -350,19 +360,21 @@ gate and write-back" above.
    pack.
 3. **Organize** — `organize emit`, the agent writes
    `.docforge/tmp/flow-organization.json`, `organize apply`. Naming and
-   grouping settle before the prompt — the user never chooses among
+   grouping settle before the prompt. The user never chooses among
    bare symbols.
-4. **Analyze and cold-review** — run `flow_analysis prepare`; investigate one
-   main standalone candidate per worker, cold-review every card, then
+4. **Analyze and cold-review** — run `flow_analysis prepare`. Investigate one
+   main standalone candidate per worker. Cold-review every card. Then
    adjudicate names, boundaries, relationships, modules, exact section order,
    diagram questions, and decomposition proposals serially. Import the frozen
    v3 pack with `flow_analysis import`. Deferred rows get summary context but
-   retain explicit gaps.
+   keep explicit gaps.
 5. **Combined selection/research gate** — mandatory. Show selections,
    deferrals, decomposition hierarchy and reasons, exact external questions,
    affected artifacts, source classes, document/diagram designs, and expected
-   concurrency. Record the answer with `flow_analysis decide`; `--auto-accept`
-   never authorizes research or decomposition.
+   concurrency. Record the answer with `flow_analysis decide`, passing the
+   run's one recorded research policy (never re-asked; see "Decide and
+   apply" above); `--auto-accept` never authorizes research or
+   decomposition.
 6. **Apply** — in this exact order:
    1. `flow_index.{py,js} revise` into the real index on a revise flow
       (upsert every harvested row, preserve `documented` / `skipped`
@@ -391,8 +403,8 @@ gate and write-back" above.
    summaries` section carries the write-backs); update any selected
    overview / index docs whose flow counts or links changed.
 
-Harvest, revise, and import write **metadata only** — the flow index
-and placeholder stubs, never user content — so they run in the
+Harvest, revise, and import write **metadata only**: the flow index
+and placeholder stubs, never user content. So they run in the
 repository itself before the gate; there is no provisional copy. The
 gate still always precedes `update`, `manage_manifest add`, and every
 document write.
@@ -408,15 +420,15 @@ document write.
 
 **Tier rule.** The gate fires only for `diligence` and `portfolio`. At
 `spine` the harvest still ran during repository inspection, but
-`docs/flows/README.md` renders the candidate matrix only — no gate, no
+`docs/flows/README.md` renders the candidate matrix only: no gate, no
 selection prompt, no flow deep-dives.
 
 ## Derive main-flow detail
 
 Use this procedure after organize (when needed) and `flow_index.{py,js}
-harvest` / `revise` when main standalone rows need deep analysis. The
-agent/LLM performs the reasoning step; scripts only prepare compact context
-and validate JSON.
+harvest` / `revise`, when main standalone rows need deep analysis. The
+agent/LLM does the reasoning. Scripts only prepare compact context and
+validate JSON.
 
 1. Prefer the post-dedup analysis pack:
    - main-priority **standalone** rows from `.docforge/flow-index.json` (rank order)
@@ -429,11 +441,10 @@ and validate JSON.
    `.docforge/tmp/flow-context.json`.
 3. Run `flow_analysis prepare`, then assign **main standalone only** cards to
    independent investigators. Each card records the full schema-v3 semantics
-   in `flow-analysis-schema.json`, including characteristics, ordered
-   source-located steps, patterns, applicable modules, residual state,
-   conflicts, evidence gaps, external questions, and document design. Take
-   order and locators from graph paths where available and verify semantics
-   against source.
+   in `flow-analysis-schema.json`: characteristics, ordered source-located
+   steps, patterns, applicable modules, residual state, conflicts, evidence
+   gaps, external questions, and document design. Take order and locators
+   from graph paths where available. Verify semantics against source.
 4. When a provisional graph is required, run
    `derive_flow_graph.{py,js} write --repo <repo> --analysis
    .docforge/tmp/derived-flow-analysis.json` when the provisional graph still
@@ -446,13 +457,13 @@ and validate JSON.
 
 Containment edges never establish execution order. The derived file is
 temporary, git-ignored, and regenerated when needed. Native provider detail
-takes precedence. Do not feed the raw per-ID community dump to the analyzer;
-always use the deduplicated label summary.
+takes precedence. Do not feed the raw per-ID community dump to the analyzer.
+Always use the deduplicated label summary.
 
 ## Cross-repository use
 
 `entry_ref` is the durable join surface for Portfolio analysis. Normalize
 HTTP routes, queue/topic names, schedules, and CLI commands so an outbound
 boundary in one member repository can match an inbound flow entry in
-another. Preserve the original signatures in evidence; do not claim a
+another. Preserve the original signatures in evidence. Do not claim a
 cross-repository link from name similarity alone.

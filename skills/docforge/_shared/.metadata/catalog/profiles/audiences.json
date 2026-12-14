@@ -46,20 +46,6 @@
     ]
   },
   {
-    "id": "coding-agents",
-    "order": 50,
-    "aliases": [
-      "agent",
-      "agents",
-      "coding-agent",
-      "agent-context"
-    ],
-    "signals": [],
-    "query_hints": [
-      "token-budgeted architecture, patterns, tests, conventions, flow, and glossary"
-    ]
-  },
-  {
     "id": "operators",
     "order": 60,
     "aliases": [

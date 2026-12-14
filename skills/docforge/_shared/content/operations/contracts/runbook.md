@@ -6,7 +6,7 @@
 |---|---|---|
 | How-to | deep-dive | diagnostic-path |
 
-Written for an operator under pressure: safety and immediate mitigation come before the full diagnosis, and each diagnostic check selects the next action.
+Write for an operator under pressure. Safety and immediate mitigation come before full diagnosis. Each diagnostic check selects the next action.
 
 ## Must present
 
@@ -32,4 +32,4 @@ Written for an operator under pressure: safety and immediate mitigation come bef
 | Owns | Links to | Because |
 |---|---|---|
 | Symptom, diagnosis, remediation, verification, escalation | `runbooks_index` | the register owns what each runbook recovers and its trigger |
-| Deploy or recovery operations | `deployment`, `infra_disaster_recovery` | when those own the operation, link rather than restate |
+| Deploy or recovery operations | `deployment`, `infra_disaster_recovery` | when those own the operation, link, not restate |

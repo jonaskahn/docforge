@@ -2,15 +2,8 @@
 
 _Last reviewed: {{YYYY-MM-DD}}_
 
-{{Two or three sentences introducing the compact business-analyst section:
-which business processes this system automates, and what a business analyst
-can answer from this file without reading code.}}
-
-## At a glance
-
-{{The business shape of the system: the processes it runs and where the rules
-that govern them are enforced. Establish the shape; the sections below own
-the detail.}}
+{{One sentence: which questions this file answers and for whom. Facts
+belong to the sections below; do not preview them here.}}
 
 ## Scope and boundaries
 

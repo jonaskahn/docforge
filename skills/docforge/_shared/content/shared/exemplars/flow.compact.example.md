@@ -16,19 +16,8 @@ names the neighbour in bold instead, so it stays self-contained and lintable. --
 
 _Last reviewed: 2026-08-18_
 
-This service turns expense receipts into reviewable, reimbursable ledger
-entries. Work enters through one of three doors — an employee filing a receipt,
-an approver acting on a report, and a nightly export to the accounting system —
-and a reader new to the project should start with submitting a receipt, because
-everything downstream reads what it writes.
-
-## At a glance
-
-Every flow moves a receipt or a report between states, and the two state
-machines are the spine of the system. Submission and extraction populate a
-report; approval closes it; export drains it. Nothing writes a line item except
-extraction, and nothing closes a report except approval — a reader tracing an
-unexpected value can start from whichever of those two owns the field.
+This file answers what work the expense service performs end to end, in order
+and with its failure paths, for anyone tracing a receipt or a report.
 
 ## Scope and boundaries
 

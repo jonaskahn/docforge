@@ -24,7 +24,6 @@ const fs = require("fs");
 const path = require("path");
 
 const { dumpJson, fail, loadManifest } = require("../../common/js/_util.js");
-const { AGENT_CONTEXT_GROUP } = require("../../common/js/agent_context.js");
 const { blobUrl, headCommit, identityOf } = require("../../common/js/repo_identity.js");
 const store = require("../../common/js/provenance_store.js");
 
@@ -140,9 +139,6 @@ function stampCommit(repo, docPath, commit) {
 function documentPaths(manifest, repo) {
   const out = [];
   for (const doc of manifest.documents || []) {
-    // Agent-context outputs carry no links or URLs of any kind; expanding one
-    // would breach an isolation boundary the audit enforces.
-    if (doc.group === AGENT_CONTEXT_GROUP) continue;
     const docPath = doc.path || "";
     if (docPath.endsWith(".md") && fs.existsSync(path.join(repo, docPath))) {
       out.push(path.join(repo, docPath));

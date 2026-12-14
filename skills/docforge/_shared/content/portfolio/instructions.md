@@ -1,6 +1,6 @@
 # Portfolio writing craft
 
-Writing-craft instructions for `portfolio` group documents. Routes:
+Writing craft for `portfolio` group documents. Routes:
 
 - `portfolio_diligence_index` → [Diligence-index](#diligence-index-writing-craft)
 - `epic` → [Epic (portfolio)](#epic-portfolio-writing-craft)
@@ -10,31 +10,31 @@ Writing-craft instructions for `portfolio` group documents. Routes:
 
 ## Voice and linking craft
 
-Voice for this group is owned by [`voice.md`](../../references/voice.md):
-executive, value and risk before mechanism. Name what a member document
-owns before linking it ("the member's internal steps are owned there,"
-never "see the flow document"). What each side of a link owns, and why it
-is linked rather than restated, is each contract's `## Owns / links` table,
-not this section.
+[`voice.md`](../../references/voice.md) owns voice for this group:
+executive, value and risk before mechanism. Name what a member document owns
+before linking it ("the member's internal steps are owned there," never "see
+the flow document"). Each contract's `## Owns / links` table, not this
+section, says what each side of a link owns and why it is linked, not
+restated.
 
 ## Diligence-index writing craft
 
-Each evidence cell links to a member document or repository-relative source path,
-not merely an area name. For every partial or unsupported claim, state a concrete
-follow-up and its evidenced owner token or `undetermined`; never promote it to a
-verdict without support.
+Each evidence cell links to a member document or repository-relative source
+path, not only an area name. For every partial or unsupported claim, state a
+concrete follow-up and its evidenced owner token or `undetermined`. Never
+promote it to a verdict without support.
 
-One row per claim under review: the claim, the evidence found for it, a
-confidence level, and the gap remaining if confidence is anything less than
-high. State confidence honestly on a small, fixed scale (for example
-confirmed / partial / unsupported) rather than a prose hedge that dodges
-the question. A claim with no evidence gets "unsupported" and a follow-up
-action, not a soft rewrite into something the evidence happens to support.
+Write one row per claim under review: the claim, the evidence found, a
+confidence level, and the remaining gap if confidence is less than high. State
+confidence on a small, fixed scale (for example confirmed / partial /
+unsupported), not a prose hedge. A claim with no evidence gets "unsupported"
+and a follow-up action, not a soft rewrite into something the evidence
+supports.
 
 Group by the area under diligence (architecture, security, operations,
-dependencies) so a reader assessing one dimension doesn't have to scan the
-whole table. Never render a verdict — pass/fail, safe/unsafe — this
-document maps evidence and gaps.
+dependencies), so a reader assessing one dimension need not scan the whole
+table. Never render a verdict — pass/fail, safe/unsafe; this document maps
+evidence and gaps.
 
 ## Illustration
 
@@ -46,20 +46,20 @@ document maps evidence and gaps.
 
 ## Epic (portfolio) writing craft
 
-Ground each repository contribution and handoff in member documentation or history
-evidence. Mark an unproved sequence as an open gap; assign an owner token only
-when evidenced, otherwise use `undetermined` and link the follow-up in
-`diligence-index`.
+Ground each repository contribution and handoff in member documentation or
+history evidence. Mark an unproved sequence as an open gap. Assign an owner
+token only when evidenced; otherwise use `undetermined` and link the follow-up
+in `diligence-index`.
 
-An epic names a cross-repository initiative. State the outcome first, then the
-member repos it spans with each repo's owning flow/feature and component, then
-the cross-repo sequence that ties them together. Link to member documents by
-path; do not restate member-internal call graphs or invent scope.
+An epic names a cross-repository initiative. State the outcome first. Then
+list the member repos it spans, with each repo's owning flow/feature and
+component. Then give the cross-repo sequence that ties them together. Link to
+member documents by path. Do not restate member-internal call graphs or
+invent scope.
 
-Open gaps stay explicit — missing owners, unresolved handoffs, or undetermined
-sequencing. Epics are added
-manually via `manage_manifest add --type epic` (agent-asserted
-`discovered_epic`), mirroring portfolio decisions.
+Keep open gaps explicit: missing owners, unresolved handoffs, or undetermined
+sequencing. Epics are added manually via `manage_manifest add --type epic`
+(agent-asserted `discovered_epic`), as portfolio decisions are.
 
 ## Illustration
 
@@ -74,22 +74,24 @@ manually via `manage_manifest add --type epic` (agent-asserted
 
 ## Repo-inventory writing craft
 
-For every discovered member, record relative path, membership evidence, explicit
-inclusion or exclusion decision and reason, pre-review baseline, work performed,
-and remaining gap. Include role and owner only when directly supported; preserve
-`undetermined` and link unresolved ownership to `diligence-index`.
+For every discovered member, record relative path, membership evidence,
+explicit inclusion or exclusion decision and reason, pre-review baseline, work
+performed, and remaining gap. Include role and owner only when directly
+supported. Preserve `undetermined` and link unresolved ownership to
+`diligence-index`.
 
-One row per discovered repository: its role in the portfolio, an owner token
-(team or individual accountable for it), documentation state (undocumented,
-spine, diligence, portfolio-aware), and the evidence for each field — where
-`discover_child_repos` or the manifest actually found this repository, not a
-hand-typed addition. A row with no evidence is a defect; every repository
-listed must trace to a discovery mechanism this document can name.
+Write one row per discovered repository: its role in the portfolio, an owner
+token (team or individual accountable for it), documentation state
+(undocumented, spine, diligence, portfolio-aware), and the evidence for each
+field. Evidence is where `discover_child_repos` or the manifest found this
+repository, not a hand-typed addition. A row with no evidence is a defect.
+Every listed repository must trace to a discovery mechanism this document can
+name.
 
 Never fill a gap with a plausible guess. If a repository's role or owner is
 undetermined, state "undetermined" and let `diligence-index` carry the
-resulting confidence gap — this document is the exhaustive lookup, not the
-place judgment calls get resolved.
+confidence gap. This document is the exhaustive lookup, not the place to
+resolve judgment calls.
 
 ## Illustration
 
@@ -103,31 +105,29 @@ place judgment calls get resolved.
 
 ## Security-posture / portfolio-operations writing craft
 
-Covers both `portfolio_security` and `portfolio_operations` — they share one
+Covers `portfolio_security` and `portfolio_operations`. They share one
 content-catalog row (cross-repo controls, gaps, shared dependencies,
 operational coupling) and differ only in which half they emphasize.
 
 Write at the seam between repositories, not inside any one of them: what
-control, dependency, or operational responsibility is shared across
-member repos, and what gap exists because no single repo owns it. A
-finding that is really about one repository's internals belongs in that
-repo's own `threat-model.md` or `observability.md` — link to it, don't
-duplicate it here. State each gap's blast radius across the portfolio, not
-just its local severity; a shared dependency's failure mode matters more
-here than in any single member's view.
+control, dependency, or operational responsibility is shared across member
+repos, and what gap exists because no single repo owns it. A finding about one
+repository's internals belongs in that repo's own `threat-model.md` or
+`observability.md`; link to it, don't duplicate it here. State each gap's
+blast radius across the portfolio, not only its local severity.
 
-For security posture specifically: name the control, which repos it
-covers, and which don't have it yet — a coverage table, not a narrative.
-For operational coupling: name the shared operational dependency (a queue,
-a shared datastore, a shared on-call rotation) and what happens across the
-portfolio when it degrades. Never repeat member-level detail that adds no
-cross-repo information.
+For security posture: name the control, which repos it covers, and which
+don't have it yet — a coverage table, not a narrative. For operational
+coupling: name the shared operational dependency (a queue, a shared
+datastore, a shared on-call rotation) and what happens across the portfolio
+when it degrades. Never repeat member-level detail that adds no cross-repo
+information.
 
 Every shared control, gap, or coupling row names assessed repositories, status
 (`covered`, `absent`, `not applicable`, or `unknown`), evidence and as-of date,
 cross-repo blast radius, and accountable follow-up. Assessment scope is not
 coverage: state what was not reviewed. Link member security or operations
-documents for local evidence, and link the diligence index whenever ownership,
+documents for local evidence. Link the diligence index whenever ownership,
 evidence, or risk disposition remains unresolved.
 
 ## Illustration
@@ -144,23 +144,21 @@ evidence, or risk disposition remains unresolved.
 
 ## System-context (portfolio) writing craft
 
-For every dependency edge, record repository or source locator, resolution method,
-and separate confidence; heuristic matching never appears confirmed. Explain each
-material diagrammed boundary and exception in prose, linking member-owned flows
-instead of synthesizing execution sequences.
+For every dependency edge, record repository or source locator, resolution
+method, and separate confidence. Heuristic matching never appears confirmed.
+Explain each material diagrammed boundary and exception in prose. Link
+member-owned flows; do not synthesize execution sequences.
 
 Map repository and system boundaries at the portfolio level: which member
-repos exist, what shared services or external systems the portfolio as a
-whole borders, and which cross-repo flows cross those boundaries. Keep the
-zoom at Context level — member-repo internals belong in that repo's own
-`architecture-high-level.md` and `architecture-low-level.md`, not here; a
-portfolio document that describes one member's internals in depth has lost
-its own altitude.
+repos exist, what shared services or external systems the portfolio borders,
+and which cross-repo flows cross those boundaries. Keep the zoom at Context
+level. Member-repo internals belong in that repo's own
+`architecture-high-level.md` and `architecture-low-level.md`, not here.
 
-State cross-repo flows as trigger → repos involved → outcome, one line
-each, linking to each repo's owning flow document rather than re-deriving
-the flow. This document orients a reader new to the whole portfolio, not a
-reader already working inside one member.
+State cross-repo flows as trigger → repos involved → outcome, one line each.
+Link to each repo's owning flow document; do not re-derive the flow. This
+document orients a reader new to the whole portfolio, not a reader already
+inside one member.
 
 Identify which flows cross a repo boundary in the first place the same
 mechanical way dependency edges are identified — never by querying a graph
@@ -174,17 +172,17 @@ and another member's own recorded flow evidence (`resolution: heuristic`);
 visually distinct, same as dependency edges.
 
 Before drawing the flowchart, resolve directed dependency edges between
-members using this order: (1) `.metadata/portfolio/repo-identity.json`
-mapping when present (`resolution: mapping`); (2) convention match of a
-declared dependency identifier against a sibling's own package identity
-(`resolution: heuristic`); (3) omit anything that resolves to neither —
-never invent edges. Keep heuristic rows visually distinct via the
-Resolution column. Coupling types include shared library, API contract,
-event schema, and — when an `infrastructure-platform` member is present —
-`provisions-for` / `deploys-into`. If edges and both tables outgrow one
-reviewable file, promote to `system-context/README.md` +
-`system-context/dependency-map.md` in the same pass that writes the
-deep-dive (see `document-composition.md`); do not pre-split.
+members in this order: (1) `.metadata/portfolio/repo-identity.json` mapping
+when present (`resolution: mapping`); (2) convention match of a declared
+dependency identifier against a sibling's own package identity
+(`resolution: heuristic`); (3) omit anything that resolves to neither — never
+invent edges. Keep heuristic rows visually distinct via the Resolution
+column. Coupling types include shared library, API contract, event schema,
+and — when an `infrastructure-platform` member is present — `provisions-for` /
+`deploys-into`. If edges and both tables outgrow one reviewable file, promote
+to `system-context/README.md` + `system-context/dependency-map.md` in the same
+pass that writes the deep-dive (see `document-composition.md`). Do not
+pre-split.
 
 ## Illustration
 

@@ -3,16 +3,18 @@
 _Last reviewed: {{YYYY-MM-DD}}_
 
 <!-- L0 — the answer. A reader who stops here must be able to state the
-capability this system owns and the drivers that shaped its structure. See
+drivers that shaped this structure. The capability itself is the product
+overview's fact: name it by link, never re-describe it. See
 ../../../references/progressive-disclosure.md and the deep-dive frame in
 ../../../references/deep-dive-frame.md. -->
 
-**In one sentence:** {{the business capability this system owns, stated before any structure}}
+**In one sentence:** {{the top architectural drivers that shaped this structure, stated before any structure}}
 
-{{One paragraph: what this system is, at the highest level of abstraction, the
-business capability it owns, and the top architectural drivers that shaped its
-structure (the constraint it lives under, the scale it was built for, the
-integration it had to live with).}}
+{{One paragraph: the drivers that shaped this structure (the constraint it
+lives under, the scale it was built for, the integration it had to live with),
+naming the capability they serve by link to the
+[product overview]({{relative path to product overview}}) rather than
+re-describing it.}}
 
 ## System in context
 

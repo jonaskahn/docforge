@@ -1,37 +1,38 @@
 # Document shapes
 
 This file owns **shape**: the spine a document's body is built around, and
-the order in which a reader travels it. [`progressive-disclosure.md`](progressive-disclosure.md)
-owns the altitude vocabulary (L0–L3) every shape instantiates;
-[`depth-and-audience.md`](depth-and-audience.md) owns how much detail;
-[`illustration.md`](illustration.md) owns the form of one figure;
+the order a reader travels it. [`progressive-disclosure.md`](progressive-disclosure.md)
+owns the altitude vocabulary (L0–L3) every shape instantiates and the one
+stop test. Each shape's **Stop test** line below only applies that test to
+the shape's spine.
+[`depth-and-audience.md`](depth-and-audience.md) owns how much detail.
+[`illustration.md`](illustration.md) owns the form of one figure.
 [`document-composition.md`](document-composition.md) owns which *document*
-holds a fact. Nothing else owns the form of the *whole* document — that gap is
-this file.
+holds a fact. This file owns the form of the *whole* document.
 
 ## Choosing a shape
 
-Walk this list in order; the first question that fires names the shape.
+Walk this list in order. The first question that fires names the shape.
 
 1. Is the section order fixed by a named standard, spec, or schema outside
-   docforge (MADR, a model-card format, a data-contract schema, the
-   AGENTS.md kernel spec)? → **`fixed-frame`**.
+   docforge (MADR, a model-card format, a data-contract schema)? Use
+   **`fixed-frame`**.
 2. Does the whole document return the value behind a key the reader already
-   holds, with no argument to make? → **`lookup`**.
-3. Does the document own no fact of its own and exist only to route the
-   reader to the document that does? → **`router`**.
+   holds, with no argument to make? Use **`lookup`**.
+3. Does the document own no fact of its own and only route the reader to the
+   document that does? Use **`router`**.
 4. Does it fold other documents' own content into `##` sections of one
-   merged file? → **`merged-section-spine`**.
-5. Is the row set itself the claim — a closed, discovered population,
-   including what was excluded? → **`coverage-matrix`**.
+   merged file? Use **`merged-section-spine`**.
+5. Is the row set itself the claim: a closed, discovered population,
+   including what was excluded? Use **`coverage-matrix`**.
 6. Is it one repeated, addressable block per member of a named set, each
-   complete alone? → **`entry-catalog`**.
+   complete alone? Use **`entry-catalog`**.
 7. Does the reader travel forward through time? If a check along the way
-   selects the next branch → **`diagnostic-path`**; if the reader's own hands
-   drive each step to a checkable result → **`executable-procedure`**;
-   otherwise → **`ordered-narrative`**.
-8. Otherwise: state the governing claim, then the structure that makes it
-   true → **`answer-first`**.
+   selects the next branch, use **`diagnostic-path`**. If the reader's own
+   hands drive each step to a checkable result, use
+   **`executable-procedure`**. Otherwise use **`ordered-narrative`**.
+8. Otherwise state the governing claim, then the structure that makes it
+   true: **`answer-first`**.
 
 ## The vocabulary
 
@@ -44,7 +45,7 @@ Walk this list in order; the first question that fires names the shape.
 | `lookup` | a key the reader already holds | the key space is closed and stated |
 | `entry-catalog` | one addressable block per member of a named set | every entry carries every declared field, `n/a` stated rather than omitted |
 | `coverage-matrix` | the row set is itself the claim | every discovered member has a row, including excluded ones |
-| `router` | the reader's destination | every selected, materialized non-agent child is linked with the reader question it answers |
+| `router` | the reader's destination | every selected, materialized child is linked with the reader question it answers |
 | `merged-section-spine` | a host file ordering member documents | every folded member keeps every field of its own contract, condensed never summarized |
 | `fixed-frame` | an authority outside docforge | the external standard's sections are present, in its order |
 
@@ -54,8 +55,8 @@ Walk this list in order; the first question that fires names the shape.
 L3 the boundary. **Stop test:** the standard stop test in
 [`progressive-disclosure.md`](progressive-disclosure.md), used literally.
 **Illustration tendency:** `flowchart`, `stateDiagram-v2`, or `erDiagram`, at
-L1. **Done wrong:** mechanism stated before the claim; an "overview" that is
-a table of contents; one part explained in full while its siblings are still
+L1. **Done wrong:** mechanism before the claim; an "overview" that is
+a table of contents; one part explained in full while siblings are still
 unnamed. **Pairs with:** Explanation / deep-dive, and Orientation /
 orientation for the documents that front one. **Examples:** `concept`,
 `arch_high_level`, `arch_low_level`, `system_overview`, `threat_model`,
@@ -99,10 +100,10 @@ with:** How-to / deep-dive. **Examples:** `runbook`,
 
 ### `lookup`
 
-**Travel:** L0 collapses to a read-rule — the key, the ordering that serves
-it, any precedence or scope that changes an answer; the table's own columns
-are the L1; no true L2 or L3. **Stop test:** a reader who reads exactly one
-row gets a correct value — no row's meaning depends on prose they skipped.
+**Travel:** L0 collapses to a read-rule: the key, the ordering that serves
+it, any precedence or scope that changes an answer. The table's own columns
+are the L1. No true L2 or L3. **Stop test:** a reader who reads exactly one
+row gets a correct value. No row's meaning depends on prose they skipped.
 **Illustration tendency:** `table`; a diagram only for the read-rule itself,
 never re-rendering rows (`Trigger: never` for most). **Done wrong:**
 alphabetical order where frequency-of-use would serve; narrative glue
@@ -127,8 +128,8 @@ Explanation / reference for narrative entries. **Examples:**
 **Travel:** L0 the population and how it was enumerated → L1 the matrix →
 L2 per-row notes and exceptions → L3 what sits outside the population and
 why. **Stop test:** a reader who counts the rows learns the true size of the
-population. **Illustration tendency:** `table`, always; a companion diagram
-usually just restates the same rows and should be dropped. **Done wrong:**
+population. **Illustration tendency:** `table`, always. Drop a companion
+diagram that restates the same rows. **Done wrong:**
 silently omitting a member instead of recording it as excluded; a row with
 no evidence; a partial sweep presented as the whole population. **Pairs
 with:** Reference / deep-dive. **Examples:** `threat_register`,
@@ -136,23 +137,23 @@ with:** Reference / deep-dive. **Examples:** `threat_register`,
 
 ### `router`
 
-**Travel:** the six-step sequence already stated in
+**Travel:** the two-part shape stated in
 [`../content/shared/folder-index.instruction.md`](../content/shared/folder-index.instruction.md)
-`## Top-down shape` — introduction, at-a-glance, scope and boundaries,
-start-here reading paths, the child map, related sections. That file governs
-routers; this entry only names the shape. **Stop test:** a reader who stops
-at the at-a-glance knows whether their answer lives in this section at all.
-**Illustration tendency:** prose and links only. **Done wrong:** carrying a
+`## Top-down shape`: one introductory sentence (L0), then one table with one
+line per child (L1). That file governs routers. This entry only names the
+shape. **Stop test:** a reader who scans the table knows which child answers
+their question, or that none in this section does. **Illustration tendency:** prose and links only. **Done wrong:** carrying a
 child-owned fact; linking an unselected or unwritten child; alphabetical
-child order instead of most-orienting-first. **Pairs with:**
+child order instead of most-orienting-first; an at-a-glance, mental-model,
+or "Start here" section that restates the children. **Pairs with:**
 Orientation/Routing, target depth `orientation` or `router`. **Examples:**
 `docs_index`, `flows_index`, `decisions_index`, every `folder-index`-aliased
 section README.
 
 ### `merged-section-spine`
 
-**Travel:** L0 section introduction and at-a-glance → L1 scope and what is
-merged versus linked → L2 one `##` per folded member, each keeping its own
+**Travel:** L0 one introductory sentence → L1 scope and what is merged
+versus linked → L2 one `##` per folded member, each keeping its own
 shape's ladder inside its section → L3 links to unmerged siblings. **Stop
 test:** a reader who reads one folded section gets what the standalone
 document would have given them, minus depth, never minus correctness.
@@ -164,47 +165,45 @@ the 13 documents under `content/compact/`.
 
 ### `fixed-frame`
 
-**Travel:** none of ours — follow the external order exactly. **Stop test:**
-does not apply; the acceptance test is conformance to the cited standard,
+**Travel:** none of ours. Follow the external order exactly. **Stop test:**
+does not apply. The acceptance test is conformance to the cited standard,
 not progressive disclosure. **Illustration tendency:** whatever the standard
-itself calls for; none owed beyond that. **Done wrong:** reordering sections
-to put a governing claim first, which breaks the conformance this shape
-exists to protect. **Pairs with:** varies — this shape is defined by its
-authority, not by mode or depth. **Examples:** `adr` (MADR), `model_card`
-(Mitchell et al., 2019), `agents_kernel`, `claude_shim`, `claude_local` (the
-AGENTS.md kernel spec).
+calls for; none owed beyond that. **Done wrong:** reordering sections
+to put a governing claim first; that breaks conformance. **Pairs with:**
+varies. Its authority defines this shape, not mode or depth. **Examples:** `adr` (MADR), `model_card`
+(Mitchell et al., 2019).
 
 ## Shape and the altitude ladder
 
 The L0–L3 altitude meanings are fixed for every document regardless of
-shape; only the travel order and which altitudes are load-bearing vary, and
-that variation is stated per shape above and in
-[`progressive-disclosure.md`](progressive-disclosure.md) `## Scope`. A
-contract's `Must present` table assigns every element an altitude in its `At`
-column using this same vocabulary — never a shape-local rename.
+shape. Only the travel order and which altitudes are load-bearing vary. Each
+shape above and [`progressive-disclosure.md`](progressive-disclosure.md)
+`## Scope` state that variation. A contract's `Must present` table assigns
+every element an altitude in its `At` column with this same vocabulary, never
+a shape-local rename.
 
 ## One shape per document
 
 A document holds exactly one shape, declared once in its contract and its
-catalog record. Nesting is expressed *inside* a shape, never by combining
-two: `ba_process_flows` is `entry-catalog` whose entries each happen to read
-as a narrative internally — that is still one shape, not
+catalog record. Express nesting *inside* a shape, never by combining two.
+`ba_process_flows` is `entry-catalog` whose entries each read as a narrative
+internally. That is still one shape, not
 `entry-catalog`-plus-`ordered-narrative`. A `merged-section-spine` host's
-folded sections keep their members' own shapes inside those sections; the
-host's own shape stays `merged-section-spine`. If a document type seems to
-need two shapes, it is two document types.
+folded sections keep their members' own shapes inside those sections. The
+host's own shape stays `merged-section-spine`. A document type that seems to
+need two shapes is two document types.
 
 ## Declaring it
 
-The catalog field `answer_shape` holds one of the ten values above, enum-
-validated by `query_catalog --validate`, and returned by `--route` next to
+The catalog field `answer_shape` holds one of the ten values above.
+`query_catalog --validate` enum-validates it. `--route` returns it next to
 `target_depth`. A contract's facets row (`| Mode | Depth | Shape |`) must
-match the record's `answer_shape` exactly; a mismatch is a linter defect (see
+match the record's `answer_shape` exactly. A mismatch is a linter defect (see
 `quality-bar.md`).
 
 ## What this file does not decide
 
 It does not set word counts, section lengths, illustration form beyond a
-tendency (`illustration.md` decides the figure itself), how much detail a
-section carries (`depth-and-audience.md`), or how a sentence sounds
-(`voice.md`). It decides only the spine and the order a reader travels it.
+tendency (`illustration.md` decides the figure), how much detail a section
+carries (`depth-and-audience.md`), or how a sentence sounds (`voice.md`). It
+decides only the spine and the order a reader travels it.

@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Migrate Docforge manifest metadata to 3.10 / provenance 2.2.
+"""Migrate Docforge manifest metadata to 3.11 / provenance 2.2.
 
-Upgrades manifest 3.9 (seeding each document's catalog-owned
+Upgrades manifest 3.10 (stripping the agent outputs Docforge 2.28 no longer
+writes: the `coding-agents` audience, `profiles.vendors`, the
+`agent-context` group, and every agent document row; agent files on disk are
+left untouched and ignored) and manifest 3.9 (seeding each document's catalog-owned
 `dominant_form`) and manifest 3.3 (seeding the project's `unmanaged_docs`
 list) and
 manifest 3.2 / provenance 2.0 (seeding each document's catalog-owned
@@ -12,7 +15,7 @@ schema 1.0 and schema-less
 legacy frontmatter, including pre-schema `doc` / `graph_snapshot` shapes,
 while preserving section evidence), and re-registers any older legacy
 manifest — 1.1 (`project_context` / `document_groups`), 2.0 (flat
-`documents` with overlay profiles), or any other pre-3.0 shape — as 3.10:
+`documents` with overlay profiles), or any other pre-3.0 shape — as 3.11:
 written documents are adopted as `generated` with provenance 2.2, bodies
 preserved, and plan entries kept. When a document cannot be converted to
 complete provenance 2.0 (missing or unparseable frontmatter, conversion
@@ -30,8 +33,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from runtime.common.python._util import dump_json, fail, load_manifest
+from runtime.common.python.doc_roles import is_legacy_agent_path
 from runtime.common.python import scale
-from runtime.common.python.special_files import SPECIAL_DOC_OUTPUTS
 from runtime.common.python import provenance_store as store
 from runtime.common.python.provenance_frontmatter import (
     FLOW_VALUES,
@@ -48,9 +51,8 @@ from runtime.common.python.provenance_frontmatter import (
 )
 from runtime.graph.python.graph_source_registry import flow_capability_of, resolve_first_ready
 
-MANIFEST_CURRENT = "3.10"
-MANIFEST_IN_PLACE = ("3.10", "3.9", "3.8", "3.7", "3.6", "3.5", "3.4", "3.3", "3.2", "3.1", "3.0")
-MARKDOWN_EXCEPTIONS = SPECIAL_DOC_OUTPUTS
+MANIFEST_CURRENT = "3.11"
+MANIFEST_IN_PLACE = ("3.11", "3.10", "3.9", "3.8", "3.7", "3.6", "3.5", "3.4", "3.3", "3.2", "3.1", "3.0")
 WRITTEN = {"generated", "needs_review", "complete"}
 SCALAR_FIELDS = ("doc_id", "path", "generated_at", "tier", "target_depth")
 MANIFEST_LOAD = {
@@ -61,7 +63,6 @@ LEGACY_TIER_MAP = {"core": "spine", "standard": "diligence", "extended": "portfo
 LEGACY_OVERLAY_MAP = {
     "business-analyst": ("audiences", "business-analysts"),
     "product-owner": ("audiences", "product-owners"),
-    "agent-context": ("audiences", "coding-agents"),
     "api": ("shapes", "api-service"),
     "web": ("shapes", "web-app"),
     "library": ("shapes", "library-sdk"),
@@ -74,6 +75,17 @@ ORIGIN_KINDS = {
     "compact",
 }
 STATUSES = {"planned", "in_progress", "generated", "needs_review", "complete", "skipped", "retired"}
+# Docforge 2.28 removed every output written for AI coding agents. An older
+# manifest may still carry them; these name what the 3.11 step strips.
+REMOVED_AGENT_GROUP = "agent-context"
+REMOVED_AGENT_AUDIENCE = "coding-agents"
+REMOVED_AGENT_DOC_IDS = frozenset({
+    "agents_index", "agents_kernel", "agents_compact", "agents_architecture",
+    "agents_conventions", "agents_flow", "agents_glossary", "agents_layer_rule",
+    "agents_patterns", "agents_tech_debt", "agents_testing", "claude_local",
+    "claude_settings", "claude_shim", "vendor_aider", "vendor_codex",
+    "vendor_copilot", "vendor_cursor", "vendor_gemini", "vendor_windsurf",
+})
 
 
 def needs_provenance_migration(provenance: dict | None) -> bool:
@@ -333,7 +345,7 @@ def migrate_document_file(
 ) -> dict:
     path = repo / doc["path"]
     result = {"doc": doc["path"], "action": "skip", "detail": ""}
-    if doc.get("provenance_mode") == "manifest" or path.name in MARKDOWN_EXCEPTIONS:
+    if doc.get("provenance_mode") == "manifest":
         result["detail"] = "manifest-only provenance"
         return result
     if not path.is_file() or path.suffix.lower() != ".md":
@@ -583,80 +595,124 @@ def constrain_scale_layout(project: dict) -> bool:
     return True
 
 
-def migrate_agent_context_3_9(manifest: dict) -> bool:
-    """Drop mode state and pin retained agent documents to catalog metadata.
+class AgentOnlyScopeError(ValueError):
+    """The manifest's only group scope is the removed `agent-context` group."""
 
-    `agents_index` is deliberately excluded from canonicalization and demotion:
-    when it has written content, keeping its manifest entry and status is what
-    lets the normal reconcile/retire workflow treat it as a retirement
-    candidate without touching its body.
-    """
-    from runtime.catalog.python import query_catalog
 
-    changed = False
+def is_agent_row(doc: dict, group: str | None = None) -> bool:
+    """True for a manifest row that names an agent output Docforge 2.28 removed."""
+    if not isinstance(doc, dict):
+        return False
+    path = str(doc.get("path") or "")
+    return (
+        (group if group is not None else doc.get("group")) == REMOVED_AGENT_GROUP
+        or doc.get("id") in REMOVED_AGENT_DOC_IDS
+        or is_legacy_agent_path(path)
+    )
+
+
+def check_agent_only_scope(manifest: dict) -> None:
+    """Stop before any write when `agent-context` is the manifest's only group.
+
+    Removing the group would leave an empty `project.groups`, and an empty
+    scope means every group: the run would silently widen an agents-only
+    manifest to the whole catalog. That is a scope decision for the user."""
     project = manifest.get("project")
-    if isinstance(project, dict) and "agent_context" in project:
-        project.pop("agent_context")
-        changed = True
+    groups = project.get("groups") if isinstance(project, dict) else None
+    if isinstance(groups, list) and groups and all(
+        group == REMOVED_AGENT_GROUP for group in groups
+    ):
+        raise AgentOnlyScopeError(
+            "manifest scope is agent-context only (project.groups = "
+            "[\"agent-context\"]); Docforge 2.28 no longer writes agent documents, "
+            "and migration will not widen the scope to every group. Nothing was "
+            "changed: choose the human documentation groups to cover and re-run "
+            "`manage_manifest init --group <group>`, or delete the manifest. "
+            "Existing agent files stay on disk untouched."
+        )
 
+
+def _strip_origins(doc: dict) -> bool:
+    selection = doc.get("selection")
+    if not isinstance(selection, dict) or not isinstance(selection.get("origins"), list):
+        return False
+    origins = selection["origins"]
+    kept = [
+        origin for origin in origins
+        if not (
+            isinstance(origin, dict)
+            and (
+                origin.get("kind") == "vendor"
+                or (origin.get("kind") == "audience" and origin.get("id") == REMOVED_AGENT_AUDIENCE)
+                or (origin.get("kind") in {"ancestor", "compact"} and origin.get("id") in REMOVED_AGENT_DOC_IDS)
+            )
+        )
+    ]
+    if len(kept) == len(origins):
+        return False
+    selection["origins"] = kept or [{"kind": "dynamic", "id": "docforge-2.28-migration"}]
+    return True
+
+
+def strip_agent_outputs(manifest: dict, repo: Path) -> list[dict]:
+    """Manifest 3.11: remove every agent-output entry an older manifest holds.
+
+    Strips the `coding-agents` audience, `profiles.vendors`, the
+    `agent-context` group from `project.groups`, the retired
+    `project.agent_context` state, agent document rows, and references to
+    them from the rows that remain. Never touches, records, or reports an
+    agent file on disk: AGENTS.md, CLAUDE.md, and vendor shims stay the
+    user's and Docforge ignores them. Returns one report per stripped row.
+    Call `check_agent_only_scope` first."""
+    reports: list[dict] = []
+    project = manifest.get("project")
+    if isinstance(project, dict):
+        project.pop("agent_context", None)
+        profiles = project.get("profiles")
+        if isinstance(profiles, dict):
+            profiles.pop("vendors", None)
+            audiences = profiles.get("audiences")
+            if isinstance(audiences, list) and REMOVED_AGENT_AUDIENCE in audiences:
+                profiles["audiences"] = [a for a in audiences if a != REMOVED_AGENT_AUDIENCE]
+        groups = project.get("groups")
+        if isinstance(groups, list) and REMOVED_AGENT_GROUP in groups:
+            project["groups"] = [group for group in groups if group != REMOVED_AGENT_GROUP]
     docs = manifest.get("documents")
     if not isinstance(docs, list):
-        return changed
-
-    for doc in docs:
+        return reports
+    removed = [doc for doc in docs if is_agent_row(doc)]
+    if removed:
+        manifest["documents"] = [doc for doc in docs if not is_agent_row(doc)]
+    for doc in manifest["documents"]:
+        _strip_origins(doc)
         members = doc.get("compact_members")
         if isinstance(members, list):
-            retained = [
+            kept = [
                 member for member in members
-                if (member.get("id") if isinstance(member, dict) else member) != "agents_index"
+                if (member.get("id") if isinstance(member, dict) else member) not in REMOVED_AGENT_DOC_IDS
             ]
-            if retained != members:
-                doc["compact_members"] = retained
-                changed = True
+            if kept != members:
+                doc["compact_members"] = kept
+        override = doc.get("presentation_override")
+        if isinstance(override, dict) and override.get("primary_audience") == REMOVED_AGENT_AUDIENCE:
+            override.pop("primary_audience")
+            if not override:
+                doc.pop("presentation_override")
+    for doc in removed:
+        reports.append({
+            "doc": str(doc.get("path") or ""),
+            "action": "migrate",
+            "detail": "agent output removed in Docforge 2.28; manifest entry dropped",
+        })
+    return reports
 
-    agent_docs = [
-        doc for doc in docs
-        if doc.get("group") == "agent-context" and doc.get("id") != "agents_index"
-    ]
-    if not agent_docs:
-        return changed
 
-    by_id, by_type, by_path = load_catalog_maps()
-    audiences = (
-        project.get("profiles", {}).get("audiences", [])
-        if isinstance(project, dict)
-        else []
-    )
-    for doc in agent_docs:
-        definition = match_definition(
-            by_id,
-            by_type,
-            by_path,
-            str(doc.get("id") or ""),
-            doc.get("type"),
-            str(doc.get("path") or ""),
-        )
-        if definition is None:
-            continue
-        canonical = {
-            "scaffold_template": definition["template_file"],
-            "instruction_file": definition.get("instruction_file"),
-            "requires": list(definition.get("requires", [])),
-        }
-        primary, presentation, _ = query_catalog.resolve_presentation(definition, audiences)
-        canonical["presentation"] = {"primary_audience": primary, **presentation}
-        for field, value in canonical.items():
-            if doc.get(field) != value:
-                doc[field] = value
-                changed = True
-        if "presentation_override" in doc:
-            doc.pop("presentation_override")
-            changed = True
-        if doc.get("status") in WRITTEN:
-            doc["status"] = "in_progress"
-            doc["audit"] = None
-            changed = True
-    return changed
+def drop_agent_sidecars(repo: Path, reports: list[dict]) -> None:
+    """Forget Docforge provenance for the agent rows just stripped. The agent
+    files themselves are never read or written."""
+    for item in reports:
+        if item["action"] == "migrate" and item["doc"]:
+            store.remove_entry(repo, item["doc"])
 
 
 def migrate_manifest_object(
@@ -685,8 +741,6 @@ def migrate_manifest_object(
         project["scale"] = backfill_project_scale(repo, project.get("tier", "diligence"))
         changed = True
     if isinstance(project, dict) and constrain_scale_layout(project):
-        changed = True
-    if upgraded_version and migrate_agent_context_3_9(manifest):
         changed = True
     # Schema 3.7 added two measurement signals. Refresh them on any upgrade —
     # signals are measurements; class/layout/decided_by (possible user
@@ -740,14 +794,9 @@ def migrate(repo: Path, manifest_path: Path, dry_run: bool) -> tuple[list[dict],
     if version not in set(MANIFEST_IN_PLACE):
         return migrate_legacy(repo, manifest_path, data, dry_run)
     manifest = load_manifest(manifest_path, **MANIFEST_LOAD)
+    check_agent_only_scope(manifest)
     reports: list[dict] = []
-    retirement_candidates = [
-        str(doc.get("id"))
-        for doc in manifest.get("documents", [])
-        if version != MANIFEST_CURRENT
-        and doc.get("id") == "agents_index"
-        and doc.get("status") in WRITTEN
-    ]
+    agent_reports = strip_agent_outputs(manifest, repo)
     # Snapshot written status before any demotion so file conversion can still
     # require complete provenance 2.0 for previously published documents.
     require_complete = {
@@ -760,19 +809,15 @@ def migrate(repo: Path, manifest_path: Path, dry_run: bool) -> tuple[list[dict],
         manifest_label = str(manifest_path.relative_to(repo))
     except ValueError:
         manifest_label = str(manifest_path)
-    if object_changed:
-        candidate_detail = ""
-        if retirement_candidates:
-            candidate_detail = (
-                "; retained as retirement candidate without touching its body: "
-                + ", ".join(sorted(retirement_candidates))
-            )
+    if object_changed or agent_reports:
+        removed_count = sum(1 for item in agent_reports if item["action"] == "migrate")
+        agent_detail = f"; {removed_count} agent outputs removed" if removed_count else ""
         reports.append({
             "doc": manifest_label,
             "action": "migrate",
             "detail": (
                 f"manifest version -> {MANIFEST_CURRENT}; provenance objects normalized"
-                f"{candidate_detail}"
+                f"{agent_detail}"
             ),
         })
     else:
@@ -781,6 +826,7 @@ def migrate(repo: Path, manifest_path: Path, dry_run: bool) -> tuple[list[dict],
             "action": "skip",
             "detail": f"manifest already {manifest.get('version')}",
         })
+    reports.extend(agent_reports)
     for doc in manifest.get("documents", []):
         reports.append(
             migrate_document_file(
@@ -793,6 +839,7 @@ def migrate(repo: Path, manifest_path: Path, dry_run: bool) -> tuple[list[dict],
         )
     if not dry_run:
         migrate_manifest_object(manifest, repo, demote_incomplete=True)
+        drop_agent_sidecars(repo, agent_reports)
         manifest_path.write_text(
             json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
@@ -1135,7 +1182,7 @@ def build_legacy_entry(
     id_value = str(legacy_doc.get("id") or "")
     provenance_mode = legacy_doc.get("provenance_mode")
     if provenance_mode not in {"sections", "manifest"}:
-        provenance_mode = "manifest" if path in MARKDOWN_EXCEPTIONS else "sections"
+        provenance_mode = "sections"
     target_depth = (
         legacy_doc.get("target_depth")
         or (definition or {}).get("target_depth")
@@ -1265,9 +1312,14 @@ def migrate_legacy(
     failed = 0
     fallback = 0
     write_order = 1000
+    agent_rows: list[dict] = []
     for legacy_doc, group in legacy_documents(manifest):
         doc_id = str(legacy_doc.get("id") or "")
         path = str(legacy_doc.get("path") or "")
+        if is_agent_row(legacy_doc, group):
+            # Agent outputs are not re-registered: their files stay untouched.
+            agent_rows.append({"id": doc_id, "path": path, "group": REMOVED_AGENT_GROUP})
+            continue
         legacy_status = legacy_doc.get("status") or "planned"
         if legacy_status not in STATUSES:
             legacy_status = "planned"
@@ -1342,13 +1394,15 @@ def migrate_legacy(
             needs_rewrite
             and status in WRITTEN
             and path.endswith(".md")
-            and (repo / path).name not in MARKDOWN_EXCEPTIONS
             and not dry_run
         ):
             target = repo / path
             text = target.read_text(encoding="utf-8", errors="replace")
             _write_output(repo, legacy_doc, text, provenance, dry_run)
+    new_manifest["documents"].extend(agent_rows)
+    agent_reports = strip_agent_outputs(new_manifest, repo)
     if not dry_run:
+        drop_agent_sidecars(repo, agent_reports)
         manifest_path.write_text(dump_json(new_manifest), encoding="utf-8")
     try:
         manifest_label = str(manifest_path.relative_to(repo))
@@ -1366,10 +1420,11 @@ def migrate_legacy(
             ),
         },
     )
+    reports[1:1] = agent_reports
     flow_index_report = migrate_flow_index(repo, dry_run)
     if flow_index_report is not None:
         reports.append(flow_index_report)
-    return reports, bool(adopted or kept_planned or failed)
+    return reports, bool(adopted or kept_planned or failed or agent_reports)
 
 
 def main() -> int:

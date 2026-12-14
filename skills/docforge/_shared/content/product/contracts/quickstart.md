@@ -6,7 +6,7 @@
 |---|---|---|
 | How-to | deep-dive | executable-procedure |
 
-The smallest useful slice of `setup_guide`'s how-to discipline — one verified path to one first result, not a second copy of full setup.
+The smallest useful slice of `setup_guide`'s how-to discipline: one verified path to one first result, not a second copy of full setup.
 
 ## Must present
 
@@ -15,7 +15,7 @@ The smallest useful slice of `setup_guide`'s how-to discipline — one verified 
 | 1 | Prerequisites, stated in one line | L0 | a prerequisite discovered mid-procedure |
 | 2 | One command block | L1 | a plausible command presented as verified when verification could not run |
 | 3 | The expected output | L2 | a command with no stated expected output |
-| 4 | One or two "what next" links | L3 | ending on a command with no stated outcome or next step |
+| 4 | One or two "what next" links | L3 | an ending command with no stated outcome or next step |
 
 ## Keep out
 

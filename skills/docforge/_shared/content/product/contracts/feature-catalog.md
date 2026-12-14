@@ -20,11 +20,11 @@
 | Not here | Lives in |
 |---|---|
 | An implementation inventory | that feature's owning `flow` document |
-| Shared positioning | `product_overview` |
+| Shared positioning and the product-level capability summary | `product_overview` |
 
 ## Owns / links
 
 | Owns | Links to | Because |
 |---|---|---|
-| Each feature's outcome, audience, availability, constraints | its owning `flow` document | behavior is owned there, linked not duplicated |
+| Each feature's outcome, audience, availability, constraints | its owning `flow` document | behavior is owned there; link, not duplicate |
 | Shared positioning and boundary statements | `product_overview` | the product frame is owned there |

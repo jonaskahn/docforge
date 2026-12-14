@@ -2,15 +2,8 @@
 
 _Last reviewed: {{YYYY-MM-DD}}_
 
-{{Two or three sentences introducing the compact flows section: what kinds of
-work this system performs end to end, and which flow a reader should follow
-first. A reader with no prior project knowledge should be able to pick a
-starting point.}}
-
-## At a glance
-
-{{The flow shape of the system: the areas work moves through and how the
-flows below relate. Establish the shape; the sections below own the detail.}}
+{{One sentence: which questions this file answers and for whom. Facts
+belong to the sections below; do not preview them here.}}
 
 ## Scope and boundaries
 

@@ -1,8 +1,8 @@
 # Portfolio diligence
 
 Portfolio is the cross-repository tier: full Diligence for member repositories
-plus the `docs-portfolio/` layer. Paths and the portfolio tree are owned by
-[`docs-tree.md`](docs-tree.md); this file owns collection procedure and
+plus the `docs-portfolio/` layer. [`docs-tree.md`](docs-tree.md) owns paths
+and the portfolio tree. This file owns collection procedure and
 cross-repository writing specifics.
 
 ## Collection procedure
@@ -17,10 +17,10 @@ node runtime/cli/js/discover_child_repos.js --root <parent-repository>
 ```
 
 The result: the parent, declared submodules, and detected nested
-repositories not declared as submodules, each tagged with its own tier
-(`spine`, `diligence`, `portfolio`, or none) read from its own manifest. A
-detected member always needs an explicit inclusion decision; do not assume
-it is either in or out of scope.
+repositories not declared as submodules. Each is tagged with its own tier
+(`spine`, `diligence`, `portfolio`, or none), read from its own manifest. A
+detected member always needs an explicit inclusion decision. Do not assume
+it is in or out of scope.
 
 For every included repository:
 
@@ -34,17 +34,17 @@ For every included repository:
    `docs-portfolio/repo-inventory.md`.
 
 Prioritize undeclared detected members, customer-facing surfaces, and
-high-risk dependencies. Never silently backfill a blind spot: the inventory
-should show that it was found and how it was resolved.
+high-risk dependencies. Never silently backfill a blind spot. The inventory
+shows that it was found and how it was resolved.
 
 ## Layout
 
 **A Portfolio root is always `standard`.** Compact covers Spine and Diligence
-only (see [`docs-tree.md`](docs-tree.md) "Compact layout"); folding the
-collection layer into one file erases the per-member separation that is the
-whole point of this tier. `init` and `reconcile` reject an explicit
-`--layout compact` here, and force a *detected* compact layout to `standard`
-as `decided_by: "tier-constraint"`.
+only (see [`docs-tree.md`](docs-tree.md) "Compact layout"). Folding the
+collection layer into one file erases the per-member separation this tier
+exists for. `init` and `reconcile` reject an explicit `--layout compact`
+here. They force a *detected* compact layout to `standard` as
+`decided_by: "tier-constraint"`.
 
 Member repositories are documented at Spine or Diligence, each with its own
 manifest and its own layout. A member may be compact while the collection
@@ -57,14 +57,13 @@ Once inclusion is settled, check every included member's tier before
 building anything under `docs-portfolio/`:
 
 - If every included member is already at Diligence or Portfolio, the
-  collection already qualifies — state that plainly and proceed.
+  collection qualifies. State that plainly and proceed.
 - If any included member is below Diligence (Spine-only, or not generated
   at all), do not build the Portfolio layer yet. Name the lagging member(s)
-  by path and direct the user to bring each to Diligence with its own
-  separate, ordinary docforge run first — one repository at a time, never a
-  combined pass — then re-run discovery. This is the repo-run-level version
-  of the same per-document, no-bulk-dump cadence Docforge already follows
-  inside a single repository.
+  by path. Direct the user to bring each to Diligence with its own separate,
+  ordinary docforge run first: one repository at a time, never a
+  combined pass. Then re-run discovery. This mirrors the per-document,
+  no-bulk-dump cadence inside a single repository.
 
 ## Cross-repository artifacts
 
@@ -72,7 +71,7 @@ Actual cross-repository decisions are dynamic documents under
 `docs-portfolio/decisions/`. Cross-repository epics are dynamic documents
 under `docs-portfolio/epics/`, added manually the same way
 (`manage_manifest.{py,js} add --type epic`) when a reviewer names an
-initiative and the repos it spans — automatic inference across siblings is
+initiative and the repos it spans. Automatic inference across siblings is
 deferred.
 
 - `README.md` is the platform one-pager and routes to every portfolio artifact.
@@ -82,13 +81,13 @@ deferred.
   shared dependencies (with coupling type and mapping/heuristic resolution),
   protocols, and important cross-repository flows. Optional identity mapping
   lives at `.metadata/portfolio/repo-identity.json` (see schema in the skill
-  metadata); without it, edges resolve heuristically or are omitted. A
-  cross-repo flow row is always two single-repo-grounded claims — each
-  side's own flow document, itself grounded by that repo's own locked graph
-  provider — joined by that same mapping/heuristic boundary match. Docforge
-  never builds or requires a graph spanning repositories; see
-  [`graph-sources.md`](graph/graph-sources.md)'s rule against synthesizing a
-  combined "master graph," which applies here too.
+  metadata). Without it, edges resolve heuristically or are omitted. A
+  cross-repo flow row is always two single-repo-grounded claims, joined by
+  that same mapping/heuristic boundary match. Each side is its own flow
+  document, grounded by that repo's own locked graph provider. Docforge
+  never builds or requires a graph spanning repositories. The
+  [`graph-sources.md`](graph/graph-sources.md) rule against synthesizing a
+  combined "master graph" applies here too.
 - `security-posture.md` summarizes cross-cutting identity, secrets,
   encryption, network, dependency, logging, incident, and disclosure
   controls, linking to member evidence.
@@ -100,5 +99,5 @@ deferred.
 
 Under time pressure, sequence orientation/inventory, system context,
 dependencies/security, limitations, member architecture, then decisions. Do
-not overstate intended architecture or hide known gaps; record evidence,
+not overstate intended architecture or hide known gaps. Record evidence,
 uncertainty, and remediation separately.

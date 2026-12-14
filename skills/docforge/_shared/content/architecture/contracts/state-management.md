@@ -6,7 +6,7 @@
 |---|---|---|
 | Explanation | deep-dive | answer-first |
 
-The lifecycle — the named states a unit of state can be in — is the governing claim, before boundaries and transitions.
+The lifecycle (named states a unit of state can be in) is the governing claim. State it before boundaries and transitions.
 
 _Aliased with: `rendering` (same content contract)._
 
@@ -15,8 +15,8 @@ _Aliased with: `rendering` (same content contract)._
 | # | Element | At | Done wrong |
 |---|---|---|---|
 | 1 | The lifecycle: named states from creation to disposal | L0 | a field inventory standing in for the lifecycle |
-| 2 | Boundaries: what owns each piece of state, where read access ends and mutation requires an explicit transition | L1 | a direct write where an explicit transition should be required |
-| 3 | Transitions walked in the order they occur, each naming its trigger and the invariant it preserves | L1 | transitions presented out of the order they actually occur |
+| 2 | Boundaries: the owner of each piece of state; where read access ends and mutation requires an explicit transition | L1 | a direct write where an explicit transition should be required |
+| 3 | Transitions walked in the order they occur, each naming its trigger and the invariant it preserves | L1 | transitions presented out of actual order |
 | 4 | Failure and recovery: state on a crash mid-transition, durability, detection and repair of a corrupted state | L2 | a mutation authority or synchronization claim with no evidence |
 
 ## Keep out
@@ -31,5 +31,5 @@ _Aliased with: `rendering` (same content contract)._
 | Owns | Links to | Because |
 |---|---|---|
 | Lifecycle, boundaries, transitions, failure/recovery | `arch_high_level` | this is the deep-dive of the stateful block named there |
-| Persisted state's storage contract | `persistence` | persistence owns durability mechanics; this document owns the state machine that uses it |
-| A transition affected by UI-level state | `app_ui_state` | avoids re-deriving navigation state here when it is owned there |
+| Persisted state's storage contract | `persistence` | persistence owns durability mechanics; this document owns the state machine using it |
+| A transition affected by UI-level state | `app_ui_state` | do not re-derive navigation state owned there |

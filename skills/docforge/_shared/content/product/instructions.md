@@ -1,6 +1,6 @@
 # Product writing craft
 
-Writing-craft instructions for `product` group documents. Routes:
+Writing craft for `product` group documents. Routes:
 
 - `accessibility` → [Accessibility](#accessibility-writing-craft)
 - `api_versioning` → [Api-versioning](#api-versioning-writing-craft)
@@ -19,30 +19,29 @@ Writing-craft instructions for `product` group documents. Routes:
 
 ## Voice and linking craft
 
-Voice for this group is owned by [`voice.md`](../../references/voice.md):
-plain and outcome-first, a non-specialist finishes the first paragraph.
-Name what a linked document owns before the link ("capability detail is
-owned per feature there," never "see `feature-catalog`"). What each side
-of a link owns, and why it is linked rather than restated, is each
-contract's `## Owns / links` table, not this section.
+[`voice.md`](../../references/voice.md) owns voice for this group: plain,
+outcome-first; a non-specialist finishes the first paragraph. Name what a
+linked document owns before the link ("capability detail is owned per feature
+there," never "see `feature-catalog`"). Each contract's `## Owns / links`
+table, not this section, says what each side of a link owns and why it is
+linked, not restated.
 
 ## Accessibility writing craft
 
-For each supported interaction, state implemented semantic or resource behavior
-and its fallback or degraded experience. Treat targets and verification results
-as evidence-backed claims with dates; list unverified areas as limits and link
-unresolved gaps to their feature or limitation owner.
+For each supported interaction, state implemented semantic or resource
+behavior and its fallback or degraded experience. Treat targets and
+verification results as evidence-backed claims with dates. List unverified
+areas as limits. Link unresolved gaps to their feature or limitation owner.
 
-State the WCAG conformance level actually targeted (A, AA, or AAA) and per
-which success criteria area (perceivable, operable, understandable,
-robust). State the verification method per area: automated scan, manual
-audit, or assistive-technology testing — name which, since they catch
-different defects.
+State the WCAG conformance level actually targeted (A, AA, or AAA) and for
+which success criteria area (perceivable, operable, understandable, robust).
+State the verification method per area: automated scan, manual audit, or
+assistive-technology testing. Name which; they catch different defects.
 
-Close with known gaps stated as plainly as the covered areas; say whether
-the document is complete or unaudited rather than leaving a nontrivial UI
-with no gaps section. Never claim a compliance certification the
-repository hasn't evidenced.
+Close with known gaps, stated as plainly as the covered areas. Say whether the
+document is complete or unaudited; never leave a nontrivial UI with no gaps
+section. Never claim a compliance certification the repository hasn't
+evidenced.
 
 ## Illustration
 
@@ -55,24 +54,23 @@ repository hasn't evidenced.
 
 ## Api-versioning writing craft
 
-For every public deprecation, link the evidenced migration path or state that
-none is published. Ground compatibility and removal claims in current public
-contracts and history; never promise an unverified future version or date.
+For every public deprecation, link the evidenced migration path or state
+that none is published. Ground compatibility and removal claims in current
+public contracts and history. Never promise an unverified future version or
+date.
 
-State the versioning scheme first, in one sentence a caller can act on:
-what changes without a version bump (additive fields, new optional
-parameters) and what forces one (removed fields, changed types, changed
-error semantics). Name how a caller pins a version (header, path segment,
-or account default) before describing what changes between versions.
+State the versioning scheme first, in one actionable sentence: what changes
+without a version bump (additive fields, new optional parameters) and what
+forces one (removed fields, changed types, changed error semantics). Name how
+a caller pins a version (header, path segment, or account default) before
+describing what changes between versions.
 
-Give every deprecation the same three facts, in the same order: the version
-it was deprecated in, the version (or date) it will stop working, and the
-replacement to migrate to. State "not yet scheduled" plainly rather than
-omitting the removal date. Order deprecations by how soon they bite, not
-alphabetically. Link the operation-level detail to
-`api-reference` rather than repeating request/response
-shapes here — this document owns the compatibility promise, not the
-surface.
+Give every deprecation the same three facts, in this order: the version it was
+deprecated in, the version (or date) it will stop working, and the replacement
+to migrate to. State "not yet scheduled" plainly; never omit the removal date.
+Order deprecations by how soon they bite, not alphabetically. Link
+operation-level detail to `api-reference`; do not repeat request/response
+shapes here. This document owns the compatibility promise, not the surface.
 
 ## Illustration
 
@@ -87,32 +85,35 @@ surface.
 
 This dynamic document exists only when discovery finds ticket or connected
 tracker evidence. For each evidenced item, map the immutable ticket identifier
-to its feature, relevant flow or change, verification, and released or current
-status. Preserve the tracker wording and link to the source when permitted so a
-reader can distinguish repository evidence from external planning state.
+to its feature and its released or current status. Link to the
+requirements-traceability row that carries the chain to flow, implementation,
+and verification. That chain is owned there and never rebuilt here. When the
+fact ledger makes this document its fallback, carry the chain in this row
+instead. Preserve the tracker wording and link to the source when permitted,
+so a reader can tell repository evidence from external planning state.
 
 Do not create a seed table, guess mappings from commit messages, or invent
 backlog status. When ticket evidence disappears or is insufficient, omit the
-document rather than leaving an empty artifact.
+document; do not leave an empty artifact.
 
 ## Illustration
 
 - **Form:** a Markdown traceability table.
-- **Renders:** one row per evidenced item — ticket identifier → feature/flow →
-  verification → status.
+- **Renders:** one row per evidenced item — ticket identifier → feature →
+  status, plus a link to its traceability chain.
 - **Trigger:** never — no diagram is needed.
 
 ## Business-rules writing craft
 
-Make every rule independently reviewable. Give it a stable identifier and plain
-language statement, then state its trigger, outcome, exceptions, owning process,
-source-enforced condition, and executable verification when one exists. Separate
-rules that happen to share a code path when their triggers or outcomes differ;
-surface precedence when rules conflict or one overrides another.
+Make every rule independently reviewable. Give it a stable identifier and
+plain-language statement. Then state its trigger, outcome, exceptions, owning
+process, source-enforced condition, and executable verification when one
+exists. Separate rules that share a code path when their triggers or outcomes
+differ. Surface precedence when rules conflict or one overrides another.
 
 Do not promote a method, field, or branch name into a rule without proving its
-condition and effect. Link to the process and tests rather than duplicating
-their ordered steps or test implementation.
+condition and effect. Link to the process and tests; do not duplicate their
+ordered steps or test implementation.
 
 ## Illustration
 
@@ -123,20 +124,21 @@ their ordered steps or test implementation.
 
 ## Content-model writing craft
 
-Derive every field, transition, validation, visibility boundary, and authority
-from schema, route, publishing configuration, or access evidence. Record
-unsupported transitions as gaps and link data representation to its reference owner.
+Derive every field, transition, validation, visibility boundary, and
+authority from schema, route, publishing configuration, or access evidence.
+Record unsupported transitions as gaps. Link data representation to its
+reference owner.
 
-One section per content type: its fields (name, type, required/optional),
-its lifecycle states (draft, review, published, archived — whatever the
-system actually implements), and the validation applied at each
-transition. State the publishing boundary plainly: what makes content
-visible to an end reader, and what stays staged.
+Write one section per content type: its fields (name, type,
+required/optional), its lifecycle states (draft, review, published, archived —
+whatever the system implements), and the validation at each transition. State
+the publishing boundary plainly: what makes content visible to an end reader,
+and what stays staged.
 
-State ownership per content type — who can create, edit, or publish it —
-as a fact, not editorial guidance. Keep editorial strategy (tone, voice,
-content calendar) out entirely; that's unsupported by repository evidence
-and belongs, if anywhere, outside this document set.
+State ownership per content type — who can create, edit, or publish it — as a
+fact, not editorial guidance. Keep editorial strategy (tone, voice, content
+calendar) out entirely. Repository evidence does not support it; it belongs,
+if anywhere, outside this document set.
 
 ## Illustration
 
@@ -149,15 +151,16 @@ and belongs, if anywhere, outside this document set.
 
 ## Feature-catalog writing craft
 
-Describe each externally reachable capability through the outcome it enables,
-its intended audience, availability or delivery state, material constraints,
-and links to its owning flow. Treat "shipped" as a claim requiring both a
-reachable behavior and release or deployment evidence; distinguish implemented,
-enabled, preview, and planned only when evidence supports the distinction.
+Describe each externally reachable capability through the outcome it
+enables, its intended audience, availability or delivery state, material
+constraints, and links to its owning flow. Treat "shipped" as a claim that
+requires both a reachable behavior and release or deployment evidence.
+Distinguish implemented, enabled, preview, and planned only when evidence
+supports the distinction.
 
-Do not make this a module inventory or infer product intent from names alone.
-Link to the product overview for shared positioning and to the flow for behavior
-instead of duplicating either.
+Do not make this a module inventory. Do not infer product intent from names
+alone. Link to the product overview for shared positioning and to the flow for
+behavior; do not duplicate either.
 
 ## Illustration
 
@@ -169,16 +172,17 @@ instead of duplicating either.
 
 ## Localization writing craft
 
-For every locale or fallback behavior, state the resource-inventory source and
-how coverage was verified. Add known limits for unsupported content, partial
-coverage, formatting, or fallback behavior; file presence alone does not prove support.
+For every locale or fallback behavior, state the resource-inventory source
+and how coverage was verified. Add known limits for unsupported content,
+partial coverage, formatting, or fallback behavior. File presence alone does
+not prove support.
 
-One row per supported locale: coverage (fully translated, partial,
-machine-translated — name which), and the fallback behavior when a string
-or locale isn't available. State the resource format (the file type and
-where translated strings actually live) so a contributor knows where to
-add a locale, not just that localization exists. Never claim a locale is
-"supported" if it's only partially translated; state the actual coverage.
+Write one row per supported locale: coverage (fully translated, partial,
+machine-translated — name which), and the fallback behavior when a string or
+locale isn't available. State the resource format (the file type and where
+translated strings live), so a contributor knows where to add a locale. Never
+claim a locale is "supported" if it's only partially translated; state the
+actual coverage.
 
 ## Illustration
 
@@ -190,20 +194,20 @@ add a locale, not just that localization exists. Never claim a locale is
 
 ## Migration writing craft
 
-Create a migration guide only for an evidenced source-to-target transition, with
-breaking changes grounded in public-surface comparison and history. Distinguish
-verified mechanical steps from manual or unresolved work, and link rollback only
-where an evidenced recovery path exists.
+Create a migration guide only for an evidenced source-to-target transition,
+with breaking changes grounded in public-surface comparison and history.
+Distinguish verified mechanical steps from manual or unresolved work. Link
+rollback only where an evidenced recovery path exists.
 
-State source and target versions in the opening line, then list breaking
+State source and target versions in the opening line. Then list breaking
 changes in the order a reader must apply them, not internal changelog
-sequence. For each breaking change, give the exact before/after and,
-where mechanical, the search-and-replace or codemod that handles it.
+sequence. For each breaking change, give the exact before/after and, where
+mechanical, the search-and-replace or codemod that handles it.
 
 End with a verification step that proves the migration succeeded, and a
 rollback path if one exists; state plainly if it doesn't. Keep the full
-version-support matrix out; that's `compatibility`,
-this document is the path between two specific versions.
+version-support matrix out; that's `compatibility`. This document is the path
+between two specific versions.
 
 ## Illustration
 
@@ -217,34 +221,40 @@ this document is the path between two specific versions.
 
 ## Process-flows writing craft
 
-Write one business-recognizable narrative per canonical flow: identify the
-actor and trigger, ordered business actions, decision points, exceptions, and
-both successful and unsuccessful outcomes. Preserve the business consequence of
-each branch, including what is rejected, deferred, or escalated. Link to the
-canonical flow for the technical sequence and to the rule catalog for formal
-logic.
+Write one business-vocabulary framing per canonical flow: the actor and
+trigger, what the process achieves in words a stakeholder recognises, the
+decisions they would recognise (each rule named and linked to the rule
+catalog), and both successful and unsuccessful outcomes with their business
+consequence — what is rejected, deferred, or escalated. Link each entry to its
+canonical flow document. The ordered steps, branches, and failure modes live
+there and are never restated here. When the fact ledger makes this document
+the fallback for flow steps (no flow document is selected in this run), write
+the ordered business steps in the entry instead, at this document's depth.
 
-Do not paste call chains, expose internal component names without reader value,
-or restate a business rule's full definition here. A flow title or branch name
-is a lead; confirm actors and outcomes against source and flow evidence.
+Do not paste call chains. Do not expose internal component names without
+reader value. Do not restate a business rule's full definition here. A flow
+title or branch name is a lead; confirm actors and outcomes against source and
+flow evidence.
 
 ## Illustration
 
-- **Form:** prose business narrative; a Mermaid `flowchart` only when the
-  business decision path cannot be read as steps.
-- **Renders:** actor, trigger, ordered business actions, decision points,
-  exceptions, and both successful and unsuccessful outcomes.
-- **Trigger:** only when the business decision path cannot be read as steps,
+- **Form:** prose business framing; a Mermaid `flowchart` only when the
+  business decision path cannot be read in prose.
+- **Renders:** actor, trigger, recognisable decisions, and both successful and
+  unsuccessful outcomes — never the flow document's step sequence.
+- **Trigger:** only when the business decision path cannot be read in prose,
   per [`../../references/illustration.md`](../../references/illustration.md).
 
 ## Product-overview writing craft
 
-State users, problems, capabilities, and non-goals only where source, manifest,
-or linked owning documentation supports them. Expose unresolved scope as a limit
-and link behavior to its flow or feature-catalog owner rather than implementation detail.
+State users, problems, capabilities, and non-goals only where source,
+manifest, or linked owning documentation supports them. Expose unresolved
+scope as a limit. Link behavior to its flow or feature-catalog owner, not to
+implementation detail.
 
-Shape the page like a compressed PR/FAQ (Amazon's "Working Backwards" frame), not a feature
-list: a press-release-style opening, then FAQ-depth answers. Order matters:
+Shape the page like a compressed PR/FAQ (Amazon's "Working Backwards" frame),
+not a feature list: a press-release-style opening, then FAQ-depth answers.
+Keep this order:
 
 1. Who the product is for and the problem it changes, stated as a job the reader hires the
    product to do (Jobs-to-be-Done phrasing: "when X happens, this lets you Y") rather than a
@@ -253,9 +263,9 @@ list: a press-release-style opening, then FAQ-depth answers. Order matters:
 3. Boundaries and explicit non-goals, stated as plainly as the capabilities.
 4. Links out: flows for behavior depth, capability and reference material for detail.
 
-Avoid implementation vocabulary unless it is part of the product's contract with its users.
-Keep the page short enough to orient in one read; a claim that needs a table or diagram to
-land belongs in the linked document, not here.
+Avoid implementation vocabulary unless it is part of the product's contract
+with its users. Keep the page short enough to orient in one read. A claim that
+needs a table or diagram belongs in the linked document, not here.
 
 ## Illustration
 
@@ -269,23 +279,22 @@ land belongs in the linked document, not here.
 
 ## Quickstart writing craft
 
-Derive prerequisites and commands from manifests and the reachable entry path,
-then verify the stated first result where possible. When verification cannot run,
-state the blocker and do not present a plausible command or output as verified;
-link full setup and troubleshooting to their owners.
+Derive prerequisites and commands from manifests and the reachable entry
+path. Verify the stated first result where possible. When verification cannot
+run, state the blocker; do not present a plausible command or output as
+verified. Link full setup and troubleshooting to their owners.
 
 This is the smallest useful slice of `setup-guide`'s how-to discipline
 (Diataxis): the shortest verified path to one first useful result, not a
-second copy of full setup. State prerequisites in one line, then one
-command block, then the expected output — a reader deciding whether this
-project is worth a deeper look should reach that result in under a minute
-of reading.
+second copy of full setup. State prerequisites in one line, then one command
+block, then the expected output. A reader deciding whether the project is
+worth a deeper look should reach that result in under a minute of reading.
 
 Do not duplicate `setup-guide`'s configuration, troubleshooting, or
-alternate-path content; link to it for anything beyond the first result.
-End with one or two "what next" links (`setup-guide` for full install,
-`product-overview` for what this does) — never end on a command with no
-stated outcome.
+alternate-path content; link to it for anything beyond the first result. End
+with one or two "what next" links (`setup-guide` for full install,
+`product-overview` for what this does). Never end on a command with no stated
+outcome.
 
 ## Illustration
 
@@ -297,29 +306,28 @@ stated outcome.
 
 ## Release-notes writing craft
 
-Correlate tags, release history, and the feature catalog into concise entries
-that answer what changed for users, whether they must act, and which versions or
-clients are affected. Make compatibility, migration, security, and availability
-implications explicit, with a link to the owner document when a reader needs
-more than a summary.
+Write one entry per release that frames its impact for users: which
+features changed, whether a user must act, and which versions or clients are
+affected. Link the entry to its changelog entry, which owns the version, the
+date, and the list of user-visible changes. Never re-list those changes here.
+Link the owner document when a reader needs more than the framing (a migration
+guide, a feature's catalog row).
 
-Include only released impact. Omit refactors, test-only changes, and dependency
-noise unless the result materially changes user behavior, compatibility,
-security, or operations; do not claim a commit is delivered without release
-evidence.
+Include only released impact; do not claim a commit is delivered without
+release evidence.
 
 ## Illustration
 
 - **Form:** prose entries grouped by consistent categories.
-- **Renders:** the categorized entries themselves — what changed for users,
-  whether they must act, which versions are affected.
+- **Renders:** the framing itself — affected features, required action, and
+  affected versions, each entry linked to its changelog entry.
 - **Trigger:** never — a release lookup; no illustration.
 
 ## Requirements-traceability writing craft
 
-Keep the chain inspectable from evidenced requirement to owning rule or flow,
-implementation area, verification, and current status. Retain stakeholder
-wording and identifiers when supplied, and label whether each link is direct
+Keep the chain inspectable from evidenced requirement to owning rule or
+flow, implementation area, verification, and current status. Keep stakeholder
+wording and identifiers when supplied. Label whether each link is direct
 source, test, history, or external evidence. Explain an incomplete chain as a
 gap, not as proof that the requirement is satisfied.
 
@@ -337,15 +345,15 @@ the evidence needed to resolve it.
 
 ## Success-metrics writing craft
 
-For each outcome, separate the desired change from the measurable signal, its
-instrumentation source and coverage, interpretation, cadence, and accountable
-owner. State data quality or attribution limits that change how the measure can
-be read. A recorded event proves collection exists, not that a target, baseline,
-or product outcome has been achieved.
+For each outcome, separate the desired change from the measurable signal,
+its instrumentation source and coverage, interpretation, cadence, and
+accountable owner. State data quality or attribution limits that change how
+the measure reads. A recorded event proves collection exists, not that a
+target, baseline, or product outcome has been achieved.
 
-Never infer targets, owners, thresholds, or business intent from telemetry. Use
-the typed external target token or explicitly state that no target is documented,
-and link implementation detail to the owning analytics or configuration source.
+Never infer targets, owners, thresholds, or business intent from telemetry.
+Use the typed external target token, or state that no target is documented.
+Link implementation detail to the owning analytics or configuration source.
 
 ## Illustration
 

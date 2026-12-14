@@ -6,16 +6,16 @@
 |---|---|---|
 | Reference | reference | lookup |
 
-Identity is the key a reader looks this document up by; every other field reads as a fact about that one dataset.
+Identity is the lookup key. Every other field is a fact about that one dataset.
 
 ## Must present
 
 | # | Element | At | Done wrong |
 |---|---|---|---|
-| 1 | Dataset identity: what real-world or system entity it represents, the guarantee it exists to provide | lead | a sample or one-off observation presented as a guarantee |
+| 1 | Dataset identity: the real-world or system entity it represents, the guarantee it exists to provide | lead | a sample or one-off observation presented as a guarantee |
 | 2 | Every producer and every consumer, named explicitly | L2 | a lineage claim with no table, pipeline config, or schema file evidencing it |
 | 3 | Schema ownership: which document is the source of truth for fields | L2 | fields repeated instead of linked to the owning schema |
-| 4 | Freshness and retention: how current the data is guaranteed to be, how long it's kept | L2 | freshness left unstated |
+| 4 | Freshness and retention: guaranteed currency, how long it's kept | L2 | freshness left unstated |
 | 5 | Failure/recovery: bad write, missed refresh, consumer reading stale data | L2 | recovery behavior omitted |
 
 ## Keep out
@@ -31,6 +31,6 @@ Identity is the key a reader looks this document up by; every other field reads 
 
 | Owns | Links to | Because |
 |---|---|---|
-| Dataset identity, producers, consumers, freshness, retention, failure/recovery | `data_flow` | data-flow traces movement and transformation; this document owns the dataset's own contract at rest |
+| Dataset identity, producers, consumers, freshness, retention, failure/recovery | `data_flow` | data-flow traces movement and transformation; this document owns the contract at rest |
 | Schema fields | the owning schema/reference document | never repeat field definitions inline; name the owner and link |
 | A known gap in lineage evidence | `tech_debt` | an unevidenced claim is a defect to fix, not a fact to assert here |

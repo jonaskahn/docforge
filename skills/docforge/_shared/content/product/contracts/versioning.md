@@ -29,4 +29,4 @@ The versioning scheme is the governing claim, stated before any specific depreca
 
 | Owns | Links to | Because |
 |---|---|---|
-| The versioning scheme, compatibility promise, deprecation facts | `api_reference` | operation-level request/response detail is owned there, linked not restated |
+| The versioning scheme, compatibility promise, deprecation facts | `api_reference` | operation-level request/response detail is owned there; link, not restate |

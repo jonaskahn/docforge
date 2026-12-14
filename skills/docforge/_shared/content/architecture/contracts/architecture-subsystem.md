@@ -6,7 +6,7 @@
 |---|---|---|
 | Explanation | deep-dive | answer-first |
 
-One bounded subsystem: the component mechanics, invariants, runtime and error scenarios, recovery, observability, and change risks a maintainer needs to hold its boundary safely. The subsystem's parent high-level block and the decisions this decomposition supports are the L0 claim; the component map is L1; per-component detail, runtime scenarios, and state behavior are L2; stability, ownership, and links are L3.
+One bounded subsystem: component mechanics, invariants, runtime and error scenarios, recovery, observability, and change risks a maintainer needs to hold its boundary safely. L0 claim: the parent high-level block and the decisions this decomposition supports. L1: the component map. L2: per-component detail, runtime scenarios, state behavior. L3: stability, ownership, links.
 
 ## Must present
 
@@ -44,8 +44,8 @@ One bounded subsystem: the component mechanics, invariants, runtime and error sc
 
 | Owns | Links to | Because |
 |---|---|---|
-| The subsystem's boundary, mechanisms, invariants, runtime behavior, failure/recovery, observability, change pressures | `arch_high_level` | the parent block named here must exist there; this document is the block's deep dive |
-| Which components realize each cross-boundary edge into this subsystem | `arch_low_level` (Module wiring) | `arch_low_level` names the edge; this document explains the mechanism behind it |
-| A specific persisted entity or dataset this subsystem owns | `persistence` or `dataset` | storage mechanics are owned there; this document only names the dependency |
-| Signals and operational handoff | `observability` | alert intent and diagnosis are owned there; this document names what to watch |
-| A rule this subsystem enforces on request/response shape | the owning reference document (API/config) | the observable contract is owned there; this document explains the mechanism behind it |
+| The subsystem's boundary, mechanisms, invariants, runtime behavior, failure/recovery, observability, change pressures | `arch_high_level` | the parent block named here must exist there; this is the block's deep dive |
+| Which components realize each cross-boundary edge into this subsystem | `arch_low_level` (Module wiring) | `arch_low_level` names the edge; explain the mechanism behind it here |
+| A specific persisted entity or dataset this subsystem owns | `persistence` or `dataset` | storage mechanics are owned there; only name the dependency here |
+| Signals and operational handoff | `observability` | alert intent and diagnosis are owned there; name what to watch here |
+| A rule this subsystem enforces on request/response shape | the owning reference document (API/config) | the observable contract is owned there; explain the mechanism behind it here |

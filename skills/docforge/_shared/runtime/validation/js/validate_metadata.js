@@ -6,13 +6,11 @@ const fs = require("fs");
 const path = require("path");
 const { readJson } = require("../../common/js/_util.js");
 const pf = require("../../common/js/provenance_frontmatter.js");
-const { SPECIAL_DOC_SOURCES } = require("../../common/js/special_files.js");
 const queryCatalog = require("../../catalog/js/query_catalog.js");
 const generateIndexes = require("./generate_indexes.js");
 
 const SKILL_ROOT = path.resolve(fs.realpathSync(__dirname), "..", "..", "..");
 const REPO_ROOT = path.resolve(SKILL_ROOT, "..", "..", "..");
-const EXCEPTIONS = SPECIAL_DOC_SOURCES;
 const CATALOG_VERSION = "2.28.0";
 const PUBLIC_CONTRACTS = {
   manage_manifest: ["init", "add", "set", "presentation", "status", "audit", "set-graph", "reconcile", "retire", "unmanaged", "finish", "--doc", "--repo", "--tier", "--shape", "--platform", "--framework", "--concern", "--audience", "--group", "--type", "--id", "--path", "--evidence", "--status", "--mode", "--verdict", "--report", "--primary-audience", "--code", "--related-docs", "--repository-paths", "--reset", "--graph-provider", "--provider", "--dry-run", "--scale-class", "--layout"],
@@ -92,8 +90,8 @@ function validate() {
   if (fs.existsSync(path.join(metadata, "catalog.json"))) {
     errors.push("obsolete monolith catalog.json remains; use .metadata/catalog/");
   }
-  if ((((manifestSchema.properties || {}).version || {}).const) !== "3.10") {
-    errors.push("manifest schema must require version 3.10");
+  if ((((manifestSchema.properties || {}).version || {}).const) !== "3.11") {
+    errors.push("manifest schema must require version 3.11");
   }
   const projectRequired = new Set(((((manifestSchema.properties || {}).project || {}).required) || []));
   if (!projectRequired.has("provenance_storage")) {
@@ -107,8 +105,8 @@ function validate() {
     errors.push("shipped .metadata/manifest.json example is missing");
   } else {
     const exampleManifest = readJson(exampleManifestPath);
-    if (exampleManifest.version !== "3.10") {
-      errors.push("shipped .metadata/manifest.json example must use version 3.10");
+    if (exampleManifest.version !== "3.11") {
+      errors.push("shipped .metadata/manifest.json example must use version 3.11");
     }
     const exampleProject = exampleManifest.project || {};
     const missingProjectFields = [...projectRequired].filter((field) => !(field in exampleProject)).sort();
@@ -237,7 +235,6 @@ function validate() {
   // copy in every template is one more place the schema can go stale.
   for (const templatePath of [...templatePaths].sort()) {
     const name = path.basename(templatePath);
-    if (EXCEPTIONS.has(name)) continue;
     const text = fs.readFileSync(templatePath, "utf8");
     if (text.startsWith("---\ndocforge_provenance:\n")) {
       errors.push(`${name}: templates must not embed provenance frontmatter; provenance belongs in the folder sidecar`);

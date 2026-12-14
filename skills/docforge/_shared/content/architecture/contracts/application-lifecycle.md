@@ -6,7 +6,7 @@
 |---|---|---|
 | Explanation | deep-dive | answer-first |
 
-The lifecycle state machine is the governing structure — walked in the order the platform actually defines it, before any single transition's failure detail.
+The lifecycle state machine is the governing structure. Walk it in the platform's defined order before any single transition's failure detail.
 
 ## Must present
 
@@ -28,6 +28,6 @@ The lifecycle state machine is the governing structure — walked in the order t
 
 | Owns | Links to | Because |
 |---|---|---|
-| Launch/activation/background/termination states, ownership, restoration, failure boundaries | `web_components` | the UI component inventory is owned there; this document only describes lifecycle states |
-| Persisted state on backgrounding or restoration | `persistence` or `web_state` | what survives a lifecycle transition is owned by the state/persistence documents, linked not restated |
-| A platform-imposed lifecycle bound | `platform_integration` | OS-imposed lifecycle constraints are owned there; this document describes the app's own state machine |
+| Launch/activation/background/termination states, ownership, restoration, failure boundaries | `web_components` | the UI component inventory is owned there; only describe lifecycle states here |
+| Persisted state on backgrounding or restoration | `persistence` or `web_state` | the state/persistence documents own what survives a lifecycle transition; link, not restate |
+| A platform-imposed lifecycle bound | `platform_integration` | OS-imposed lifecycle constraints are owned there; describe the app's own state machine here |

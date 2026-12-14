@@ -34,7 +34,6 @@ const path = require("path");
 const pf = require("../../common/js/provenance_frontmatter.js");
 const store = require("../../common/js/provenance_store.js");
 const { illustrationDefects: budgetDefects } = require("../../common/js/illustration_metrics.js");
-const { SPECIAL_DOC_OUTPUTS } = require("../../common/js/special_files.js");
 const { visiblePresentationDefects } = require("../../common/js/markdown_fences.js");
 const { identityOf } = require("../../common/js/repo_identity.js");
 
@@ -54,7 +53,6 @@ const TREE_GLYPH_RE = /[│├└┌]/;
 const SCALAR_PROVENANCE_FIELDS = new Set(
   [...pf.PROVENANCE_FIELDS].filter((key) => !["graph", "sections", "generator"].includes(key)),
 );
-const MARKDOWN_EXCEPTIONS = SPECIAL_DOC_OUTPUTS;
 
 function isExternalLink(target) {
   const t = target.trim();
@@ -149,7 +147,6 @@ function metadataContext(filePath, text) {
 
 function provenanceDefects(filePath, text) {
   const defects = [];
-  if (MARKDOWN_EXCEPTIONS.has(path.basename(filePath))) return defects;
   const context = metadataContext(filePath, text);
   const parsed = { state: context.state, provenance: context.provenance, end: context.bodyStart };
   if (parsed.state === "missing") return [{ kind: "missing provenance", line: 1, detail: "frontmatter absent" }];
@@ -236,7 +233,6 @@ function provenanceDefects(filePath, text) {
 function publicMetadataDefects(filePath, text) {
   // Public metadata contract for written documents: a non-empty
   // `description` of at most 160 characters.
-  if (MARKDOWN_EXCEPTIONS.has(path.basename(filePath))) return [];
   const context = metadataContext(filePath, text);
   if (context.state !== "ok" && context.state !== "inline") return [];
   const description = context.public.description;

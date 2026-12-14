@@ -6,7 +6,7 @@
 |---|---|---|
 | Reference | reference | coverage-matrix |
 
-The matrix table is the whole document: full coverage means every version this project claims support for, ordered newest first, each with its test evidence and deprecation horizon stated.
+The matrix table is the whole document. Full coverage: every version this project claims support for, newest first, each with test evidence and deprecation horizon.
 
 ## Must present
 
@@ -14,7 +14,7 @@ The matrix table is the whole document: full coverage means every version this p
 |---|---|---|---|
 | 1 | Supported versions/platforms, ordered newest-version-first | the matrix | alphabetical or oldest-first ordering |
 | 2 | Test evidence per row (CI matrix, manual verification, community report) | the matrix | "supported" claimed with no evidence basis |
-| 3 | Deprecation behavior: when support for an older version ends, and what happens after | the matrix | an untested version marked compatible by default instead of unknown |
+| 3 | Deprecation behavior: when support for an older version ends, and what follows | the matrix | an untested version marked compatible by default instead of unknown |
 
 ## Keep out
 

@@ -29,5 +29,5 @@ For `infrastructure-platform`, replace row 1 with: IaC tool + version, cloud pro
 
 | Owns | Links to | Because |
 |---|---|---|
-| What the repository is built with | `dependencies` | what it depends on operationally and what breaks is owned there |
-| Each deployable block's implementing technology | `arch_high_level` | the blocks built with this stack are named there; this document only labels each block with it |
+| What the repository is built with, including each runtime library's declared version and role | `dependencies` | what it depends on operationally and what breaks is owned there |
+| Each deployable block's implementing technology | `arch_high_level` | the blocks built with this stack are named there; only label each block with it here |

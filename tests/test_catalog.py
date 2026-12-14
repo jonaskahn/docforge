@@ -24,7 +24,7 @@ class CatalogRecordTests(unittest.TestCase):
 
     def test_document_type_count_and_unique_ids(self) -> None:
         document_types = self.index["document_types"]
-        self.assertEqual(len(document_types), 150)
+        self.assertEqual(len(document_types), 131)
         ids = [entry["id"] for entry in document_types]
         self.assertEqual(len(ids), len(set(ids)), "duplicate document ids in index.json")
 
@@ -244,11 +244,7 @@ class CatalogRecordTests(unittest.TestCase):
         confirmed profile would add a file to a compact tree."""
         fixed = {
             "root_readme", "changelog", "docs_index", "contributing_root",
-            "security_root", "agents_kernel", "claude_shim", "claude_local",
-            "claude_settings",
-            "agents_layer_rule",
-            "vendor_codex", "vendor_cursor", "vendor_copilot",
-            "vendor_windsurf", "vendor_aider", "vendor_gemini",
+            "security_root",
         }
         missing = []
         for row in self.index["document_types"]:
@@ -259,29 +255,6 @@ class CatalogRecordTests(unittest.TestCase):
                 continue
             missing.append(record["id"])
         self.assertEqual(missing, [], "records that would stay standalone in a compact tree")
-
-    def test_agents_compact_has_exactly_seven_topic_members_and_no_router(self) -> None:
-        row = next(r for r in self.index["document_types"] if r["id"] == "agents_compact")
-        self.assertEqual(row["path"], "docs/agents.md")
-        record = json.loads((CATALOG_DIR / row["record"]).read_text(encoding="utf-8"))
-        self.assertEqual(record["type"], "compact-doc")
-        self.assertEqual(record["compact_target"], "docs/agents.md")
-        expected = [
-            "agents_architecture", "agents_patterns", "agents_testing",
-            "agents_conventions", "agents_tech_debt", "agents_flow",
-            "agents_glossary",
-        ]
-        self.assertEqual(record["compact_members"], expected)
-        self.assertEqual(len(record["compact_members"]), 7)
-        members = set(record["compact_members"])
-        self.assertFalse(any(r["id"] == "agents_index" for r in self.index["document_types"]))
-        # Fixed host-contract files are never part of the fold.
-        for excluded in ("agents_kernel", "claude_shim", "claude_local", "claude_settings"):
-            self.assertNotIn(excluded, members)
-        for member_id in members:
-            member_row = next(r for r in self.index["document_types"] if r["id"] == member_id)
-            member = json.loads((CATALOG_DIR / member_row["record"]).read_text(encoding="utf-8"))
-            self.assertEqual(member.get("compact_group"), "agents_compact")
 
     def test_catalog_contains_no_variants(self) -> None:
         found = []
@@ -300,16 +273,26 @@ class CatalogRecordTests(unittest.TestCase):
             visit(json.loads(path.read_text(encoding="utf-8")), path.relative_to(CATALOG_DIR).as_posix())
         self.assertEqual(found, [], "catalog variants must not be reintroduced")
 
-    def test_every_agent_record_disables_related_document_routing(self) -> None:
-        agent_records = []
+    def test_catalog_has_no_agent_outputs(self) -> None:
+        """Docforge 2.28 writes no documents for AI coding agents."""
+        self.assertNotIn("agent-context", self.groups)
+        self.assertFalse((CATALOG_DIR / "documents" / "agent-context").exists())
+        self.assertFalse((CATALOG_DIR / "profiles" / "vendors.json").exists())
+        self.assertNotIn("vendors", self.index["profiles"])
+        removed_paths = {
+            "AGENTS.md", "CLAUDE.md", "CLAUDE.local.md", ".claude/settings.json",
+            "docs/agents.md",
+        }
         for row in self.index["document_types"]:
-            record = json.loads((CATALOG_DIR / row["record"]).read_text(encoding="utf-8"))
-            if record["group"] != "agent-context":
-                continue
-            agent_records.append(record["id"])
-            with self.subTest(id=record["id"]):
-                self.assertEqual(record.get("presentation", {}).get("related_docs"), "none")
-        self.assertTrue(agent_records)
+            with self.subTest(id=row["id"]):
+                self.assertFalse(row["id"].startswith(("agents_", "claude_", "vendor_")))
+                self.assertNotIn(row["path"], removed_paths)
+                self.assertFalse(row["path"].startswith(("docs/agents/", ".agents/")))
+                record = json.loads((CATALOG_DIR / row["record"]).read_text(encoding="utf-8"))
+                self.assertNotIn(
+                    "coding-agents",
+                    json.dumps(record.get("selection", {})),
+                )
 
     def test_portfolio_is_standard_only_no_compact_group_remains(self) -> None:
         """Portfolio's value is per-member separation; folding the collection

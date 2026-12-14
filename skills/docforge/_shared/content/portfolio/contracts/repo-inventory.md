@@ -6,7 +6,7 @@
 |---|---|---|
 | Reference | reference | coverage-matrix |
 
-Full coverage means every discovered repository has a row — including one excluded from the portfolio — recorded as excluded and why, rather than leaving no trace it was considered.
+Full coverage: every discovered repository has a row. Record a repository excluded from the portfolio as excluded, with the reason; leave no repository untraced.
 
 ## Must present
 

@@ -566,7 +566,9 @@ class DashboardNavigationTests(unittest.TestCase):
                 finally:
                     stop_dashboard(runtime, repo)
 
-    def test_dashboard_excludes_agent_context_from_routes(self) -> None:
+    def test_dashboard_skips_unmigrated_agent_rows_in_routes(self) -> None:
+        """A manifest not yet migrated to 3.11 can still carry agent rows;
+        the dashboard never renders them."""
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             seed_repo(repo)
@@ -658,7 +660,7 @@ class DashboardBuildTests(unittest.TestCase):
                 finally:
                     stop_dashboard(runtime, repo)
 
-    def test_start_build_excludes_agent_context_from_mixed_tree(self) -> None:
+    def test_start_build_skips_unmigrated_agent_rows_in_mixed_tree(self) -> None:
         env, _bin = fake_npm_env()
         agent_specs = [
             ("agents_kernel", "AGENTS.md", "agents-kernel", "# Demo Repo\n\nKernel rules.\n", "manifest"),
@@ -717,7 +719,7 @@ class DashboardBuildTests(unittest.TestCase):
                     self.assertEqual(
                         rewrite_with_documents(runtime, manifest["documents"], "docs/README.md", link_body),
                         link_body,
-                        "agent-context documents must not become dashboard link targets",
+                        "unmigrated agent rows must not become dashboard link targets",
                     )
 
                     result = run_dashboard(runtime, "start", "--repo", str(repo), "--no-open", env=env)
@@ -817,7 +819,7 @@ class DashboardBuildTests(unittest.TestCase):
 
 
 class DashboardSignatureTests(unittest.TestCase):
-    def test_render_signature_ignores_agent_changes_but_tracks_human_docs(self) -> None:
+    def test_render_signature_ignores_unmigrated_agent_rows_but_tracks_human_docs(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             seed_repo(repo)
@@ -1321,21 +1323,32 @@ class CompactRoutePlanTests(unittest.TestCase):
 
 
 class DashboardAgentOnlyTreeTests(unittest.TestCase):
-    """An agents-only repository has no human-facing documentation, so a
-    browsable site has nothing to show. That is a scope fact, not a defect --
-    and forcing a `docs/README.md` would make the human tree index the agent
-    overlay, which the one-way boundary forbids."""
+    """A manifest whose only rows are agent outputs Docforge 2.28 removed (not
+    yet migrated) has no human-facing documentation, so a browsable site has
+    nothing to show. That is a scope fact, not a defect."""
 
     NO_HUMAN_DOCS = "no human-facing documentation to render"
+
+    def _agent_rows_only(self, runtime: str, repo: Path) -> subprocess.CompletedProcess:
+        initialized = initialize(runtime, repo, "spine", layout="standard", groups=("architecture",))
+        if initialized.returncode != 0:
+            return initialized
+        manifest = load_manifest(repo)
+        manifest["documents"] = [written_doc(
+            "agents_kernel", "AGENTS.md", "# Kernel\n", write_order=200,
+            group="agent-context", doc_type="agents-kernel", provenance_mode="manifest",
+        )]
+        (repo / ".docforge" / "manifest.json").write_text(
+            json.dumps(manifest, indent=2) + "\n", encoding="utf-8",
+        )
+        (repo / "AGENTS.md").write_text("# Kernel\n", encoding="utf-8")
+        return initialized
 
     def test_scan_reports_clean_no_human_docs_state(self) -> None:
         for runtime in ("py", "js"):
             with self.subTest(runtime=runtime), tempfile.TemporaryDirectory() as tmp:
                 repo = Path(tmp)
-                initialized = initialize(
-                    runtime, repo, "spine",
-                    audiences=("coding-agents",), layout="standard", groups=("agents",),
-                )
+                initialized = self._agent_rows_only(runtime, repo)
                 self.assertEqual(initialized.returncode, 0, initialized.stdout + initialized.stderr)
                 result = run_dashboard(runtime, "scan", "--repo", str(repo))
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -1360,10 +1373,7 @@ class DashboardAgentOnlyTreeTests(unittest.TestCase):
             for command in ("start", "export"):
                 with self.subTest(runtime=runtime, command=command), tempfile.TemporaryDirectory() as tmp:
                     repo = Path(tmp)
-                    initialized = initialize(
-                        runtime, repo, "spine",
-                        audiences=("coding-agents",), layout="standard", groups=("agents",),
-                    )
+                    initialized = self._agent_rows_only(runtime, repo)
                     self.assertEqual(initialized.returncode, 0, initialized.stdout + initialized.stderr)
                     args = [command, "--repo", str(repo)]
                     if command == "start":

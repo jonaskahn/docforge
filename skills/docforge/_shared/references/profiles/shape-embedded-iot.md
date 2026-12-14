@@ -3,9 +3,9 @@
 **Applies when:** the repository builds firmware or software that directly controls hardware, sensors, actuators, or connected devices.
 
 Embedded software has physical consequences and constrained recovery paths.
-Documentation must connect firmware behavior to the exact hardware, resource
-limits, protocol contracts, update trust chain, and safe state when power,
-connectivity, or an update fails.
+Documentation must connect firmware behavior to the exact hardware, resource limits, protocol
+contracts, update trust chain, and safe state when power, connectivity, or an
+update fails.
 
 ## Additions to the tree
 
@@ -26,7 +26,7 @@ Map every supported board or revision to its processor, memory, storage,
 power source, sensors, actuators, buses, and externally exposed interfaces.
 State pin/peripheral ownership and incompatible variants. Include safe
 electrical or operational limits only where they are an evidenced product
-contract; never invent safety limits from source code.
+contract. Never invent safety limits from source code.
 
 ## `architecture/firmware-lifecycle.md`
 
@@ -50,13 +50,12 @@ device's behavior without network access explicit.
 State RAM, flash/storage, CPU, latency/jitter, power, thermal, and
 wear/endurance budgets with their measurement conditions. Link each hard
 real-time or safety-relevant deadline to its monitor or failure response.
-State headroom, not merely current usage, so maintainers can judge a change
-safely.
+State headroom, not merely current usage, so maintainers can judge a change.
 
 ## `operations/flashing-and-recovery.md`
 
 Give reproducible build provenance, required tool and hardware versions,
 image selection, flashing/verification steps, logs or indicators that prove
 success, and recovery for a failed flash. Separate factory and field
-procedures, identify who may perform each, and include key/credential
-handling so recovery does not weaken device security.
+procedures. Identify who may perform each. Include key/credential handling so
+recovery does not weaken device security.

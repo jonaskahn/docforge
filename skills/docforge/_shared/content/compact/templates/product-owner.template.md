@@ -2,14 +2,8 @@
 
 _Last reviewed: {{YYYY-MM-DD}}_
 
-{{Two or three sentences introducing the compact product-owner section: what
-this product delivers, for whom, and what a product owner can answer from
-this file.}}
-
-## At a glance
-
-{{The product shape: the outcomes this system delivers and how their value is
-measured. Establish the shape; the sections below own the detail.}}
+{{One sentence: which questions this file answers and for whom. Facts
+belong to the sections below; do not preview them here.}}
 
 ## Scope and boundaries
 

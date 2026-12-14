@@ -11,15 +11,9 @@ import sys
 from pathlib import Path, PurePosixPath
 
 from runtime.common.python._util import ensure_docforge_gitignore, fail, load_manifest, unmanaged_paths
-from runtime.common.python.agent_context import (
-    AGENT_CONTEXT_GROUP,
-    agent_context_leaks,
-    agent_context_outbound_findings,
-)
 from runtime.common.python.plan import plan_entries
 from runtime.common.python.markdown_fences import scan_fences
 from runtime.common.python.repo_identity import identity_of
-from runtime.common.python.special_files import SPECIAL_DOC_OUTPUTS
 from runtime.common.python.provenance_frontmatter import (
     BLOB,
     FLOW_VALUES,
@@ -32,6 +26,10 @@ from runtime.common.python.provenance_frontmatter import (
 )
 from runtime.common.python import provenance_store as store
 from runtime.catalog.python import query_catalog
+# Router types and the compact-host type live in doc_roles, shared with the
+# fact ledger so both agree on which documents own no fact.
+from runtime.common.python.doc_roles import COMPACT_TYPE, INDEX_TYPES, is_legacy_agent_path
+from runtime.documents.python.duplicate_content import duplicate_content_defects
 
 SKILL_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 PLACEHOLDER = re.compile(r"\{\{[^}]+\}\}|TODO\([^)]*\)")
@@ -42,16 +40,8 @@ FORGE = re.compile(
     r"github actions|gitlab ci|codeowners)\b",
     re.IGNORECASE,
 )
-MARKDOWN_EXCEPTIONS = SPECIAL_DOC_OUTPUTS
 WRITTEN = {"generated", "needs_review", "complete"}
 SCALAR_PROVENANCE_FIELDS = PROVENANCE_FIELDS - {"graph", "sections", "generator"}
-INDEX_TYPES = {
-    "folder-index", "docs-index", "portfolio-index", "portfolio-decisions-index",
-    "ba-index", "po-index", "decision-index", "flow-index",
-}
-# A merged compact file replaces its folder's index and inherits its routing
-# duty; it is not in INDEX_TYPES because it is not otherwise an index.
-COMPACT_TYPE = "compact-doc"
 CHILDREN_START = "<!-- docforge-children:start -->"
 CHILDREN_END = "<!-- docforge-children:end -->"
 # Each index template carries its own table header inside the managed markers,
@@ -94,16 +84,8 @@ def active_documents(manifest: dict) -> list[dict]:
 
 
 def routable_children(doc: dict, manifest: dict) -> list[dict]:
-    """Children a router may enumerate; agent outputs are never routing rows.
-
-    This keeps human indexes isolated and prevents a legacy agent index from
-    enumerating peer agent outputs. Entries without a group predate the field
-    and remain human-facing."""
-    return [
-        child
-        for child in active_documents(manifest)
-        if child.get("group") != AGENT_CONTEXT_GROUP
-    ]
+    """Children a router may enumerate: every active manifest document."""
+    return active_documents(manifest)
 
 
 def preview(manifest: dict, repo: Path, revise: bool = False, groups: list[str] | None = None) -> int:
@@ -260,49 +242,17 @@ def scaffold_body(doc: dict, manifest: dict) -> str:
     return body
 
 
-def deep_merge(existing, defaults):
-    if isinstance(existing, dict) and isinstance(defaults, dict):
-        result = dict(existing)
-        for key, value in defaults.items():
-            result[key] = deep_merge(result[key], value) if key in result else value
-        return result
-    if isinstance(existing, list) and isinstance(defaults, list):
-        return existing + [item for item in defaults if item not in existing]
-    return existing
-
-
-def ensure_local_ignore(repo: Path) -> None:
-    ignore = repo / ".gitignore"
-    text = ignore.read_text(encoding="utf-8") if ignore.exists() else ""
-    lines = text.splitlines()
-    if "CLAUDE.local.md" not in lines:
-        suffix = "" if not text or text.endswith("\n") else "\n"
-        ignore.write_text(text + suffix + "CLAUDE.local.md\n", encoding="utf-8")
-
-
 def write_document(repo: Path, doc: dict, manifest: dict) -> str:
     target = repo / doc["path"]
     body = scaffold_body(doc, manifest)
     target.parent.mkdir(parents=True, exist_ok=True)
-    if doc["type"] == "machine-config" and target.exists():
-        existing = json.loads(target.read_text(encoding="utf-8"))
-        defaults = json.loads(body)
-        target.write_text(json.dumps(deep_merge(existing, defaults), indent=2) + "\n", encoding="utf-8")
-        action = "merge"
-    elif target.exists():
+    if target.exists():
         action = "exists"
     else:
         target.write_text(body, encoding="utf-8")
         action = "create"
-    if (
-        action == "create"
-        and doc.get("provenance_mode") == "sections"
-        and doc["type"] != "machine-config"
-        and doc["path"] not in MARKDOWN_EXCEPTIONS
-    ):
+    if action == "create" and doc.get("provenance_mode") == "sections":
         store.write_entry(repo, doc["path"], scaffold_entry(doc, manifest))
-    if doc["path"] == "CLAUDE.local.md":
-        ensure_local_ignore(repo)
     print(f"{action}  {doc['path']}")
     return action
 
@@ -557,10 +507,6 @@ def illustration_coverage(doc: dict, text: str) -> list[str]:
     marked `required: false` is conditional on evidence (a data model that does
     not exist, a flow with one outcome) and is never demanded. Falls back to
     `dominant_form` for a type that declares no views."""
-    if doc.get("group") == AGENT_CONTEXT_GROUP:
-        return []
-    if doc.get("path") in MARKDOWN_EXCEPTIONS or doc.get("type") == "machine-config":
-        return []
     if doc.get("status") not in WRITTEN:
         return []
     present = illustration_forms(text)
@@ -596,8 +542,6 @@ def cohesion_defects(docs: list[dict], texts: dict[str, str]) -> list[str]:
     findings: list[str] = []
     by_folder: dict[str, list[dict]] = {}
     for doc in docs:
-        if doc.get("group") == AGENT_CONTEXT_GROUP:
-            continue
         if doc["type"] in INDEX_TYPES or doc["type"] == COMPACT_TYPE:
             continue
         if doc.get("status") not in WRITTEN:
@@ -648,9 +592,7 @@ def audit(repo: Path, manifest: dict) -> int:
         "readme child coverage": [],
         "illustration coverage": [],
         "section cohesion": [],
-        "agent-context leak": [],
-        "agent-context outbound": [],
-        "invalid json": [],
+        "duplicate-content": [],
         "folder-only promotion": [],
         "forge leakage": [],
         "unexpected": [],
@@ -665,7 +607,12 @@ def audit(repo: Path, manifest: dict) -> int:
         if root.is_dir():
             for existing in root.rglob("*.md"):
                 rel = existing.relative_to(repo).as_posix()
-                if "_archive" not in existing.parts and rel not in expected and rel not in self_managed:
+                if (
+                    "_archive" not in existing.parts
+                    and rel not in expected
+                    and rel not in self_managed
+                    and not is_legacy_agent_path(rel)
+                ):
                     findings["unexpected"].append(rel)
     for doc in docs:
         target = repo / doc["path"]
@@ -673,20 +620,6 @@ def audit(repo: Path, manifest: dict) -> int:
             findings["missing"].append(doc["path"])
             continue
         text = target.read_text(encoding="utf-8", errors="replace")
-        findings["agent-context leak"].extend(
-            f"{doc['path']}:{finding['line']} [{finding['kind']}] -> {finding['target']}"
-            for finding in agent_context_leaks(doc, manifest, text)
-        )
-        findings["agent-context outbound"].extend(
-            f"{doc['path']}:{finding['line']} [{finding['kind']}] -> {finding['target']}"
-            for finding in agent_context_outbound_findings(doc, manifest, text)
-        )
-        if doc["type"] == "machine-config":
-            try:
-                json.loads(text)
-            except json.JSONDecodeError:
-                findings["invalid json"].append(doc["path"])
-            continue
         placeholders = PLACEHOLDER.findall(text)
         if placeholders:
             findings["unfilled scaffold"].append(f"{doc['path']} ({len(placeholders)})")
@@ -700,7 +633,7 @@ def audit(repo: Path, manifest: dict) -> int:
         forge_hits = sorted({match.group(0).lower() for match in FORGE.finditer(scrubbed)})
         if forge_hits:
             findings["forge leakage"].append(f"{doc['path']}: {', '.join(forge_hits)}")
-        if doc["provenance_mode"] == "sections" and doc["path"] not in MARKDOWN_EXCEPTIONS:
+        if doc["provenance_mode"] == "sections":
             meta = store.read_doc_metadata(repo, doc)
             # An un-migrated inline document is a legacy finding, not a pass.
             state = "legacy" if meta["state"] == "inline" else meta["state"]
@@ -725,6 +658,7 @@ def audit(repo: Path, manifest: dict) -> int:
         findings["illustration coverage"].extend(illustration_coverage(doc, text))
         texts[doc["path"]] = text
     findings["section cohesion"].extend(cohesion_defects(docs, texts))
+    findings["duplicate-content"].extend(duplicate_content_defects(docs, texts))
     for prefix, root_counts in COLLECTION_PREFIXES.items():
         root = prefix.rstrip("/")
         folders = {

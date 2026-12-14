@@ -2,7 +2,7 @@
   "id": "architecture_compact",
   "type": "compact-doc",
   "title": "Architecture",
-  "summary": "Compact architecture section: mental model, high-level design, plus (Diligence) components, constraints, dependencies, tech debt",
+  "summary": "Compact architecture section: high-level design, plus (Diligence) components, constraints, dependencies, tech debt",
   "contract_file": "content/compact/contracts/architecture.md",
   "path": "docs/architecture.md",
   "group": "architecture",

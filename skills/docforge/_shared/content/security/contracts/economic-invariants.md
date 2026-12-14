@@ -14,7 +14,7 @@ _Aliased with: `contract-system` (same content contract)._
 |---|---|---|---|
 | 1 | Contracts, storage layout, authorities, and networks in scope | lead | a contract or authority omitted from the inventory |
 | 2 | The upgrade boundary: what can change, and under whose authority | L2 | an upgrade path with no stated authority |
-| 3 | Economic and security invariants, each stated as a rule that must always hold | L2 | an invariant stated as current behavior rather than a rule |
+| 3 | Economic and security invariants, each stated as a rule that must always hold | L2 | an invariant stated as current behavior instead of a rule |
 
 ## Keep out
 
@@ -27,4 +27,4 @@ _Aliased with: `contract-system` (same content contract)._
 
 | Owns | Links to | Because |
 |---|---|---|
-| Contracts, storage, authorities, networks, invariants | `network_deployment` | deployment mechanics are owned there, linked not restated |
+| Contracts, storage, authorities, networks, invariants | `network_deployment` | deployment mechanics are owned there; link, not restate |

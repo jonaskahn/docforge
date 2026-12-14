@@ -2,16 +2,8 @@
 
 _Last reviewed: {{YYYY-MM-DD}}_
 
-{{Two or three sentences introducing the compact operations section: what
-this file covers, why the operations section exists, and who should read
-it. A reader with no prior project knowledge should understand how this
-system is deployed and observed.}}
-
-## At a glance
-
-{{The operational mental model: how a change reaches production and how its
-health is watched. Establish the shape; the deployment and observability
-sections below own the detail.}}
+{{One sentence: which questions this file answers and for whom. Facts
+belong to the sections below; do not preview them here.}}
 
 ## Scope and boundaries
 

@@ -8,7 +8,7 @@
     {
       "id": "architecture_compact",
       "path": "architecture_compact.json",
-      "summary": "Compact architecture section: mental model, high-level design, plus (Diligence) components, constraints, dependencies, tech debt"
+      "summary": "Compact architecture section: high-level design, plus (Diligence) components, constraints, dependencies, tech debt"
     },
     {
       "id": "architecture_index",

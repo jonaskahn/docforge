@@ -7,9 +7,6 @@ Python/JS public command with a launcher in
 ## Load this when
 
 - One document needs a mechanical pre-audit → `lint_document`.
-- The document is the compact coding-agent reference and needs its
-  cross-topic isolation checked → `lint_compact_topics`.
-- The document is an `agents-kernel` special output (AGENTS.md or CLAUDE.md) → `lint_agents_kernel`.
 - Previewing the exact manifest tree, materializing one document, or auditing
   the whole tree → `scaffold_docs`.
 - Finding which decisions and concepts a repository has evidence for, before
@@ -22,9 +19,8 @@ Python/JS public command with a launcher in
 | Script | js/py | Kind | Purpose |
 |---|---|---|---|
 | `lint_document` | both | CLI | Mechanical lint of one ordinary Docforge document |
-| `lint_agents_kernel` | both | CLI | Rubric lint of an AGENTS/CLAUDE agent-kernel document |
-| `lint_compact_topics` | both | CLI | Cross-topic isolation lint of the compact coding-agent reference |
 | `scaffold_docs` | both | CLI | Dry-run plan, single-document materialization, or tree audit |
+| `duplicate_content` | both | library | The audit's `duplicate-content` finding: paragraphs, list items, and table rows of written non-router documents under `docs/` and `docs-portfolio/`, 8-word shingles, Jaccard >= 0.8, units under 12 words ignored; imported by `scaffold_docs` |
 | `harvest_candidates` | both | CLI | Decision and concept candidates from git history and module structure |
 | `link_sources` | both | CLI | Expand repo-relative source links into commit-pinned permalinks |
 
@@ -42,18 +38,6 @@ and forge leakage. Read-only. Exit `0` clean, `1` defects, `2` usage error.
 Typed `<UPPER_SNAKE>` tokens are reported but are not defects. This is a
 mechanical pre-audit, never a substitute for the independent semantic audit.
 
-### `lint_agents_kernel`
-
-```sh
-python3 runtime/cli/python/lint_agents_kernel.py --file <path> [--json]
-```
-
-Rubric for an AGENTS/CLAUDE kernel: 80-nonblank-line cap, required operating
-sections and order, a concrete command block, mandatory safety rules, one code
-block, provenance comment, and no document references. `--repo` remains
-accepted for compatibility but is not needed. Read-only. Exit `0` no defects,
-`1` defects, `2` usage error.
-
 ### `scaffold_docs`
 
 Materializes templates per `project.provenance_storage`: `json` (default)
@@ -67,13 +51,11 @@ python3 runtime/cli/python/scaffold_docs.py --repo <repo> --manifest <manifest> 
 
 - `--dry-run` — read-only; prints the exact manifest-backed plan.
 - `--document <id>` — **writes**: ensures `.docforge/.gitignore`, creates
-  ancestor indexes and the target scaffold, deep-merges machine config, adds
-  `CLAUDE.local.md` to the repository `.gitignore`. Existing non-machine
-  documents are never overwritten.
+  ancestor indexes and the target scaffold. Existing documents are never
+  overwritten.
 - `--audit` — read-only; reports missing/unexpected files, placeholders,
-  provenance defects, links, README child coverage, invalid JSON, folder-only
-  indexes, forge leakage, and both directions of the generated agent-context
-  isolation boundary.
+  provenance defects, links, README child coverage, illustration coverage,
+  section cohesion, folder-only indexes, and forge leakage.
 
 ### `harvest_candidates`
 
@@ -108,8 +90,7 @@ Rewrites `[readable label](src/worker.py#L97-L104)` into an absolute permalink
 at the pinned commit, using the base declared in `project.repository`. Every
 target is validated first: a path that does not exist, a range past end of file,
 or link text that is itself a path is reported and left untouched. Fences are
-never rewritten, and agent-context outputs are skipped entirely — they carry no
-links or URLs of any kind.
+never rewritten.
 
 Read-only without `--write`. Exit `0` clean, `1` unresolved references, `2`
 usage error or an undeclared `project.repository`.
@@ -119,7 +100,6 @@ usage error or an undeclared `project.repository`.
 | Script | Documented callers |
 |---|---|
 | `lint_document` | [`workflows/writing.md`](../../workflows/writing.md), [`workflows/revision.md`](../../workflows/revision.md), [`references/document-audit.md`](../../references/document-audit.md) |
-| `lint_agents_kernel` | [`workflows/writing.md`](../../workflows/writing.md), [`references/document-audit.md`](../../references/document-audit.md), [`references/profiles/audience-coding-agents.md`](../../references/profiles/audience-coding-agents.md) |
 | `scaffold_docs` | [`workflows/planning.md`](../../workflows/planning.md), [`workflows/writing.md`](../../workflows/writing.md), [`workflows/validation.md`](../../workflows/validation.md), [`content/shared/topic-readme.template.md`](../../content/shared/topic-readme.template.md) |
 | `harvest_candidates` | [`workflows/planning.md`](../../workflows/planning.md), [`references/decision-records.md`](../../references/decision-records.md) |
 | `link_sources` | [`workflows/writing.md`](../../workflows/writing.md), [`workflows/revision.md`](../../workflows/revision.md), [`references/evidence-presentation.md`](../../references/evidence-presentation.md) |

@@ -2,14 +2,8 @@
 
 _Last reviewed: {{YYYY-MM-DD}}_
 
-{{Two or three sentences introducing the compact concepts section: the domain
-vocabulary this system is built on, and why a reader should hold these
-concepts before reading the architecture section.}}
-
-## At a glance
-
-{{How the concepts below relate to one another. Establish the shape; the
-sections below own the detail.}}
+{{One sentence: which questions this file answers and for whom. Facts
+belong to the sections below; do not preview them here.}}
 
 ## Scope and boundaries
 

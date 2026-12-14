@@ -10,9 +10,9 @@
 
 | # | Element | At | Done wrong |
 |---|---|---|---|
-| 1 | One row per budget: evidenced limit (CPU/GPU/memory/storage/timing), measurement method (load test, profiler, production observation — name which), what degrades when approached or exceeded | the table | a target stated with no actual measurement behind it |
+| 1 | One row per budget: evidenced limit (CPU/GPU/memory/storage/timing), measurement method (load test, profiler, production observation — name which), what degrades when approached or exceeded | the table | a target stated with no measurement behind it |
 | 2 | Measurement recency, dated the way `limitations-register` dates its review | the table | an undated measurement |
-| 3 | Rows ordered by how often a reader hits the budget in practice | the table | alphabetical ordering by resource type |
+| 3 | Rows ordered by how often a reader hits the budget | the table | alphabetical ordering by resource type |
 
 ## Keep out
 

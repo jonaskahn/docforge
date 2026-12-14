@@ -6,14 +6,14 @@
 |---|---|---|
 | Reference | deep-dive | fixed-frame |
 
-External authority: the MADR/Nygard decision-record shape, applied at portfolio scope — title, status, context, decision, consequences, with member ADR links standing in for a single repo's local evidence.
+External authority: the MADR/Nygard decision-record shape at portfolio scope (title, status, context, decision, consequences). Member ADR links stand in for a single repo's local evidence.
 
 ## Must present
 
 | # | Element | At | Done wrong |
 |---|---|---|---|
 | 1 | An outcome title stated as the cross-repository decision, not the topic | title | a repository-local ADR duplicated instead of linked |
-| 2 | Status and date | status/date | a decision presented as portfolio-wide when it is really one member's local choice |
+| 2 | Status and date | status/date | a decision presented as portfolio-wide when it is one member's local choice |
 | 3 | Cross-repository decision evidence: the member ADRs that establish it | context | member local rationale rewritten as a new shared fact |
 | 4 | The decision and its consequences across the member set | decision/consequences | a consequence stated for one member only, with no cross-repo framing |
 
@@ -28,4 +28,4 @@ External authority: the MADR/Nygard decision-record shape, applied at portfolio 
 
 | Owns | Links to | Because |
 |---|---|---|
-| The cross-repository decision, its consequences, and which members it binds | each member ADR it draws on | a portfolio decision links the member ADRs that establish it and must not rewrite their local rationale |
+| The cross-repository decision, its consequences, and which members it binds | each member ADR it draws on | link the member ADRs that establish the decision; must not rewrite their local rationale |

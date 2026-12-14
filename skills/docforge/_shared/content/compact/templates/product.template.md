@@ -2,16 +2,9 @@
 
 _Last reviewed: {{YYYY-MM-DD}}_
 
-{{Two or three sentences introducing the compact product section: what this
-file covers, why the product section exists, and who should read it. A reader
-with no prior project knowledge should understand what the product is and
-what question this file answers.}}
-
-## At a glance
-
-{{The product mental model: what the product is, who it serves, and the one
-or two responsibilities that define it. Establish how the pieces fit; the
-overview section below owns the detail.}}
+{{One sentence: which questions this file answers and for whom. Do not
+describe the product here; the overview section below owns what it is, who it
+serves, and what it does not do.}}
 
 ## Scope and boundaries
 

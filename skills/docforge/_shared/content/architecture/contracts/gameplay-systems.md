@@ -30,6 +30,6 @@ _Aliased with: `assets-and-scenes` (same content contract)._
 | Owns | Links to | Because |
 |---|---|---|
 | System boundaries, event/update ordering, save-state semantics | `arch_high_level` | this is the deep-dive of the gameplay block named there |
-| Scene graph, load/unload dependencies, asset pipeline, target variance | `game_assets` | owns its own instruction; keeps runtime systems distinct from asset loading |
+| Scene graph, load/unload dependencies, asset pipeline, target variance | `game_assets` | owns its own instruction; keeps runtime systems apart from asset loading |
 | A platform-specific asset pipeline difference | `platform_integration` | per-platform packaging/runtime detail is owned there |
-| A known loading or save-state shortcut | `tech_debt` | a fixable shortcut is tracked there, not normalized into the description here |
+| A known loading or save-state shortcut | `tech_debt` | a fixable shortcut is tracked there, not normalized into this description |

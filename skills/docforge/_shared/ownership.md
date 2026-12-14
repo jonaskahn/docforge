@@ -2,33 +2,33 @@
 
 ## Control files
 
-The always-loaded files below are the ones every entrypoint reads. Their
-content is the most duplicated surface in the package, so each rule has
-exactly one owner and every other file links to it.
+Only each entrypoint's `SKILL.md` "Load order" section owns which of these
+files it loads, and when ([`../SKILL.md`](../SKILL.md#load-order)). Each rule
+has exactly one owner; every other file links to it.
 
 | File | Owns |
 |---|---|
-| `rules.md` | Safety boundaries, code-graph precondition, provider sufficiency, the untrusted-data boundary, completion requirement |
-| `flags.md` | Every flag's meaning, and the **flag → gate matrix** — the single authoritative list of what `--auto-accept` does not waive |
-| `help.md` | The per-entrypoint `--help` text. Summarizes flags; never redefines one — `flags.md` owns them |
+| `rules.md` | Safety boundaries, code-graph precondition, provider sufficiency, the untrusted-data boundary |
+| `flags.md` | Every flag of all three entrypoints — meaning, per-entrypoint effect (including dashboard `--force`, `--no-open`, `--port`), which files `--plan-only` writes — and the **flag → gate matrix**, the single authoritative list of what `--auto-accept` does not waive |
+| `help.md` | The per-entrypoint `--help` text: one-line rows plus a link to `flags.md`; never a definition |
 | `retrieval.md` | The catalog retrieval protocol |
 | `ownership.md` | This file: which file owns which rule |
 
-A flag's effect appears in `flags.md`; a per-entrypoint restatement in
-`help.md` or a `SKILL.md` must link here rather than carry its own wording.
+A flag's effect appears in `flags.md`. A per-entrypoint restatement in
+`help.md` or a `SKILL.md` must link here, not carry its own wording.
 
 **The one sanctioned exception.** Each `SKILL.md` restates the path-anchoring
 rule, the working-copy override, and the untrusted-data boundary in full
-rather than linking. This is deliberate: they are the rules that keep an
-untrusted working repository from supplying the scripts the skill executes, so
-they must be present in the file a host loads on its own, before any cartridge
-link is followed. `tests/test_structure.py` enforces their presence in every
-entrypoint. Do not collapse them into links.
+rather than linking. They keep an untrusted working repository from supplying
+the scripts the skill executes, so they must be present in the file a host
+loads on its own, before any cartridge link is followed.
+`tests/test_structure.py` enforces their presence in every entrypoint. Do not
+collapse them into links.
 
 ## Policy and content owners
 
 - [`references/docs-tree.md`](references/docs-tree.md): paths, naming, tiers,
-  placement.
+  placement, project scale classification, and compact/standard layout.
 - [`content/README.md`](content/README.md): the universal contract,
   typed-profile behavior, and boundaries across the content tree; risk-register
   routing points to `content/fact-map.md`.
@@ -42,23 +42,25 @@ entrypoint. Do not collapse them into links.
   the altitude vocabulary (L0–L3) and the stop test; per-shape travel order
   lives in `document-shapes.md`.
 - [`references/document-shapes.md`](references/document-shapes.md): the
-  closed shape vocabulary, per-shape travel order, completeness rule, and
-  stop test.
+  closed shape vocabulary, per-shape travel order, and completeness rule
+  (each shape's stop-test line applies the one stop test owned by
+  `progressive-disclosure.md`).
 - [`references/graph/`](references/graph/README.md): provider dispatch and
   selection.
 - [`references/document-composition.md`](references/document-composition.md):
-  topic ownership, normal-document no-duplication, and permanent agent-context
-  isolation.
+  topic ownership and normal-document no-duplication.
 - [`references/provenance-tracking.md`](references/provenance-tracking.md):
-  metadata format and staleness.
+  metadata format and staleness (verdicts and their meaning) — the only
+  staleness owner.
 - [`references/evidence-presentation.md`](references/evidence-presentation.md):
   reader-facing routing and source-evidence visibility.
 - [`references/code-presentation.md`](references/code-presentation.md): fenced
   content roles, examples, and source-excerpt boundaries.
 - [`references/document-audit.md`](references/document-audit.md): independent
-  completion gate.
-- [`references/quality-bar.md`](references/quality-bar.md): mechanical and
-  whole-tree acceptance.
+  audit and **per-document** completion.
+- [`references/quality-bar.md`](references/quality-bar.md): the mechanical
+  and whole-tree check definitions (not completion — per-document completion
+  is `document-audit.md`, run completion is `workflows/validation.md`).
 - [`references/host-neutrality.md`](references/host-neutrality.md): neutral
   vocabulary, forge-confinement.
 - [`references/portfolio.md`](references/portfolio.md): cross-repository
@@ -83,13 +85,9 @@ entrypoint. Do not collapse them into links.
   decision earns a durable record and where it lives.
 - [`references/profiles/README.md`](references/profiles/README.md):
   audience and repository-shape reader-facing guidance.
-- [`references/docs-tree.md`](references/docs-tree.md): project scale
-  classification and compact/standard layout (in addition to paths, naming,
-  tiers, and placement above).
 - [`workflows/revision.md`](workflows/revision.md): document retirement and
   current-template conformance enforcement.
-- `content/<group>/instructions.md` (merged, one section per document) and
-  `agent-context/agents-kernel.instruction.md` (single shared instruction):
+- `content/<group>/instructions.md` (merged, one section per document):
   writing craft and linking craft only — per-document
   fact ownership lives in the contract, not here.
 - `content/<group>/templates/`: output scaffolds only.
@@ -101,11 +99,11 @@ link.
 
 | File | Owns |
 |---|---|
-| `workflows/intake.md` | Bare `/docforge` invocation, discovery gate, the two-turn scope-question contract (Turn 1 = goal/scope + layout + target readers, plus flow mode on flow-touching revises; Turn 2 = tier, profiles, audience, graph source, execution mode), confirmation, graph-provider choice |
-| `workflows/planning.md` | Repository inspection, tier/profile selection, dynamic-document discovery, manifest init, dry-run tree, plan checkpoint, fresh-start flow gate |
+| `workflows/intake.md` | Bare `/docforge` invocation, discovery gate, the two-turn scope-question contract (what each turn asks: "Turn structure"), confirmation, graph-provider choice |
+| `workflows/planning.md` | Repository inspection, tier/profile selection, dynamic-document discovery, manifest init, dry-run tree, plan checkpoint, research consent (asked once per run), fresh-start flow gate |
 | `workflows/writing.md` | Per-document execution card, evidence, scaffolding, provenance, status transitions, independent audit; continue incomplete runs |
-| `workflows/revision.md` | `/docforge-revise` (incl. shared flags), single-document update/refresh, revise-side flow pipeline, retirement, template conformance |
-| `workflows/validation.md` | Staleness, migration, whole-tree audit, cross-document quality gate |
+| `workflows/revision.md` | `/docforge-revise`, single-document update/refresh, revise-side flow pipeline, retirement, template conformance (flags: `flags.md`) |
+| `workflows/validation.md` | Migration, whole-tree audit, cross-document quality gate, run completion, and every dashboard exemption (`--plan-only`, `--no-dashboard`, bare revise, missing Node, blocked by findings, the compact-layout offer) |
 | `workflows/dashboard.md` | `dashboard scan`/`start`/`status`/`stop`: diagnostics, metadata reconcile, signatures, build-if-changed, serve, open |
 | `workflows/tools.md` | Every public script: Python/Node invocation, inputs, outputs, exit codes |
 
@@ -114,7 +112,4 @@ invocation to exactly one file.
 
 ## Internal Runtime Conventions
 
-- **Dual Field Naming**: Catalog records own `template_file` (specifying the source template path under `content/`), while materialized project manifests carry `scaffold_template` (copied from `template_file` during manifest scaffolding to maintain legacy manifest compatibility).
-- **Two Special-File Sets**: The runtime maintains two distinct special-file sets defined in [`runtime/common/python/special_files`](runtime/common/python/special_files.py):
-  - `SPECIAL_DOC_SOURCES` (`{"agents-kernel.md", "claude-local-md.md"}`): template source filenames scanned during metadata validation (`validate_metadata`). The one kernel source is shared by both full root-kernel outputs.
-  - `SPECIAL_DOC_OUTPUTS` (`{"AGENTS.md", "CLAUDE.md", "CLAUDE.local.md"}`): materialized output doc filenames that bypass standard linting and scaffolding constraints (`scaffold_docs`, `lint_document`, `migrate_metadata`). `AGENTS.md` and `CLAUDE.md` each pass the dedicated `lint_agents_kernel` rubric in place of `lint_document`; `CLAUDE.local.md` is the literal local-preference extension and needs no kernel rubric.
+- **Dual Field Naming**: Catalog records own `template_file` (the source template path under `content/`). Materialized project manifests carry `scaffold_template`, copied from `template_file` during manifest scaffolding for legacy manifest compatibility.

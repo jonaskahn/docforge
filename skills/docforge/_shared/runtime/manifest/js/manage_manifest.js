@@ -5,13 +5,14 @@
 const fs = require("fs");
 const path = require("path");
 const { dumpJson, ensureDocforgeGitignore, ensureGitignoredDir, fail, finishDocforge, loadManifest } = require("../../common/js/_util.js");
-const { AGENT_CONTEXT_GROUP } = require("../../common/js/agent_context.js");
+const { isLegacyAgentPath } = require("../../common/js/doc_roles.js");
 const { planLines } = require("../../common/js/plan.js");
 const { computeScale, LAYOUT_BY_CLASS, LayoutTierError, layoutFor } = require("../../common/js/scale.js");
 const { detect: detectProfiles, inventory: inventoryFiles } = require("../../catalog/js/detect_profiles.js");
 const pf = require("../../common/js/provenance_frontmatter.js");
 const store = require("../../common/js/provenance_store.js");
 const queryCatalog = require("../../catalog/js/query_catalog.js");
+const factLedger = require("./fact_ledger.js");
 const repoIdentity = require("../../common/js/repo_identity.js");
 const { SOURCES: GRAPH_SOURCES, flowCapabilityOf, resolveAllReady, resolveFirstReady } = require("../../graph/js/graph_source_registry.js");
 
@@ -29,7 +30,7 @@ const TRANSITIONS = {
   retired: new Set(["planned"]),
 };
 const TOOL_VERSION = pf.GENERATOR_VERSION;
-const MANIFEST_VERSION = "3.10";
+const MANIFEST_VERSION = "3.11";
 const USER_CONFIRMED_TRIGGERS = new Set([
   "new-trust-boundary", "per-interaction-review", "regulated-workload",
   "high-criticality", "new-external-integration", "new-data-classification",
@@ -183,11 +184,10 @@ function makeDocument(definition, origins, evidence = [], catalogId = null, audi
   }
   return document;
 }
-const PROFILE_DIMENSIONS = ["shapes", "platforms", "frameworks", "concerns", "audiences", "vendors"];
+const PROFILE_DIMENSIONS = ["shapes", "platforms", "frameworks", "concerns", "audiences"];
 const ORIGIN_KINDS = {
   shapes: "shape", platforms: "platform", frameworks: "framework",
   concerns: "concern", audiences: "audience",
-  vendors: "vendor",
 };
 function normalizeProfiles(catalog, raw) {
   const normalized = {};
@@ -210,13 +210,6 @@ function normalizeProfiles(catalog, raw) {
 }
 function matchingOrigins(rule, profiles) {
   const origins = [];
-  const requiredVendors = (rule.selectors || {}).vendors || [];
-  if (
-    requiredVendors.length
-    && !requiredVendors.some((vendor) => (profiles.vendors || []).includes(vendor))
-  ) {
-    return origins;
-  }
   for (const dimension of PROFILE_DIMENSIONS) {
     const accepted = (rule.selectors || {})[dimension] || [];
     for (const value of profiles[dimension] || []) {
@@ -321,9 +314,9 @@ function compactGroupIds(catalog) {
   );
 }
 // Explain an empty selection by naming the audience that would unlock it.
-// Every agent-context type is gated on `coding-agents`, so `--group
-// agent-context` alone selects nothing; saying so beats writing an empty
-// manifest or a bare count of zero.
+// A group whose every type is gated on an audience selects nothing without
+// that audience; saying so beats writing an empty manifest or a bare count of
+// zero.
 function emptySelectionMessage(groups, profiles) {
   if (!groups.length) return "no documents selected for this tier and profile set";
   const missing = [];
@@ -390,10 +383,8 @@ function selectedStaticDocuments(catalog, repo, tier, profiles, layout = "standa
     skipIds = compactGroupIds(catalog);
   }
   if (scoped.size) {
-    // An out-of-scope index must not be pulled back in as an ancestor: an
-    // agents-only run writes no docs/README.md, and a docs/README.md that
-    // indexed only docs/agents/ would be the human->agent reference the
-    // isolation boundary forbids.
+    // An out-of-scope index must not be pulled back in as an ancestor: the
+    // group filter is subtractive and never adds a document outside it.
     for (const definition of catalog.documents) {
       if (!scoped.has(definition.group)) skipIds.add(definition.id);
     }
@@ -404,18 +395,19 @@ function selectedStaticDocuments(catalog, repo, tier, profiles, layout = "standa
 function parseArgs(argv) {
   if (!argv.length || argv.includes("-h") || argv.includes("--help")) return { help: true };
   const command = argv[0];
-  const knownCommands = new Set(["init", "preview", "add", "set", "presentation", "audit", "status", "set-graph", "set-repository", "reconcile", "finish", "unmanaged", "retire"]);
+  const knownCommands = new Set(["init", "preview", "add", "set", "presentation", "audit", "status", "fact-ledger", "set-graph", "set-repository", "reconcile", "finish", "unmanaged", "retire"]);
   if (!knownCommands.has(command)) throw new Error(`unknown command: ${argv[0]}`);
-  const repeatable = new Set(["shape", "platform", "framework", "concern", "audience", "vendor", "group", "overlay", "evidence", "doc"]);
+  const repeatable = new Set(["shape", "platform", "framework", "concern", "audience", "group", "overlay", "evidence", "doc"]);
   const boolean = new Set(["force", "keep-tmp", "reset", "dry-run", "json"]);
   const allowed = {
-    init: new Set(["repo", "tier", "scale-class", "layout", "shape", "platform", "framework", "concern", "audience", "vendor", "group", "overlay", "name", "force", "graph-provider"]),
-    preview: new Set(["repo", "tier", "layout", "scale-class", "shape", "platform", "framework", "concern", "audience", "vendor", "group", "json"]),
+    init: new Set(["repo", "tier", "scale-class", "layout", "shape", "platform", "framework", "concern", "audience", "group", "overlay", "name", "force", "graph-provider"]),
+    preview: new Set(["repo", "tier", "layout", "scale-class", "shape", "platform", "framework", "concern", "audience", "group", "json"]),
     add: new Set(["repo", "type", "id", "path", "title", "evidence"]),
     set: new Set(["repo", "id", "status"]),
     presentation: new Set(["repo", "id", "primary-audience", "code", "related-docs", "repository-paths", "reset"]),
     audit: new Set(["repo", "id", "mode", "verdict", "report"]),
     status: new Set(["repo"]),
+    "fact-ledger": new Set(["repo", "document"]),
     "set-graph": new Set(["repo", "provider", "force"]),
     "set-repository": new Set(["repo", "web-base", "forge", "blob-template"]),
     reconcile: new Set(["repo", "tier", "scale-class", "layout", "shape", "platform", "framework", "concern", "audience", "group"]),
@@ -423,7 +415,7 @@ function parseArgs(argv) {
     unmanaged: new Set(["repo", "action", "path", "dry-run"]),
     retire: new Set(["repo", "doc", "mode", "dry-run"]),
   }[command];
-  const result = { command, shape: [], platform: [], framework: [], concern: [], audience: [], vendor: [], group: [], overlay: [], evidence: [], doc: [] };
+  const result = { command, shape: [], platform: [], framework: [], concern: [], audience: [], group: [], overlay: [], evidence: [], doc: [] };
   for (let i = 1; i < argv.length; i++) {
     const token = argv[i];
     if (!token.startsWith("--")) throw new Error(`unexpected argument: ${token}`);
@@ -514,7 +506,6 @@ function cmdInit(args) {
       shapes: args.shape, platforms: args.platform, frameworks: args.framework,
       concerns: args.concern,
       audiences: args.audience.length ? args.audience : ["engineers", "beginners"],
-      vendors: (args.vendor || []),
     });
   } catch (error) {
     return fail(error.message, 2);
@@ -1170,9 +1161,6 @@ function cmdPresentation(args) {
   try {
     const manifest = loadManifest(manifestPath(args.repo), { unsupportedHint: MANIFEST_HINT });
     const doc = findDocument(manifest, args.id);
-    if (doc.group === AGENT_CONTEXT_GROUP && args.related_docs !== undefined && args.related_docs !== "none") {
-      return fail("agent-context documents require --related-docs none", 2);
-    }
     const catalog = loadCatalog();
     const catalogId = catalogIdForDocument(catalog, doc);
     if (catalogId === null) throw new Error(`catalog definition not found for document: ${args.id}`);
@@ -1231,6 +1219,36 @@ function cmdAudit(args) {
   } catch (error) {
     return fail(error.message, 2);
   }
+}
+// Write `.docforge/fact-ledger.json` from the fact map and the manifest. With
+// `--document`, also print that document's slice -- the facts it owns and the
+// facts it links to, with the host paths -- for its writer card.
+function cmdFactLedger(args) {
+  let manifest;
+  try {
+    manifest = loadManifest(manifestPath(args.repo), { unsupportedHint: MANIFEST_HINT });
+  } catch (error) {
+    return fail(error.message, 2);
+  }
+  const catalog = loadCatalog();
+  let ledger;
+  try {
+    ledger = factLedger.build(manifest, (doc) => catalogIdForDocument(catalog, doc));
+  } catch (error) {
+    return fail(`fact map: ${error.message}`, 2);
+  }
+  if (args.document && !Object.prototype.hasOwnProperty.call(ledger.documents, args.document)) {
+    return fail(`no selected document '${args.document}' in the manifest`, 2);
+  }
+  const target = path.join(args.repo, factLedger.LEDGER_REL);
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(target, dumpJson(ledger), "utf8");
+  if (args.document) {
+    process.stdout.write(dumpJson({ id: args.document, ...ledger.documents[args.document] }));
+  } else {
+    console.log(`wrote ${factLedger.LEDGER_REL}: ${factLedger.summaryLine(ledger)}`);
+  }
+  return 0;
 }
 function cmdStatus(args) {
   required(args, ["repo"]);
@@ -1358,6 +1376,9 @@ function validateUnmanagedPath(repo, value) {
   if (!root) {
     throw new Error(`unmanaged path must be a .md/.mdx file under ${UNMANAGED_ROOTS.join(" or ")}: ${value}`);
   }
+  if (isLegacyAgentPath(value)) {
+    throw new Error(`${value} is a legacy agent file; Docforge ignores it and leaves it untouched`);
+  }
   if (!fs.existsSync(path.join(repo, ...value.split("/"))) || !fs.statSync(path.join(repo, ...value.split("/"))).isFile()) {
     throw new Error(`file not found: ${value}`);
   }
@@ -1456,7 +1477,6 @@ function cmdPreview(args) {
       shapes: args.shape, platforms: args.platform, frameworks: args.framework,
       concerns: args.concern,
       audiences: (args.audience && args.audience.length) ? args.audience : ["engineers", "beginners"],
-      vendors: (args.vendor && args.vendor) || [],
     });
   } catch (error) {
     return fail(error.message, 2);
@@ -1551,7 +1571,7 @@ function cmdPreview(args) {
   return 0;
 }
 function usage() {
-  console.log("usage: manage_manifest.js init --repo <path> --tier <spine|diligence|portfolio> [--scale-class <small|medium|large>] [--layout <compact|standard>] [--shape <id>] [--platform <id>] [--framework <id>] [--concern <id>] [--audience <id>] [--graph-provider <id>] | preview --repo <path> --tier <spine|diligence|portfolio> [--layout <compact|standard>] [--shape <id>] [--platform <id>] [--framework <id>] [--concern <id>] [--audience <id>] [--json] | add --repo <path> --type <type> --id <id> --path <path> [--evidence <path:...|graph:...|user-confirmed:...>] | set --repo <path> --id <id> --status <status> | presentation --repo <path> --id <id> [--primary-audience <id>] [--code <mode>] [--related-docs <mode>] [--repository-paths <mode>] [--reset] | audit --repo <path> --id <id> --mode <cold-pass> --verdict <PASS|FAIL> --report <path> | status --repo <path> | set-graph --repo <path> [--provider <id>] [--force] | reconcile --repo <path> [--tier <spine|diligence|portfolio>] [--scale-class <small|medium|large>] [--layout <compact|standard>] [--shape <id>] [--platform <id>] [--framework <id>] [--concern <id>] [--audience <id>] | unmanaged --repo <path> --action <list|add|remove|archive> [--path <rel>] [--dry-run] | retire --repo <path> --doc <id> [--doc <id> ...] --mode <obsolete|delete> [--dry-run] | finish --repo <path> [--keep-tmp]");
+  console.log("usage: manage_manifest.js init --repo <path> --tier <spine|diligence|portfolio> [--scale-class <small|medium|large>] [--layout <compact|standard>] [--shape <id>] [--platform <id>] [--framework <id>] [--concern <id>] [--audience <id>] [--graph-provider <id>] | preview --repo <path> --tier <spine|diligence|portfolio> [--layout <compact|standard>] [--shape <id>] [--platform <id>] [--framework <id>] [--concern <id>] [--audience <id>] [--json] | add --repo <path> --type <type> --id <id> --path <path> [--evidence <path:...|graph:...|user-confirmed:...>] | set --repo <path> --id <id> --status <status> | presentation --repo <path> --id <id> [--primary-audience <id>] [--code <mode>] [--related-docs <mode>] [--repository-paths <mode>] [--reset] | audit --repo <path> --id <id> --mode <cold-pass> --verdict <PASS|FAIL> --report <path> | status --repo <path> | fact-ledger --repo <path> [--document <id>] | set-graph --repo <path> [--provider <id>] [--force] | reconcile --repo <path> [--tier <spine|diligence|portfolio>] [--scale-class <small|medium|large>] [--layout <compact|standard>] [--shape <id>] [--platform <id>] [--framework <id>] [--concern <id>] [--audience <id>] | unmanaged --repo <path> --action <list|add|remove|archive> [--path <rel>] [--dry-run] | retire --repo <path> --doc <id> [--doc <id> ...] --mode <obsolete|delete> [--dry-run] | finish --repo <path> [--keep-tmp]");
 }
 function main() {
   let args;
@@ -1564,7 +1584,7 @@ function main() {
     if (!args.repo || !fs.existsSync(args.repo) || !fs.statSync(args.repo).isDirectory()) {
       return fail(`not a directory: ${args.repo || ""}`, 2);
     }
-    return { init: cmdInit, preview: cmdPreview, add: cmdAdd, set: cmdSet, presentation: cmdPresentation, audit: cmdAudit, status: cmdStatus, "set-graph": cmdSetGraph, "set-repository": cmdSetRepository, reconcile: cmdReconcile, finish: cmdFinish, unmanaged: cmdUnmanaged, retire: cmdRetire }[args.command](args);
+    return { init: cmdInit, preview: cmdPreview, add: cmdAdd, set: cmdSet, presentation: cmdPresentation, audit: cmdAudit, status: cmdStatus, "fact-ledger": cmdFactLedger, "set-graph": cmdSetGraph, "set-repository": cmdSetRepository, reconcile: cmdReconcile, finish: cmdFinish, unmanaged: cmdUnmanaged, retire: cmdRetire }[args.command](args);
   } catch (error) {
     usage();
     return fail(error.message, 2);

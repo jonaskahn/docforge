@@ -2,14 +2,8 @@
 
 _Last reviewed: {{YYYY-MM-DD}}_
 
-{{Two or three sentences introducing the compact decisions section: what
-kinds of decision this repository records, and why a reader would come here
-before changing something.}}
-
-## At a glance
-
-{{How decisions are recorded in this repository and how to read a superseded
-record. Establish the shape; the sections below own the detail.}}
+{{One sentence: which questions this file answers and for whom. Facts
+belong to the sections below; do not preview them here.}}
 
 ## Scope and boundaries
 

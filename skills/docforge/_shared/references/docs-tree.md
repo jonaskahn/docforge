@@ -7,23 +7,22 @@ path list is `.metadata/catalog/` (queried via `runtime/cli/python/query_catalog
 
 - Reader documentation lives under `docs/`.
 - Root files exist only where repository tooling expects them: `README.md`,
-  `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, and explicitly selected
-  agent kernels/local configuration.
+  `CHANGELOG.md`, `CONTRIBUTING.md`, and `SECURITY.md`.
 - Portfolio documents live under `docs-portfolio/`.
 - Collection folders use plural nouns; single-subject areas use singular nouns.
 - Every selected folder index is a manifest document. Its child map is
-  generated from selected manifest entries; the section overview around it
-  (introduction, scope, reading paths) is authored from repository evidence. A
-  section README is finalized after its child documents, so it links only
-  materialized documents.
+  generated from selected manifest entries. One introductory sentence above it
+  is authored from repository evidence. Nothing else surrounds it. Finalize a
+  section README after its child documents, so it links only materialized
+  documents.
 - Actual flows, decisions, runbooks, datasets, concepts, migrations,
   portfolio decisions, and epics are dynamically discovered. Do not create
   example files.
-- A collection index over those dynamic children is selected only once one of
-  them is seeded, so the tree never grows a folder holding nothing but an
-  index. Seeding the first record brings its index back automatically as an
-  ancestor. `docs/flows/README.md` is the exception: it is a discovery report
-  that records deferred and skipped candidates too, so it is always selected.
+- Select a collection index over those dynamic children only once one of them
+  is seeded. The tree never grows a folder holding nothing but an index.
+  Seeding the first record brings its index back automatically as an ancestor.
+  `docs/flows/README.md` is the exception: it is a discovery report that also
+  records deferred and skipped candidates, so it is always selected.
 - A flow or concept stays a flat file until real deeper material is written in
   the same operation; see `document-composition.md`.
 
@@ -57,7 +56,7 @@ docs/
 
 ### Compact layout
 
-Layout is a second axis alongside tier, but not every combination exists:
+Layout is a second axis beside tier. Not every combination exists:
 
 | Layout | Spine | Diligence | Portfolio |
 |---|---|---|---|
@@ -70,21 +69,21 @@ that tier and force a *detected* compact layout to `standard`, recording
 `decided_by: "tier-constraint"`.
 
 Member repositories inside a collection are documented at Spine or Diligence,
-each with its own manifest and its own layout. A member may be compact while
-the collection root is standard; Docforge never propagates a layout across a
+each with its own manifest and layout. A member may be compact while
+the collection root is standard. Docforge never propagates a layout across a
 repository boundary.
 
-Scale suggests a layout — it never changes the tier default. A compact tier
-covers the **same subjects** as its standard counterpart; it stops giving each
+Scale suggests a layout. It never changes the tier default. A compact tier
+covers the **same subjects** as its standard counterpart. It stops giving each
 subject its own file. Documents sharing a catalog `compact_group` collapse
 into one merged file at the group's `compact_target`, one `##` section per
-member in `compact_order`, with the members recorded on the manifest entry so
+member in `compact_order`. The manifest entry records the members so
 provenance and revise can trace them back.
 
 **In compact layout the file count is a function of layout and tier alone.**
 Confirming a shape adds sections, not files. Discovering ten flows adds
-sections, not files. A reader can hold the whole tree in their head, and a
-user picking compact at intake knows what they get before discovery runs.
+sections, not files. A user picking compact at intake knows the tree before
+discovery runs.
 
 #### Compact reference trees
 
@@ -111,18 +110,11 @@ docs/                                     CONTRIBUTING.md
                                             contributing.md
 ```
 
-Three groups appear only when their audience is confirmed, and each folds to
-one file of its own rather than swelling a neighbour: `docs/agents.md`
-(coding agents), `docs/business-analyst.md`, `docs/product-owner.md`. Coding
-agents additionally bring the tooling-owned paths `AGENTS.md`, `CLAUDE.md`,
-`CLAUDE.local.md`, and `.claude/settings.json`, which never fold. Every
-agent-context output is self-contained and sits outside generated
-documentation navigation: no generated document links or refers to it, and it
-contains no documentation reference itself. See the permanent isolation
-boundary in [`document-composition.md`](document-composition.md). With three
-shapes, a platform, three concerns, and all seven audiences confirmed,
-Compact Diligence is 22 files against Standard's 70 — the standard tree grew
-by 36, the compact one by 7.
+Two groups appear only when their audience is confirmed. Each folds to its own
+file; neither swells a neighbour: `docs/business-analyst.md`,
+`docs/product-owner.md`. With three shapes, a platform, three concerns, and
+all six audiences confirmed, Compact Diligence is 17 files against Standard's
+60. The standard tree grew by 26, the compact one by 2.
 
 #### What folds
 
@@ -131,50 +123,44 @@ by 36, the compact one by 7.
 | Tier-driven core (no selector, no condition) | Always | One `##` per member, in `compact_order` |
 | Profile- and audience-driven | Always | One `##` per selected member, after the core |
 | Dynamic instances (flows, decisions, concepts, runbooks, datasets, migrations) | Up to the section budget | One `##` per instance, plus a row in the file's candidate matrix |
-| Fixed tooling paths (`README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, agent host outputs) | Never | — |
+| Fixed tooling paths (`README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`) | Never | — |
 
 Two caps bound a merged file, both owned by
 [`document-composition.md`](document-composition.md) "Depth brakes":
-`COMPACT_CORE_CAP` limits the tier-driven members a group may *declare* and is
-enforced by `query_catalog --validate`; `COMPACT_SECTION_CAP` limits the
-sections a project actually *materializes* and is enforced by
-`manage_manifest` when it folds.
+`COMPACT_CORE_CAP` limits the tier-driven members a group may *declare*;
+`query_catalog --validate` enforces it. `COMPACT_SECTION_CAP` limits the
+sections a project *materializes*; `manage_manifest` enforces it when it
+folds.
 
 `COMPACT_DYNAMIC_CAP` is the section budget for one dynamic type in one file
 (value and enforcement: Depth brakes). Every discovered instance still appears
-in the merged file's candidate matrix — coverage is stated in full — but only
-the budgeted count is expanded into sections; the rest stay matrix rows, the
-same main/deferred split the flow index already uses. `manage_manifest add
---type <t>` refuses past the budget rather than silently dropping the
+in the merged file's candidate matrix, so coverage is stated in full. Only
+the budgeted count expands into sections. The rest stay matrix rows, the
+same main/deferred split the flow index uses. `manage_manifest add
+--type <t>` refuses past the budget; it does not silently drop the
 instance.
 
 **A group that exceeds `COMPACT_SECTION_CAP` spills.** The merged file keeps
-its core members plus profile sections in `compact_order` until the cap is
-reached; the overflow stays at its own standard path and is linked from the
-merged file. Spill = the pre-fold behavior as a safety valve: five
-simultaneous shapes degrade to the standard tree for the excess, never one
-unreadable file. `manage_manifest preview` names any group that spilled.
+its core members plus profile sections in `compact_order` until the cap.
+The overflow stays at its own standard path, linked from the merged file.
+Spill is the pre-fold behavior as a safety valve. Five simultaneous shapes
+degrade to the standard tree for the excess, never one unreadable file.
+`manage_manifest preview` names any group that spilled.
 
-Three routing rules follow, and all are mechanically checked by
-`scaffold_docs --audit`:
+Two routing rules follow. `scaffold_docs --audit` checks both mechanically:
 
-- A non-agent merged file links every selected, materialized document in the
+- A merged file links every selected, materialized document in the
   folders it stands for that is not one of its own `compact_members`. A merged
-  file can stand for a folder its own path does not name — `docs/decisions.md`
-  stands for `docs/architecture/decisions/` — and for more than one, so the
-  folders come from the members it merged, not from its path.
+  file can stand for a folder its path does not name (`docs/decisions.md`
+  stands for `docs/architecture/decisions/`), and for more than one. Take the
+  folders from the members it merged, not from its path.
 - An index links a folded member at `<compact_target>#<member-anchor>`, never
-  at the standard path that compact never materialized. `docs/README.md`
-  linking `reference/configuration.md` in a compact tree is a broken link;
+  at the standard path compact never materialized. In a compact tree,
+  `docs/README.md` linking `reference/configuration.md` is a broken link;
   `reference.md#configuration` is the correct target.
-- A generated non-agent index never lists or mentions an agent-context child,
-  in either layout. Agent-context outputs also never link their component,
-  compact, kernel, peer, or human-facing documents. The seven compact topic
-  members remain within the compact core budget, so they require no spill
-  navigation.
 
-`project.scale.layout` records which tree was generated; switching layouts is
-a selection change like any other and flows through the revise preview and
+`project.scale.layout` records which tree was generated. Switching layouts is
+an ordinary selection change. It flows through the revise preview and
 retirement (see `revision.md`).
 
 ### Diligence
@@ -186,19 +172,20 @@ conventions source exists.
 
 `docs/flows/README.md` exists at Spine as the rendered complete candidate
 matrix backed by `.docforge/flow-index.json`. Diligence adds full deep-dive
-flow documents only for user-selected main-priority rows — the selection
+flow documents only for user-selected main-priority rows. The selection
 is a **mandatory gate at write start** (harvest → organize → analyze →
-prompt → apply), never auto-accepted, never decided at intake; see the
+prompt → apply). It is never auto-accepted and never decided at intake. See the
 write-start flow gate in [`../workflows/planning.md`](../workflows/planning.md)
 and the selection/write-back mechanics in
 [`graph/flow-derivation.md`](graph/flow-derivation.md). Revise flow creates
 stub `docs/flows/{slug}.md` files for main-priority standalone placeholders.
-Deferred-priority candidates remain discoverable as matrix rows until
-promoted. Written flow documents carry a one-paragraph `summary` in the
-index (schema 1.4), rendered in the matrix's `Flow summaries` section.
+Deferred-priority candidates stay discoverable as matrix rows until
+promoted. Written flow documents carry a `summary` in the index (schema
+1.4). The matrix renders only its first sentence, beside the row's link. The
+index stays a router; the flow document keeps its own content.
 
-In compact layout the matrix and the deep dives share one file, `docs/flows.md`
-— the matrix is its `## Flow candidate matrix` section and each deep dive is a
+In compact layout the matrix and the deep dives share one file, `docs/flows.md`.
+The matrix is its `## Flow candidate matrix` section. Each deep dive is a
 `##` section below it, up to `COMPACT_DYNAMIC_CAP`. Compact writes no stub
 files: a candidate is either a section or a matrix row.
 
@@ -220,7 +207,7 @@ docs-portfolio/
 ```
 
 Actual cross-repository decisions and epics are dynamic entries under
-`docs-portfolio/decisions/` and `docs-portfolio/epics/`; both collection
+`docs-portfolio/decisions/` and `docs-portfolio/epics/`. Both collection
 indexes are catalog records (`portfolio_decisions_index`,
 `epics_index`). Collection procedure and cross-repository writing
 specifics live in [`portfolio.md`](portfolio.md).
@@ -233,19 +220,19 @@ The catalog owns five independent dimensions:
   packs;
 - **platforms** describe where artifacts run and add platform constraints;
 - **frameworks** supply detection, terminology, evidence queries, and verified
-  commands but do not add a parallel framework tree;
+  commands; they do not add a parallel framework tree;
 - **concerns** add evidenced cross-cutting documents or sections;
 - **audiences** add reader-specific views.
 
 All dimensions are multi-select. Shared paths are defined once with multiple
-selectors, retain every matching origin, and never duplicate. Selecting any
-child also selects each cataloged ancestor `README.md`; there are no manual
+selectors, keep every matching origin, and never duplicate. Selecting any
+child also selects each cataloged ancestor `README.md`. There are no manual
 folder-index trigger lists.
 
 ### Shape-owned paths
 
-The catalog is authoritative. Detailed composition notes, each carrying its
-own exact path additions, are available for 11 repository shapes:
+The catalog is authoritative. Detailed composition notes, each with its own
+exact path additions, exist for 11 repository shapes:
 [API-service](profiles/shape-api-service.md), [web-app](profiles/shape-web-app.md),
 [library/SDK](profiles/shape-library-sdk.md), [data-pipeline](profiles/shape-data-pipeline.md),
 [infrastructure-platform](profiles/shape-infrastructure-platform.md),
@@ -254,7 +241,7 @@ own exact path additions, are available for 11 repository shapes:
 [embedded-iot](profiles/shape-embedded-iot.md), and [smart-contract](profiles/shape-smart-contract.md).
 
 Three catalog layout groups select their document packs directly from the
-catalog with no separate profile guide:
+catalog, with no separate profile guide:
 
 ```text
 worker-serverless
@@ -272,60 +259,63 @@ ml-system
 ```
 
 Platform-specific packaging, signing, permissions, lifecycle, compatibility,
-and distribution details are sections inside their owning documents rather
-than one file per framework.
+and distribution details are sections inside their owning documents, not one
+file per framework.
 
 ### Audience-profile roots
 
-Audience-profile roots are intentionally visible in the plan, not hidden as
-generic conditionals. Only the BA process/rule/traceability set and the agent
-flow/flow-derived glossary views require a flow graph; Product Owner
-documents use code, manifests, history, and ticket/stakeholder evidence as
-applicable and do not globally hard-gate on flow data. Each profile's exact
-generated paths are listed in its own composition notes:
+Audience-profile roots are visible in the plan, not hidden as generic
+conditionals. Only the BA process/rule/traceability set requires a flow graph.
+Product Owner documents use code, manifests, history, and ticket/stakeholder
+evidence as applicable. They do not globally hard-gate on flow data. Each
+profile's own composition notes list its exact generated paths:
 [Business Analysts](profiles/audience-business-analysts.md),
 [Product Owners](profiles/audience-product-owners.md),
-[coding agents](profiles/audience-coding-agents.md),
 [operators](profiles/audience-operators.md), and
 [security reviewers](profiles/audience-security-reviewers.md).
 
 ## Existing documentation
 
-Before moving existing documents, inventory and propose one action per file:
-keep, migrate, merge, archive, or delete. Moving, merging, archiving, and
-deleting require explicit user approval. Archive approved obsolete material
-under `docs/_archive/<year>/` (or `docs-portfolio/_archive/<year>/`); audits
-exclude that directory.
+Before moving existing documents, inventory them and propose one action per
+file: keep, migrate, merge, archive, or delete. Moving, merging, archiving,
+and deleting require explicit user approval. Archive approved obsolete
+material under `docs/_archive/<year>/` (or `docs-portfolio/_archive/<year>/`).
+Audits exclude that directory.
 
 ## Unmanaged documents
 
 An **unmanaged document** is a `.md` / `.mdx` file under `docs/` or
-`docs-portfolio/` that has no manifest entry — Docforge did not generate it
+`docs-portfolio/` that has no manifest entry. Docforge did not generate it
 and does not own it (user-written notes, other tools' output, hand-maintained
-guides). When a run first sees one, it asks once per file:
+guides). When a run first sees one, ask once per file, as a Turn 2
+question ([`../workflows/intake.md`](../workflows/intake.md) "Turn
+structure"):
 
-- **Keep self-managed** (recommended) — leave the file in place and record it
+- **Keep self-managed** (recommended): leave the file in place. Record it
   in `project.unmanaged_docs` (`[{path, decided_at}]`) with
   `manage_manifest.{py,js} unmanaged add`. Self-managed docs are **never
-  tracked, never re-asked**: scans and audits skip them, no scaffold or
-  template touches them, and no future run offers to track or overwrite them.
-- **Archive** — move the file into `docs/_archive/<year>/` (or
+  tracked, never re-asked**. Scans and audits skip them. No scaffold or
+  template touches them. No future run offers to track or overwrite them.
+- **Archive**: move the file into `docs/_archive/<year>/` (or
   `docs-portfolio/_archive/<year>/`) with
   `manage_manifest.{py,js} unmanaged archive`. This is a file move and always
   requires explicit user approval (never under `--auto-accept`).
 
 If the user later asks to **update** an unmanaged doc, update its content
-with the normal grounding and writing quality — but never add a manifest
-entry, never stamp Docforge provenance, and keep it in `unmanaged_docs`: the
-file keeps belonging to the user. `unmanaged remove` forgets the record
-without touching the file (the doc is then foreign again and will be asked
-about on the next run).
+with normal grounding and writing quality. Never add a manifest entry. Never
+stamp Docforge provenance. Keep it in `unmanaged_docs`; the file still belongs
+to the user. `unmanaged remove` forgets the record without touching the file.
+The doc is then foreign again, and the next run asks about it.
+
+Legacy agent files (`docs/agents.md`, `docs/agents/`, and root `AGENTS.md`,
+`CLAUDE.md`, shims) are not unmanaged documents: they are left on disk
+untouched and ignored, never triaged, tracked, archived or audited.
 
 **Root `README.md` special case.** Catalog `root_readme` targets the
-repo-root `README.md`. When that file already exists and is non-trivial /
+repo-root `README.md`. When that file exists and is non-trivial /
 valuable (substantial user-facing content, not an empty stub), do not silently
 overwrite it with the Docforge template. Present exactly **migrate** / **skip**
-/ **rewrite** and wait for confirmation before any write:
+/ **rewrite**. Wait for confirmation before any write:
 
 - **migrate** — reshape into the `root_readme` contract/template; preserve
   purpose, audience, install/quickstart, and other key facts;
@@ -333,6 +323,6 @@ overwrite it with the Docforge template. Present exactly **migrate** / **skip**
 - **rewrite** — replace with the Docforge `root_readme` template from fresh
   evidence.
 
-`--auto-accept` does not waive this choice. Stub or placeholder READMEs may
-default to rewrite after stating that assessment. Detail:
+`--auto-accept` does not waive this choice. A stub or placeholder README may
+default to rewrite after you state that assessment. Detail:
 [`../workflows/planning.md`](../workflows/planning.md).

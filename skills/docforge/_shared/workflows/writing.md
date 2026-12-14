@@ -9,7 +9,7 @@ For each routed document, load `model_depth` from
 [`../runtime/catalog/README.md`](../runtime/catalog/README.md)) and apply the
 minimum rung in
 [`../references/model-depth-ladders.md`](../references/model-depth-ladders.md).
-It is not a heading checklist: verify evidence, decisions, controls,
+It is not a heading checklist. Verify evidence, decisions, controls,
 interfaces, and stopping conditions before requesting independent audit.
 Document lint also validates illustration budgets and presentation-safe
 fences.
@@ -29,25 +29,58 @@ May combine with `--auto-accept`.
 
 ## Write one document
 
+### Fact ledger
+
+Before the first writer starts (serial or fanned out), and again after any
+`reconcile`, `add`, `retire`, or status change to `skipped`, the orchestrator
+runs `manage_manifest fact-ledger --repo <repo>`. It resolves
+[`../content/fact-map.md`](../content/fact-map.md) against the selected
+documents and writes `.docforge/fact-ledger.json`:
+
+- For every fact class: its owner and fallback with `selected` yes/no, and
+  the one `host` (the owner if selected, else the fallback, else `null`,
+  meaning the fact is not documented at this selection).
+- For every selected document: the facts it `owns` and the facts it
+  `links_to`, each with the host's file and, inside a compact host, the
+  member `section`.
+
+Like the architecture ledger, it is computed once, read by every writer, and
+edited by none. Regenerate it, never patch it.
+
+Every writer card carries its document's slice
+(`fact-ledger --repo <repo> --document <id>` prints it) as two lists:
+
+- **Facts you own** — state each once, at this document's depth. An `as:
+  fallback` entry means the owner is not selected and this document writes
+  the fact in one section instead.
+- **Facts you link to (path)** — name the fact in a phrase and link the host
+  path; never restate it. A fact whose host is `null` is not documented, so
+  neither state it nor link it.
+
+A router's slice is empty: its only content is one sentence and its child
+table. The whole-tree gate's `duplicate-content` check
+([`validation.md`](validation.md) "Whole-tree gate") catches a restated fact.
+
 ### Parallel fan-out of independent documents
 
 When several pending documents are independent — no child-before-ancestor
 ordering (see Bottom-up README closeout) and no shared target file with a
 sibling worker — the orchestrator may spawn sub-agents to write them in
-parallel. Spawn only when it genuinely helps (large batches, many small
+parallel. Spawn only when it helps (large batches, many small
 independent documents); otherwise keep the serial `write_order` loop.
 Contract ([`../references/parallel-execution.md`](../references/parallel-execution.md)):
 
 - Before fan-out, the orchestrator scaffolds any shared ancestor indexes
   serially (indexes may exist before their children — see Bottom-up README
-  closeout), sets each document `in_progress` serially, and ensures
-  `manifest["graph"]` is locked — self-healing with
-  `set-graph --repo <repo>` first if it is somehow still absent. A worker
+  closeout). It sets each document `in_progress` serially and ensures
+  `manifest["graph"]` is locked, self-healing with
+  `set-graph --repo <repo>` first if it is still absent. A worker
   never calls `precheck_graph` or `set-graph` itself and never selects or
   relocks a provider. On a Portfolio-collection root, an absent lock is
   expected and is never self-healed.
 - Each worker receives its document card (route, `requires`, audience,
-  presentation, the illustration brief — the declared
+  presentation, its fact-ledger slice — facts you own and facts you link to
+  with their paths, per Fact ledger above — the illustration brief — the declared
   `illustration_views` with their reader questions, `## Illustration`
   trigger, per-illustration budget — and the group
   voice), evidence budget, one target artifact, and the session's
@@ -57,19 +90,19 @@ Contract ([`../references/parallel-execution.md`](../references/parallel-executi
   below), provenance, mechanical lint — on **only its own artifact file**.
   It never calls `manage_manifest` and never edits shared indexes, other
   documents, the manifest, or the shared `.docforge/provenance/` folder
-  sidecars (`json` storage mode) — the orchestrator owns those.
+  sidecars (`json` storage mode). The orchestrator owns those.
 - Each worker returns a result contract (see parallel-execution.md): claims
   grounded with sources, unresolved gaps, lint findings, any defect it
   could not clear, and — in `json` storage mode — its stamped provenance
   payload (`id`/`title`/`description` + `docforge_provenance`) for the
   orchestrator to merge.
 
-After all workers return, the orchestrator merges (including serially
-merge-editing each worker's provenance payload into its folder sidecar when
-`project.provenance_storage` is `json`), applies the status transitions
-(`in_progress` → `generated`) serially per returned artifact, then proceeds
-to the independent audit (see Independent audit), which may also run
-concurrently with serial recording.
+After all workers return, the orchestrator merges. When
+`project.provenance_storage` is `json`, that includes serially merge-editing
+each worker's provenance payload into its folder sidecar. It applies the status
+transitions (`in_progress` → `generated`) serially per returned artifact, then
+proceeds to the independent audit (see Independent audit). Audits may run
+concurrently, with serial recording.
 
 ### Parallel architecture writing (standard layout)
 
@@ -80,12 +113,12 @@ documents follow the standard-layout parallel contract:
 2. Spawn one independent writer per architecture artifact where
    dependencies permit. Each writer receives its route, contract, template,
    depth, audience, and voice; **only its ledger slice**; canonical block and
-   relationship IDs; owned and forbidden fact classes; bounded evidence
+   relationship IDs; its fact-ledger slice (owned and linked fact classes); bounded evidence
    questions; approved external sources; illustration obligations; its
    target file; and its acceptance checks.
 3. Writers never edit the manifest, indexes, sidecars, sibling documents, or
    the architecture ledger. They may run concurrently even when documents
-   cross-link, because the ledger freezes canonical identities; the
+   cross-link, because the ledger freezes canonical identities. The
    orchestrator adds final links after all targets exist.
 4. Merge provenance and state transitions serially; finalize section indexes
    after children complete.
@@ -95,13 +128,13 @@ documents follow the standard-layout parallel contract:
 Compact architecture targets one merged file, so direct parallel editing
 would collide. Use **payload-mode workers**:
 
-- Each worker independently writes one selected architecture section and
-  returns Markdown plus provenance; workers do not edit `docs/architecture.md`.
+- Each worker writes one selected architecture section and returns Markdown
+  plus provenance. Workers do not edit `docs/architecture.md`.
 - The orchestrator validates each payload, then merges sections
   deterministically by catalog/compact order.
-- Provenance is merged serially.
-- Up to six subsystem sections fold into the compact architecture document;
-  additional subsystem candidates remain in the displayed candidate matrix
+- Merge provenance serially.
+- Up to six subsystem sections fold into the compact architecture document.
+  Other subsystem candidates remain in the displayed candidate matrix
   unless the user switches to standard layout. The pack gate must show this
   loss of depth before confirmation.
 
@@ -129,9 +162,9 @@ single owning artifact.
 ### Parallel flow writing (compact layout)
 
 Compact layout still runs the complete v3 analysis and cold-card review. Give
-each selected flow an independent summary-payload worker; workers do not edit
+each selected flow an independent summary-payload worker. Workers do not edit
 `docs/flows.md`. The orchestrator validates and merges concise adaptive
-sections deterministically, while retaining `.docforge/flow-analysis.json` as
+sections deterministically. It keeps `.docforge/flow-analysis.json` as
 the complete pack for later expansion to standard layout.
 
 For the next document in `write_order` (serial mode):
@@ -145,12 +178,12 @@ For the next document in `write_order` (serial mode):
    section, and reader question), the instruction's illustration trigger,
    and the per-illustration budget — plus the
    group's **voice** line. Count follows those declared obligations, never
-   document length. Derive it from the
+   document length. Derive the card from the
    manifest and the document's route
    (`query_catalog.{py,js} --route <id>`), never from a second plan file.
-   This applies to every document — fresh start and revise, flow documents
-   and static ones alike. A parallel worker receives the same card as its
-   brief (see Parallel fan-out) rather than printing its own.
+   This applies to every document: fresh start and revise, flow and static.
+   A parallel worker receives the same card as its brief (see Parallel
+   fan-out) instead of printing its own.
 1. Check every capability in its `requires` list. On a Portfolio-collection
    root (see [`../rules.md`](../rules.md) "Code-graph precondition"), a
    `code_graph` requirement is already resolved as "no source of its own" —
@@ -178,11 +211,11 @@ For the next document in `write_order` (serial mode):
    evidence-conditional: write it when the evidence exists, delete the
    scaffold when it does not. Apply the instruction's `## Illustration`
    block and the per-illustration budget in
-   [`../references/illustration.md`](../references/illustration.md) — a view
-   carrying its own `depth` is bounded by that instead of the document's.
-   Count follows declared obligations, never document length: a diagram that
-   answers no question of its own is decoration and is rejected. Apply the
-   group voice from
+   [`../references/illustration.md`](../references/illustration.md). A view
+   carrying its own `depth` is bounded by that, not the document's.
+   Count follows declared obligations, never document length. A diagram that
+   answers no question of its own is decoration; reject it.
+   Apply the group voice from
    [`../references/voice.md`](../references/voice.md) the same way.
 3. Materialize that document and selected ancestor indexes:
 
@@ -201,8 +234,8 @@ For the next document in `write_order` (serial mode):
    2.2. Re-ground in this order — native tool first, whole-file read last:
 
    1. Read the session's locked provider from `manifest["graph"]`
-      (`.docforge/manifest.json`). Never re-detect and never re-ask; it was
-      locked once, automatically, by `manage_manifest.{py,js} init`
+      (`.docforge/manifest.json`). Never re-detect and never re-ask.
+      `manage_manifest.{py,js} init` locked it once, automatically
       ([`../references/graph/graph-sources.md`](../references/graph/graph-sources.md)
       "Session persistence").
    2. `graph` absent because no provider is ready **and this is not a
@@ -222,8 +255,8 @@ For the next document in `write_order` (serial mode):
       set, then whole-file only under its listed narrow conditions, then
       git history last. Never open a whole file as the first move.
 
-   Provenance stamping — the writer gathers, verifies, and stamps all
-   candidate `path` / `role` / `git_blob` evidence inline:
+   Provenance stamping — gather, verify, and stamp all candidate
+   `path` / `role` / `git_blob` evidence inline:
 
    - The generated markdown carries **no frontmatter at all**. Each
      document's public identity (`id`, `title`, `description` — a
@@ -241,21 +274,21 @@ For the next document in `write_order` (serial mode):
      (`code`, `config`, `manifest`, `doc`, `test`, or `history`) and
      `git_blob` = the SHA-1 of `blob <len>\0` + file bytes (same value as
      `git hash-object <path>` and `check_staleness.{py,js}`'s blob helper).
-   - Always additionally stamp `git_blob_normalized` — the same blob-style
-     SHA-1 but over the file's bytes after normalizing line endings
+   - Always also stamp `git_blob_normalized`: the same blob-style
+     SHA-1 over the file's bytes after normalizing line endings
      (CRLF/CR -> LF), stripping trailing whitespace per line, and stripping
-     trailing blank lines at EOF; omit the field only when the file is not
-     UTF-8 text. A claim citing a specific line range rather than the whole
+     trailing blank lines at EOF. Omit the field only when the file is not
+     UTF-8 text. A claim citing a specific line range, not the whole
      file → also record `evidence_range: {start, end}` (1-indexed,
      inclusive, same convention as the `path#Lstart-Lend` body-text
-     evidence locators) and `range_blob` — the blob-style SHA-1 of just
+     evidence locators) and `range_blob`, the blob-style SHA-1 of only
      those lines' bytes. Compute all three with one command so every write
      turn hashes identically to what `check_staleness.{py,js}` recomputes
      later: `hash_evidence.{py,js} --repo <repo> --path <path> [--range
      <start>-<end>] --json`. Never hand-derive `git_blob_normalized` or
-     `range_blob` — unlike `git_blob` (which matches ubiquitous
+     `range_blob`. Unlike `git_blob` (which matches
      `git hash-object`), these two have no standard-tool equivalent, so an
-     ad hoc reimplementation risks silently diverging from what
+     ad hoc reimplementation can silently diverge from what
      `check_staleness` recomputes later.
    - Empty `sections: []` is valid only while the document is `planned` or
      a fresh scaffold; lint rejects empty sections for written documents.
@@ -263,9 +296,9 @@ For the next document in `write_order` (serial mode):
      [`../references/provenance-tracking.md`](../references/provenance-tracking.md).
    - After an update that touched only some sections, restamp those
      sections' sources and leave FRESH sections' provenance rows unchanged.
-   - In `json` storage mode the folder sidecar is a **shared file** —
-     parallel workers never write it (see Parallel fan-out): each worker
-     returns its stamped provenance payload in its result contract, and the
+   - In `json` storage mode the folder sidecar is a **shared file**.
+     Parallel workers never write it (see Parallel fan-out). Each worker
+     returns its stamped provenance payload in its result contract. The
      orchestrator merge-edits the sidecar entries serially per returned
      artifact, together with the status transitions. Serial writers may
      merge-edit the sidecar directly.
@@ -280,21 +313,17 @@ For the next document in `write_order` (serial mode):
    ```
 
    The writer writes the readable authoring form
-   (`[readable label](path/to/file.ext#L10-L20)`); this pass pins it to the
+   (`[readable label](path/to/file.ext#L10-L20)`). This pass pins it to the
    current commit, validates that every path exists and every range is
    inside its file, and stamps `provenance.git_commit`. A nonzero exit names
-   references that could not be resolved — fix the reference, never the URL
+   unresolved references. Fix the reference, never the URL
    by hand. Skip this step when `project.repository` is undeclared: source
-   mentions then stay unlinked prose, which is a supported state, not a
+   mentions then stay unlinked prose, a supported state, not a
    defect (`manage_manifest set-repository` declares it once).
 6. Run the document linter and any audit-profile-specific mechanical
    checks. Pass `--repo <repo>` so the linter knows the declared permalink
-   base; without it a legitimate permalink is reported like any other source
-   link. For the `agents-kernel` output (`AGENTS.md`, a
-   `SPECIAL_DOC_OUTPUTS` member that `lint_document.{py,js}` skips; see
-   [`../runtime/documents/README.md`](../runtime/documents/README.md)), the
-   mechanical gate is `lint_agents_kernel.{py,js} --file <path> --repo
-   <root>` in place of `lint_document.{py,js}`.
+   base. Without it, a legitimate permalink is reported like any other source
+   link.
 7. Independently audit it (below).
 8. Record the result:
 
@@ -311,10 +340,10 @@ For the next document in `write_order` (serial mode):
 9. A passing artifact may transition to `complete`. A failed artifact
    becomes `needs_review`, then returns to `in_progress` for revision.
 10. Wire connections unconditionally. After the document reaches `complete`,
-    apply its instruction's Connections block — link every related document
-    it names that is selected and materialized — and update owning-index
+    apply its instruction's Connections block: link every related document
+    it names that is selected and materialized. Update owning-index
     related-document pointers. No related document exists yet → leave the
-    pointer out; the whole-tree gate's reachability and section-cohesion
+    pointer out. The whole-tree gate's reachability and section-cohesion
     checks are the backstop ([`validation.md`](validation.md) "Whole-tree
     gate").
 
@@ -332,21 +361,20 @@ a passing `cold-pass` audit record.
 
 After writing, start a separate cold, artifact-only pass with only the
 artifact, its catalog contract, target depth, relevant quality checks, and
-cited sources; do not carry over writer reasoning (mechanical lint,
-including the `agents-kernel` carve-out, is step 6 above — not part of this
-pass). Record `mode: cold-pass`. Mechanical checks alone never produce a
-completion verdict. Full audit procedure:
+cited sources. Do not carry over writer reasoning. Mechanical lint is
+step 6 above, not part of this pass. Record `mode: cold-pass`. Mechanical
+checks alone never produce a completion verdict. Full audit procedure:
 [`../references/document-audit.md`](../references/document-audit.md).
 
-Independent artifact-only audits may run concurrently, but their manifest
-results are recorded serially by the orchestrator as required by
+Independent artifact-only audits may run concurrently. The orchestrator
+records their manifest results serially, per
 [`../references/parallel-execution.md`](../references/parallel-execution.md).
 
 ### Architecture-pack audit
 
 For architecture groups, run one cold, artifact-only audit agent per finished
-document (concurrently where possible); auditors receive no writer reasoning.
-After individual passes, run a final **architecture-pack audit** that
+document (concurrently where possible). Auditors receive no writer reasoning.
+After individual passes, run a final **architecture-pack audit**. It
 verifies:
 
 - every ledger block has exactly one reader-facing owner or an explicit
@@ -364,9 +392,9 @@ verifies:
 
 Record the result with `architecture_plan audit --repo <repo> --verdict
 <PASS|FAIL> --report <path>`. A failed pack audit sends affected documents to
-`needs_review`; corrections may fan out as another parallel artifact-only
+`needs_review`. Corrections may fan out as another parallel artifact-only
 wave, followed by fresh cold audits and a repeated pack audit. Architecture
-groups cannot complete without a passing pack audit — the whole-tree gate
+groups cannot complete without a passing pack audit. The whole-tree gate
 also refuses a completed architecture group whose ledger audit is not
 `passed`.
 
@@ -394,8 +422,8 @@ cannot complete while the ledger audit is not `passed`.
 
 ## Bottom-up README closeout
 
-Section READMEs are the top-down entry points of the tree, so they are
-finalized **after** their child documents — never before. Ancestor indexes
+Section READMEs are the top-down entry points of the tree. Finalize them
+**after** their child documents, never before. Ancestor indexes
 may be scaffolded early (so the tree exists), but a README must not be
 grounded or audited until the children it routes to are materialized.
 
@@ -405,7 +433,7 @@ READMEs deepest-first:
 ```text
 deepest collection READMEs (concepts, runbooks, decisions, migrations, epics)
 → area READMEs (architecture, product, engineering, operations, reference,
-  security, contributing, agents, portfolio)
+  security, contributing, portfolio)
 → docs/README.md
 → root README.md
 ```
@@ -413,14 +441,14 @@ deepest collection READMEs (concepts, runbooks, decisions, migrations, epics)
 For each README-capable document (`folder-index`, `docs-index`, `ba-index`,
 `po-index`, `portfolio-index`, `portfolio-decisions-index`,
 `decision-index`; `flow-index` is rendered from the flow index first),
-re-ground it from repository evidence and the completed children:
-self-introduction, at-a-glance, scope and boundaries, start-here reading
-paths, child map with one reader question per child, related sections, and
-an honest empty state when no child is evidenced. Stamp provenance per
-heading, run the mechanical gate (`lint_document.{py,js}` plus the
+re-ground it from repository evidence and the completed children: one
+introductory sentence, then one table with one line per child (or an honest
+empty state when no child is evidenced). A router adds no at-a-glance,
+mental-model, scope, or start-here section; each child owns its own facts.
+Stamp provenance per heading, run the mechanical gate (`lint_document.{py,js}` plus the
 `scaffold_docs.{py,js} --audit` README child-coverage check), then the
 independent audit, and record the result. Never restate child-owned facts
 or link a child that is not selected and materialized.
 
-Next: once every selected document passes individually, proceed to
-[`validation.md`](validation.md) for the whole-tree gate.
+Next: once every selected document passes individually, run the whole-tree
+gate in [`validation.md`](validation.md).

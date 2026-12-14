@@ -12,8 +12,8 @@ Content contract files owned by the `engineering` group.
 - `styling.md` → [styling.md](styling.md)
 - `testing-guide.md` → [testing-guide.md](testing-guide.md)
 
-One-line summaries are machine-readable via `query_catalog --category engineering`.
+Machine-readable one-line summaries: `query_catalog --category engineering`.
 
 ## Boundaries
 
-Files here are referenced by exact path from catalog records (`.metadata/catalog/documents/engineering/`); do not rename without updating the referencing record.
+Catalog records (`.metadata/catalog/documents/engineering/`) reference these files by exact path. Do not rename without updating the referencing record.

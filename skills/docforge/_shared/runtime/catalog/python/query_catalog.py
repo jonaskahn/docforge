@@ -76,7 +76,7 @@ MODEL_DEPTHS = {
 }
 MODEL_DEPTH_ORDER = ("c4", "arc42", "stride", "adr", "prov", "mermaid")
 CONTRACT_REVISION_RE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
-PROFILE_DIMENSIONS = ["shapes", "platforms", "frameworks", "concerns", "audiences", "vendors"]
+PROFILE_DIMENSIONS = ["shapes", "platforms", "frameworks", "concerns", "audiences"]
 REQUIRED_DOC_FIELDS = {
     "id",
     "type",
@@ -221,7 +221,6 @@ GROUP_SUMMARIES = {
     "contributing": "Contribution guidelines and root-level contributor docs.",
     "records": "Architecture decision records.",
     "portfolio": "Cross-repository portfolio layer for multi-repo diligence.",
-    "agent-context": "Agent-facing context: AGENTS.md and coding-agent views.",
 }
 # Spoken names for a group, so `--group` and `/docforge-revise <area>` accept
 # what a person would actually type. `flow`/`flows` is deliberately absent:
@@ -237,8 +236,6 @@ GROUP_ALIASES = {
     "sec": "security",
     "contrib": "contributing",
     "decisions": "records", "adr": "records", "adrs": "records",
-    "agents": "agent-context", "agent": "agent-context",
-    "coding-agents": "agent-context", "ai": "agent-context",
 }
 
 
@@ -992,7 +989,9 @@ def _validate_presentation(
 
 
 FACT_MAP_PATH = "content/fact-map.md"
-FACT_MAP_ROW_RE = re.compile(r"^\|\s*([^|]+?)\s*\|\s*`([^`]+)`\s*\|\s*(.+?)\s*\|\s*(.+?)\s*\|$", re.MULTILINE)
+FACT_MAP_SECTION_RE = re.compile(r"^## Ownership\n(.*?)(?=^## |\Z)", re.MULTILINE | re.DOTALL)
+FACT_MAP_ID_RE = re.compile(r"`([^`]+)`")
+FACT_MAP_COLUMNS = 5
 KEEP_OUT_SECTION_RE = re.compile(r"## Keep out\n\n(.*?)\n\n## ", re.DOTALL)
 
 
@@ -1010,44 +1009,107 @@ def _keep_out_targets(contract_text: str) -> list[str]:
     return targets
 
 
-def validate_fact_map() -> list[str]:
-    """Every row of `content/fact-map.md` names a fact class one document type
-    owns and one or more others are contested against. Agreement means: each
-    contested type's `## Keep out` table routes that fact to the owner —
-    otherwise the map and the contracts it describes have drifted apart."""
-    errors: list[str] = []
+def _single_id(cell: str) -> str | None:
+    match = FACT_MAP_ID_RE.fullmatch(cell.strip())
+    return match.group(1) if match else None
+
+
+def parse_fact_map() -> tuple[list[dict], list[str]]:
+    """Rows of the `## Ownership` table in `content/fact-map.md`.
+
+    Each row is `{fact, owner, fallback, contested, how}`; `contested` is the
+    list of backticked ids in its cell, empty when the cell names every
+    document instead. A row whose owner or fallback cell is not exactly one
+    backticked id is reported, not guessed at."""
     fact_map_file = SKILL_ROOT / FACT_MAP_PATH
     if not fact_map_file.is_file():
-        return [f"missing {FACT_MAP_PATH}"]
+        return [], [f"missing {FACT_MAP_PATH}"]
     text = fact_map_file.read_text(encoding="utf-8")
-    rows = FACT_MAP_ROW_RE.findall(text)
-    if not rows:
-        return [f"{FACT_MAP_PATH}: no data rows found"]
-    for fact, owner, contested, _how in rows:
-        try:
-            owner_detail = load_type(owner)
-        except ValueError:
-            errors.append(f"fact-map row {fact.strip()!r}: unknown owner id {owner!r}")
+    section = FACT_MAP_SECTION_RE.search(text)
+    if not section:
+        return [], [f"{FACT_MAP_PATH}: no ## Ownership section"]
+    rows: list[dict] = []
+    errors: list[str] = []
+    header_seen = False
+    for line in section.group(1).splitlines():
+        if not line.startswith("|"):
             continue
-        owner_contract = owner_detail.get("contract_file")
-        if not owner_contract or not (SKILL_ROOT / owner_contract).is_file():
-            errors.append(f"fact-map row {fact.strip()!r}: owner {owner!r} has no contract file")
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if not header_seen:
+            header_seen = True
             continue
-        for contested_id in re.findall(r"`([^`]+)`", contested):
-            try:
-                contested_detail = load_type(contested_id)
-            except ValueError:
-                errors.append(f"fact-map row {fact.strip()!r}: unknown contested id {contested_id!r}")
+        if all(set(cell) <= set("-: ") for cell in cells):
+            continue
+        if len(cells) != FACT_MAP_COLUMNS:
+            errors.append(f"fact-map row {cells[0]!r}: expected {FACT_MAP_COLUMNS} cells, found {len(cells)}")
+            continue
+        fact, owner_cell, fallback_cell, contested_cell, how = cells
+        owner = _single_id(owner_cell)
+        fallback = _single_id(fallback_cell)
+        if owner is None:
+            errors.append(f"fact-map row {fact!r}: owner must be exactly one backticked id, found {owner_cell!r}")
+        if fallback is None:
+            errors.append(f"fact-map row {fact!r}: fallback must be exactly one backticked id, found {fallback_cell!r}")
+        if not how:
+            errors.append(f"fact-map row {fact!r}: empty 'How the non-owner refers to it' cell")
+        if owner is None or fallback is None:
+            continue
+        rows.append({
+            "fact": fact,
+            "owner": owner,
+            "fallback": fallback,
+            "contested": FACT_MAP_ID_RE.findall(contested_cell),
+            "how": how,
+        })
+    if not rows and not errors:
+        errors.append(f"{FACT_MAP_PATH}: no data rows found")
+    return rows, errors
+
+
+def _contract_text(doc_id: str, role: str, fact: str, errors: list[str]) -> tuple[dict | None, str | None]:
+    try:
+        detail = load_type(doc_id)
+    except ValueError:
+        errors.append(f"fact-map row {fact!r}: unknown {role} id {doc_id!r}")
+        return None, None
+    contract = detail.get("contract_file")
+    if not contract or not (SKILL_ROOT / contract).is_file():
+        errors.append(f"fact-map row {fact!r}: {role} {doc_id!r} has no contract file")
+        return detail, None
+    return detail, (SKILL_ROOT / contract).read_text(encoding="utf-8")
+
+
+def validate_fact_map() -> list[str]:
+    """Every row of `content/fact-map.md` names a fact class one document type
+    owns, one fallback type that writes it when the owner is not selected, and
+    the types contested against it. Agreement means: the owner and fallback
+    exist, the fallback is a different, non-router type, and each contested
+    type's `## Keep out` table routes that fact to the owner -- otherwise the
+    map and the contracts it describes have drifted apart."""
+    rows, errors = parse_fact_map()
+    seen: set[str] = set()
+    for row in rows:
+        fact, owner, fallback = row["fact"], row["owner"], row["fallback"]
+        if fact in seen:
+            errors.append(f"fact-map row {fact!r}: duplicate fact class")
+        seen.add(fact)
+        owner_detail, owner_text = _contract_text(owner, "owner", fact, errors)
+        if owner_detail is None or owner_text is None:
+            continue
+        if fallback == owner:
+            errors.append(f"fact-map row {fact!r}: fallback {fallback!r} is the owner itself")
+        else:
+            fallback_detail, _ = _contract_text(fallback, "fallback", fact, errors)
+            if fallback_detail is not None and fallback_detail.get("answer_shape") == "router":
+                errors.append(f"fact-map row {fact!r}: fallback {fallback!r} is a router and owns no fact")
+        for contested_id in row["contested"]:
+            _, contested_text = _contract_text(contested_id, "contested", fact, errors)
+            if contested_text is None:
                 continue
-            contested_contract = contested_detail.get("contract_file")
-            if not contested_contract or not (SKILL_ROOT / contested_contract).is_file():
-                errors.append(f"fact-map row {fact.strip()!r}: contested id {contested_id!r} has no contract file")
-                continue
-            contested_text = (SKILL_ROOT / contested_contract).read_text(encoding="utf-8")
             targets = _keep_out_targets(contested_text)
             if not any(f"`{owner}`" in target for target in targets):
                 errors.append(
-                    f"fact-map row {fact.strip()!r}: {contested_id!r}'s Keep out "
+                    f"fact-map row {fact!r}: {contested_id!r}'s Keep out "
                     f"does not route to owner {owner!r}"
                 )
     return errors

@@ -6,8 +6,7 @@
     "platforms": "profiles/platforms.json",
     "frameworks": "profiles/frameworks.json",
     "concerns": "profiles/concerns.json",
-    "audiences": "profiles/audiences.json",
-    "vendors": "profiles/vendors.json"
+    "audiences": "profiles/audiences.json"
   },
   "presentation_defaults": {
     "source_evidence": "provenance-only",
@@ -22,8 +21,7 @@
       "security": "security-reviewers",
       "contributing": "engineers",
       "records": "engineers",
-      "portfolio": "product-owners",
-      "agent-context": "coding-agents"
+      "portfolio": "product-owners"
     },
     "by_audience": {
       "engineers": {
@@ -45,11 +43,6 @@
         "code": "contract-only",
         "related_docs": "compact",
         "repository_paths": "hidden"
-      },
-      "coding-agents": {
-        "code": "task-focused",
-        "related_docs": "traceability",
-        "repository_paths": "actionable-only"
       },
       "operators": {
         "code": "task-focused",
@@ -85,8 +78,7 @@
     "security",
     "contributing",
     "records",
-    "portfolio",
-    "agent-context"
+    "portfolio"
   ],
   "capabilities": [
     "code_graph",
@@ -116,120 +108,6 @@
       "tier": "diligence",
       "path": "docs/architecture/decisions/{slug}.md",
       "record": "documents/adr.json"
-    },
-    {
-      "id": "agents_architecture",
-      "tier": "spine",
-      "path": "docs/agents/architecture.md",
-      "record": "documents/agent-context/agents_architecture.json"
-    },
-    {
-      "id": "agents_compact",
-      "tier": "spine",
-      "path": "docs/agents.md",
-      "record": "documents/agent-context/agents_compact.json"
-    },
-    {
-      "id": "agents_conventions",
-      "tier": "spine",
-      "path": "docs/agents/conventions.md",
-      "record": "documents/agent-context/agents_conventions.json"
-    },
-    {
-      "id": "agents_flow",
-      "tier": "spine",
-      "path": "docs/agents/flow.md",
-      "record": "documents/agent-context/agents_flow.json"
-    },
-    {
-      "id": "agents_glossary",
-      "tier": "spine",
-      "path": "docs/agents/glossary.md",
-      "record": "documents/agent-context/agents_glossary.json"
-    },
-    {
-      "id": "agents_kernel",
-      "tier": "spine",
-      "path": "AGENTS.md",
-      "record": "documents/agent-context/agents_kernel.json"
-    },
-    {
-      "id": "agents_layer_rule",
-      "tier": "spine",
-      "path": ".agents/rules/<layer-slug>.md",
-      "record": "documents/agent-context/agents_layer_rule.json"
-    },
-    {
-      "id": "agents_patterns",
-      "tier": "spine",
-      "path": "docs/agents/patterns.md",
-      "record": "documents/agent-context/agents_patterns.json"
-    },
-    {
-      "id": "agents_tech_debt",
-      "tier": "spine",
-      "path": "docs/agents/tech-debt.md",
-      "record": "documents/agent-context/agents_tech_debt.json"
-    },
-    {
-      "id": "agents_testing",
-      "tier": "spine",
-      "path": "docs/agents/testing.md",
-      "record": "documents/agent-context/agents_testing.json"
-    },
-    {
-      "id": "claude_local",
-      "tier": "spine",
-      "path": "CLAUDE.local.md",
-      "record": "documents/agent-context/claude_local.json"
-    },
-    {
-      "id": "claude_settings",
-      "tier": "spine",
-      "path": ".claude/settings.json",
-      "record": "documents/agent-context/claude_settings.json"
-    },
-    {
-      "id": "claude_shim",
-      "tier": "spine",
-      "path": "CLAUDE.md",
-      "record": "documents/agent-context/claude_shim.json"
-    },
-    {
-      "id": "vendor_aider",
-      "tier": "spine",
-      "path": "CONVENTIONS.md",
-      "record": "documents/agent-context/vendor_aider.json"
-    },
-    {
-      "id": "vendor_codex",
-      "tier": "spine",
-      "path": ".codex/instructions.md",
-      "record": "documents/agent-context/vendor_codex.json"
-    },
-    {
-      "id": "vendor_copilot",
-      "tier": "spine",
-      "path": ".github/copilot-instructions.md",
-      "record": "documents/agent-context/vendor_copilot.json"
-    },
-    {
-      "id": "vendor_cursor",
-      "tier": "spine",
-      "path": ".cursor/rules/agents.mdc",
-      "record": "documents/agent-context/vendor_cursor.json"
-    },
-    {
-      "id": "vendor_gemini",
-      "tier": "spine",
-      "path": "GEMINI.md",
-      "record": "documents/agent-context/vendor_gemini.json"
-    },
-    {
-      "id": "vendor_windsurf",
-      "tier": "spine",
-      "path": ".windsurf/rules/agents.md",
-      "record": "documents/agent-context/vendor_windsurf.json"
     },
     {
       "id": "ai_integration",

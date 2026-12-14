@@ -27,6 +27,6 @@
 
 | Owns | Links to | Because |
 |---|---|---|
-| Entities, storage mapping, migrations, transactions, consistency, failure recovery | `arch_low_level` | the component that owns each entity is named there; this document owns the entity's storage contract |
+| Entities, storage mapping, migrations, transactions, consistency, failure recovery | `arch_low_level` | the component owning each entity is named there; this document owns its storage contract |
 | Entity field/schema definitions | the owning schema/reference document | never repeated inline |
-| A state machine that uses this storage | `web_state` | state-management owns the lifecycle; this document owns the durability mechanics beneath it |
+| A state machine that uses this storage | `web_state` | state-management owns the lifecycle; this document owns durability mechanics beneath it |

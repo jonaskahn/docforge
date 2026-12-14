@@ -2,11 +2,10 @@
 
 **Applies when:** the repository ships an iOS, Android, or cross-platform application installed and used on a phone or tablet.
 
-Mobile applications do not control their runtime: the operating system can
-suspend or terminate them, devices vary sharply, and permissions, network
-access, and distribution are mediated by the platform. Document the
-lifecycle boundaries and platform commitments that source code alone cannot
-make clear.
+Mobile applications do not control their runtime. The operating system can
+suspend or terminate them, devices vary sharply, and the platform mediates
+permissions, network access, and distribution. Document the lifecycle
+boundaries and platform commitments source code alone cannot make clear.
 
 ## Additions to the tree
 
@@ -30,7 +29,7 @@ State what survives process death and what does not. Cover launch inputs
 (notification, deep link, restored state), foreground/background
 transitions, background work eligibility and limits, interruption recovery,
 and the exact point at which unsaved work is persisted. Separate an OS
-guarantee from best effort; a task that "continues in the background" is
+guarantee from best effort. A task that "continues in the background" is
 misleading unless its platform grant, time limit, and recovery behavior are
 named.
 
@@ -39,7 +38,7 @@ named.
 Map the principal user journeys to navigation state, persisted data, and
 network-dependent state. Name the source of truth for each and describe the
 offline, slow-network, conflict, and sign-out cases. Do not inventory
-screens; record the rules that keep restored or resumed screens from showing
+screens. Record the rules that keep restored or resumed screens from showing
 stale, unauthorized, or impossible state.
 
 ## `architecture/platform-integration.md`
@@ -47,7 +46,7 @@ stale, unauthorized, or impossible state.
 For each platform capability used (notifications, camera, location, files,
 background execution, authentication, share sheets), state the initiating
 user action, permission or entitlement, data exchanged, supported platforms,
-and behavior when unavailable or denied. This makes a platform-policy change
+and behavior when unavailable or denied. A platform-policy change is then
 diagnosable without reading platform-specific code.
 
 ## `security/permissions.md`

@@ -24,11 +24,10 @@
 
 | # | Element | At | Done wrong |
 |---|---|---|---|
-| 1 | Section introduction: what the product is and who it serves | lead | a feature list with no stated audience |
-| 2 | At-a-glance product mental model | `## At a glance` | detail a member section owns |
-| 3 | Scope and boundaries, linking every unmerged document in this folder | `## Scope and boundaries` | a link to an unmaterialized path |
-| 4 | Product overview: users, problems, capabilities, explicit non-goals | `## Product overview` | an invented roadmap item or implementation detail |
-| 5 | Every field of each selected member's own contract, condensed never summarized | `## {{Member}}` | a shape-gated member appearing when its selector was never evidenced |
+| 1 | One intro sentence: which questions this file answers and for whom | lead | the product described here and again in `## Product overview`; a feature list with no stated audience |
+| 2 | Scope and boundaries, linking every unmerged document in this folder | `## Scope and boundaries` | a link to an unmaterialized path |
+| 3 | Product overview: users, problems, capabilities, explicit non-goals | `## Product overview` | an invented roadmap item or implementation detail |
+| 4 | Every field of each selected member's contract, condensed, never summarized | `## {{Member}}` | a shape-gated member appearing when its selector was never evidenced |
 
 ## Keep out
 
@@ -42,5 +41,5 @@
 
 | Owns | Links to | Because |
 |---|---|---|
-| Section introduction, at-a-glance, scope, product overview, and every selected member's content | every unmerged document in `docs/product/` | the fold covers the tier- and profile-selected members only; the rest keep their own paths |
-| Nothing a folded member owns beyond hosting it | `product.md#<section anchor>` | a folded member has no file of its own; its contract's own links resolve inside this file |
+| Section introduction, scope, product overview, and every selected member's content | every unmerged document in `docs/product/` | the fold covers only tier- and profile-selected members; the rest keep their own paths |
+| Nothing a folded member owns beyond hosting it | `product.md#<section anchor>` | a folded member has no own file; its contract's links resolve inside this file |

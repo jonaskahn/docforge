@@ -20,7 +20,7 @@ _Aliased with: `host-integration` (same content contract)._
 
 | Not here | Lives in |
 |---|---|
-| A host product tutorial | the host's own documentation, linked not reproduced |
+| A host product tutorial | the host's own documentation; link, not reproduce |
 | Marketplace or distribution procedure | `distribution` |
 
 ## Owns / links

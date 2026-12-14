@@ -16,20 +16,9 @@ names the neighbour in bold instead, so it stays self-contained and lintable. --
 
 _Last reviewed: 2026-08-18_
 
-**In one sentence:** this service owns the conversion of expense receipts into
-reviewable, reimbursable ledger entries.
-
-This file covers how the service is shaped: what runs where, what depends on
-what, and which boundaries a change must not cross. A reader with no prior
-project knowledge should finish it able to say where a new receipt source would
-belong and which component would have to change with it.
-
-## At a glance
-
-Three runtime roles: a synchronous HTTP surface users wait on, queue consumers
-that do everything slow, and a shared domain layer neither may bypass. Receipts
-enter through the surface and are finished by the consumers; the domain layer
-owns what a receipt and a report mean, and depends on neither.
+This file answers where each part of the expense service runs, what depends on
+what, and which boundaries a change must not cross, for an engineer about to
+change it.
 
 ## Scope and boundaries
 

@@ -2,11 +2,10 @@
 
 **Applies when:** the repository ships a user-installed application for macOS, Windows, Linux, or multiple desktop platforms.
 
-Desktop applications operate in a long-lived, user-controlled environment:
-many windows and documents may coexist, files and paths are local, and
-updates must preserve user data across versions. Document system integration,
-storage boundaries, and update behavior rather than restating the view
-hierarchy.
+Desktop applications run in a long-lived, user-controlled environment. Many
+windows and documents may coexist, files and paths are local, and updates must
+preserve user data across versions. Document system integration, storage
+boundaries, and update behavior. Do not restate the view hierarchy.
 
 ## Additions to the tree
 
@@ -28,9 +27,9 @@ docs/
 
 Describe launch paths, single-instance or multi-instance behavior, window and
 document restoration, background helpers, termination handling, and crash
-recovery. Name each persistent location and its ownership. A reader must be
-able to answer whether closing a window, quitting the app, or an OS update
-can discard work.
+recovery. Name each persistent location and its ownership. A reader must
+learn whether closing a window, quitting the app, or an OS update can discard
+work.
 
 ## `architecture/ui-and-state.md`
 

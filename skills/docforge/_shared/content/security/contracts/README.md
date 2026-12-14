@@ -12,8 +12,8 @@ Content contract files owned by the `security` group.
 - `threat-model.md` → [threat-model.md](threat-model.md)
 - `threat-register.md` → [threat-register.md](threat-register.md)
 
-One-line summaries are machine-readable via `query_catalog --category security`.
+Machine-readable one-line summaries: `query_catalog --category security`.
 
 ## Boundaries
 
-Files here are referenced by exact path from catalog records (`.metadata/catalog/documents/security/`); do not rename without updating the referencing record.
+Catalog records (`.metadata/catalog/documents/security/`) reference these files by exact path. Do not rename without updating the referencing record.

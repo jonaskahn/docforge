@@ -24,11 +24,12 @@
 | An unverified command | nowhere — ground every command in manifests, CI, or local verification |
 | Configuration semantics or the technology inventory, recreated | `configuration`, `tech_stack` |
 | Running the test suite | `testing_guide` |
+| A second, shorter first-result shortcut beside the full path | `quickstart` |
 
 ## Owns / links
 
 | Owns | Links to | Because |
 |---|---|---|
 | The verified path from prerequisites to a running instance | `quickstart` | the under-a-minute first result is owned there |
-| — | `configuration`, `tech_stack` | owned there, linked not recreated |
+| — | `configuration`, `tech_stack` | owned there; link, not recreate |
 | Running the test suite after setup | `testing_guide` | owned there |

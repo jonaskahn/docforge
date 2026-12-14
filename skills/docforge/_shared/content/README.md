@@ -9,7 +9,6 @@ Contracts, instructions, and templates for every catalog document, organized by 
 
 ## Contents
 
-- [agent-context/](agent-context/README.md) — Agent-facing context: AGENTS.md and coding-agent views.
 - [architecture/](architecture/README.md) — System architecture: structure, boundaries, and integration surfaces.
 - [compact/](compact/instructions.md) — Compact-layout craft for the merged per-group documents (`compact/contracts/`, `compact/instructions.md`, `compact/templates/`).
 - [contributing/](contributing/README.md) — Contribution guidelines and root-level contributor docs.
@@ -61,8 +60,9 @@ bound belongs to is arbitrated in
 [`fact-map.md`](fact-map.md); never cross-file them. For `threat-model`, keep
 the analysis proportionate; the accepted-risk section is the reviewer's
 signal that analysis was performed. When more rigor is warranted, use a
-trust-boundary data-flow with STRIDE per element and one response per threat
-(mitigate / eliminate / transfer / accept) tied to a testable control — link
+trust-boundary data-flow with STRIDE per element; each threat's one response
+(mitigate / eliminate / transfer / accept) and testable control live in its
+`threat-register` row when a register is selected — link
 `data-handling` classifications; do not restate the inventory.
 
 ## Typed profile behavior
@@ -84,9 +84,6 @@ trust-boundary data-flow with STRIDE per element and one response per threat
 - Product Owner documents own feature value/status, evidenced measures, and
   user-facing release notes. Backlog traceability is dynamic and exists only
   with ticket evidence.
-- Agent views are compact linking views. Architecture and patterns require the
-   repository evidence; only flow and flow-derived glossary views require ordered flow evidence;
-  conventions require a conventions source.
 
 The optional instruction file named by the catalog adds writing craft only. It
 must not redefine this contract.

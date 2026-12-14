@@ -52,10 +52,17 @@ class ReadmeScaffoldTests(unittest.TestCase):
             self.assertEqual(entry["id"], "architecture_index")
             self.assertEqual(entry["title"], "Architecture")
             self.assertEqual(entry["provenance"]["schema"], "2.2")
-            self.assertIn("## At a glance", body)
-            for heading in ("## Scope and boundaries", "## Start here", "## Detailed documentation"):
-                self.assertIn(heading, body)
-            self.assertIn("](high-level.md)", body)
+            # A router is one introductory sentence and one child table:
+            # no at-a-glance, mental-model, start-here, or scope section
+            # restating or re-listing what the children own.
+            for heading in (
+                "## At a glance", "## Scope and boundaries", "## Start here",
+                "## Detailed documentation", "## Related sections",
+            ):
+                self.assertNotIn(heading, body)
+            self.assertEqual([line for line in body.splitlines() if line.startswith("## ")], [])
+            self.assertEqual(body.count("| Document | Answers |"), 1)
+            self.assertEqual(body.count("](high-level.md)"), 1)
             self.assertIn("docforge-children:start", body)
             self.assertNotIn("{{TITLE}}", body)
 
@@ -165,10 +172,13 @@ class ReadmeScaffoldTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             body = self._scaffold("py", repo, "docs_index")
             self.assertIn("# Documentation\n", body)
-            self.assertIn("## Start here", body)
-            self.assertIn("## Sections", body)
-            self.assertIn("](architecture/README.md)", body)
-            self.assertIn("](reference/README.md)", body)
+            self.assertNotIn("## Start here", body)
+            self.assertNotIn("## At a glance", body)
+            self.assertNotIn("## Conventions", body)
+            self.assertEqual(body.count("| Folder | Answers |"), 1)
+            # Each section is routed exactly once -- no second reading-path list.
+            self.assertEqual(body.count("](architecture/README.md)"), 1)
+            self.assertEqual(body.count("](reference/README.md)"), 1)
 
     def test_ba_and_po_readmes_scaffold_audience_documents(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -180,10 +190,14 @@ class ReadmeScaffoldTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             ba = self._scaffold("py", repo, "ba_index")
             self.assertIn("# Business Analyst documentation\n", ba)
+            self.assertNotIn("## At a glance", ba)
+            self.assertNotIn("## Start here", ba)
             self.assertIn("](business-rules.md)", ba)
             self.assertIn("](process-flows.md)", ba)
             po = self._scaffold("py", repo, "po_index")
             self.assertIn("# Product Owner documentation\n", po)
+            self.assertNotIn("## At a glance", po)
+            self.assertNotIn("## Start here", po)
             self.assertIn("](feature-catalog.md)", po)
 
     def test_epics_index_appears_at_portfolio_tier_once_an_epic_exists(self) -> None:
@@ -240,7 +254,7 @@ class ReadmeScaffoldTests(unittest.TestCase):
                         section_id="architecture", source_path="source.txt",
                         source_blob=blob_hash(source.read_bytes()),
                     ),
-                    "# Architecture\n\n## At a glance\n\nOverview without the child link.\n",
+                    "# Architecture\n\nOverview without the child link.\n",
                 ),
                 encoding="utf-8",
             )
@@ -394,287 +408,6 @@ class ReadmeFlowIndexTests(unittest.TestCase):
                 self.assertTrue(sources[0]["git_blob"])
                 payload = json.loads(run(runtime, "query_catalog", "--route", "flows_index").stdout)
                 self.assertEqual(payload["contract_revision"], "3.0.0")
-
-
-class AgentContextIsolationTests(unittest.TestCase):
-    """Human and agent outputs are isolated: human indexes and documents never
-    reference active agent outputs, while agent outputs are self-contained."""
-
-    def _scaffold(self, runtime: str, repo: Path, doc_id: str) -> str:
-        result = run(
-            runtime, "scaffold_docs",
-            "--repo", str(repo),
-            "--manifest", str(repo / ".docforge" / "manifest.json"),
-            "--document", doc_id,
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
-        doc = next(item for item in load_manifest(repo)["documents"] if item["id"] == doc_id)
-        return (repo / doc["path"]).read_text(encoding="utf-8")
-
-    def test_docs_index_never_enumerates_agent_children_in_either_layout(self) -> None:
-        bodies = {}
-        for runtime in ("py", "js"):
-            for layout in ("standard", "compact"):
-                with self.subTest(runtime=runtime, layout=layout), tempfile.TemporaryDirectory() as tmp:
-                    repo = Path(tmp)
-                    result = initialize(
-                        runtime, repo, "spine",
-                        audiences=("coding-agents",), layout=layout,
-                    )
-                    self.assertEqual(result.returncode, 0, result.stderr)
-                    manifest = load_manifest(repo)
-                    paths = {doc["path"] for doc in manifest["documents"]}
-                    self.assertIn("AGENTS.md", paths, "fixture must actually select agent docs")
-                    body = self._scaffold(runtime, repo, "docs_index")
-                    agent_doc_links = {
-                        doc["path"].removeprefix("docs/")
-                        for doc in manifest["documents"]
-                        if doc.get("group") == "agent-context"
-                        and doc["path"].startswith("docs/")
-                    }
-                    for link in agent_doc_links:
-                        self.assertNotIn(f"]({link})", body)
-                    self.assertNotIn("docs/agents", body)
-                    bodies[(runtime, layout)] = normalized(body, [repo])
-        for layout in ("standard", "compact"):
-            self.assertEqual(bodies[("py", layout)], bodies[("js", layout)], layout)
-
-    def test_agents_index_is_not_selected_or_scaffoldable(self) -> None:
-        observed = {}
-        for runtime in ("py", "js"):
-            with self.subTest(runtime=runtime), tempfile.TemporaryDirectory() as tmp:
-                repo = Path(tmp)
-                result = initialize(
-                    runtime, repo, "spine",
-                    audiences=("coding-agents",), layout="standard",
-                )
-                self.assertEqual(result.returncode, 0, result.stderr)
-                manifest = load_manifest(repo)
-                ids = {doc["id"] for doc in manifest["documents"]}
-                paths = {doc["path"] for doc in manifest["documents"]}
-                self.assertNotIn("agents_index", ids)
-                self.assertNotIn("docs/agents/README.md", paths)
-
-                topic = run(
-                    runtime, "scaffold_docs",
-                    "--repo", str(repo),
-                    "--manifest", str(repo / ".docforge" / "manifest.json"),
-                    "--document", "agents_architecture",
-                )
-                self.assertEqual(topic.returncode, 0, topic.stderr)
-                self.assertFalse((repo / "docs" / "agents" / "README.md").exists())
-
-                missing = run(
-                    runtime, "scaffold_docs",
-                    "--repo", str(repo),
-                    "--manifest", str(repo / ".docforge" / "manifest.json"),
-                    "--document", "agents_index",
-                )
-                combined = missing.stdout + missing.stderr
-                self.assertEqual(missing.returncode, 2, combined)
-                self.assertIn("document id not found or skipped: agents_index", combined)
-                observed[runtime] = {
-                    "agent_ids": sorted(
-                        doc["id"] for doc in manifest["documents"]
-                        if doc.get("group") == "agent-context"
-                    ),
-                    "returncode": missing.returncode,
-                    "not_found": "document id not found or skipped: agents_index" in combined,
-                }
-        self.assertEqual(observed["py"], observed["js"])
-
-    def _materialize(self, runtime: str, repo: Path) -> None:
-        for doc in load_manifest(repo)["documents"]:
-            result = run(
-                runtime, "scaffold_docs",
-                "--repo", str(repo),
-                "--manifest", str(repo / ".docforge" / "manifest.json"),
-                "--document", doc["id"],
-            )
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-
-    def _findings(self, runtime: str, repo: Path, label: str) -> list[str]:
-        audit = run(
-            runtime, "scaffold_docs",
-            "--repo", str(repo),
-            "--manifest", str(repo / ".docforge" / "manifest.json"),
-            "--audit",
-        )
-        combined = audit.stdout + audit.stderr
-        found, collecting = [], False
-        heading = label.upper()
-        for line in combined.splitlines():
-            if line.startswith(f"{heading} ("):
-                collecting = True
-                continue
-            if collecting:
-                if not line.startswith("  "):
-                    break
-                found.append(line.strip())
-        return found
-
-    def _leaks(self, runtime: str, repo: Path) -> list[str]:
-        return self._findings(runtime, repo, "agent-context leak")
-
-    def _outbound(self, runtime: str, repo: Path) -> list[str]:
-        return self._findings(runtime, repo, "agent-context outbound")
-
-    def test_scaffolded_tree_is_free_of_agent_context_boundary_findings(self) -> None:
-        observed = {}
-        for runtime in ("py", "js"):
-            with self.subTest(runtime=runtime), tempfile.TemporaryDirectory() as tmp:
-                repo = Path(tmp)
-                initialize(runtime, repo, "spine", audiences=("coding-agents",), layout="standard")
-                self._materialize(runtime, repo)
-                observed[runtime] = {
-                    "leaks": self._leaks(runtime, repo),
-                    "outbound": self._outbound(runtime, repo),
-                }
-                self.assertEqual(observed[runtime], {"leaks": [], "outbound": []})
-        self.assertEqual(observed["py"], observed["js"])
-
-    def test_human_document_referencing_agent_context_is_a_finding(self) -> None:
-        """Links, imports, and bare mentions count even in fences and comments."""
-        observed = {}
-        for runtime in ("py", "js"):
-            with self.subTest(runtime=runtime), tempfile.TemporaryDirectory() as tmp:
-                repo = Path(tmp)
-                initialize(runtime, repo, "spine", audiences=("coding-agents",), layout="standard")
-                self._materialize(runtime, repo)
-                index = repo / "docs" / "README.md"
-                index.write_text(
-                    index.read_text(encoding="utf-8")
-                    + "\nSee [architecture](agents/architecture.md), then @AGENTS.md\n"
-                    + "\n```sh\ncat AGENTS.md\n```\n"
-                    + "<!-- docs/agents/testing.md -->\n",
-                    encoding="utf-8",
-                )
-                leaks = self._leaks(runtime, repo)
-                details = {re.sub(r"^[^:]+:\d+ ", "", item) for item in leaks}
-                self.assertEqual(
-                    details,
-                    {
-                        "[markdown-link] -> docs/agents/architecture.md",
-                        "[at-import] -> AGENTS.md",
-                        "[agent-output-path] -> AGENTS.md",
-                        "[agent-output-path] -> docs/agents/testing.md",
-                    },
-                )
-                fenced_line = next(
-                    number
-                    for number, line in enumerate(index.read_text(encoding="utf-8").splitlines(), 1)
-                    if line.strip() == "cat AGENTS.md"
-                )
-                self.assertTrue(
-                    any(
-                        f":{fenced_line} [agent-output-path] -> AGENTS.md" in item
-                        for item in leaks
-                    ),
-                    leaks,
-                )
-                observed[runtime] = leaks
-        self.assertEqual(observed["py"], observed["js"])
-
-    def test_agent_document_outbound_references_are_findings(self) -> None:
-        expected = {
-            "[markdown-link] -> ../architecture/high-level.md",
-            "[agent-output-path] -> docs/agents/testing.md",
-            "[raw-url] -> https://example.com/guide",
-            "[at-import] -> docs/product/overview.md",
-            "[managed-document-path] -> docs/architecture/high-level.md",
-            "[managed-document-path] -> docs/product/overview.md",
-        }
-        observed = {}
-        for runtime in ("py", "js"):
-            with self.subTest(runtime=runtime), tempfile.TemporaryDirectory() as tmp:
-                repo = Path(tmp)
-                initialize(runtime, repo, "spine", audiences=("coding-agents",), layout="standard")
-                self._materialize(runtime, repo)
-                view = repo / "docs" / "agents" / "architecture.md"
-                view.write_text(
-                    view.read_text(encoding="utf-8")
-                    + "\n[Human architecture](../architecture/high-level.md)\n"
-                    + "Peer output: docs/agents/testing.md\n"
-                    + "External reference: https://example.com/guide\n"
-                    + "@../product/overview.md\n"
-                    + "```text\n"
-                    + "docs/architecture/high-level.md\n"
-                    + "```\n"
-                    + "<!-- docs/product/overview.md -->\n",
-                    encoding="utf-8",
-                )
-                outbound = self._outbound(runtime, repo)
-                details = {re.sub(r"^[^:]+:\d+ ", "", item) for item in outbound}
-                self.assertEqual(details, expected)
-                self.assertEqual(len(outbound), len(expected))
-                observed[runtime] = outbound
-        self.assertEqual(observed["py"], observed["js"])
-
-    def test_agent_source_config_paths_and_commands_are_not_outbound_findings(self) -> None:
-        observed = {}
-        for runtime in ("py", "js"):
-            with self.subTest(runtime=runtime), tempfile.TemporaryDirectory() as tmp:
-                repo = Path(tmp)
-                initialize(runtime, repo, "spine", audiences=("coding-agents",), layout="standard")
-                self._materialize(runtime, repo)
-                view = repo / "docs" / "agents" / "architecture.md"
-                view.write_text(
-                    view.read_text(encoding="utf-8")
-                    + "\nSources: src/runtime/parser.py, config/docforge.yaml, pyproject.toml.\n"
-                    + "```sh\n"
-                    + "python3 -m unittest tests.test_parser\n"
-                    + "node scripts/check.js --config config/docforge.json\n"
-                    + "```\n"
-                    + "<!-- source config: config/strict.yaml -->\n",
-                    encoding="utf-8",
-                )
-                observed[runtime] = self._outbound(runtime, repo)
-                self.assertEqual(observed[runtime], [])
-        self.assertEqual(observed["py"], observed["js"])
-
-    def test_repository_without_the_agent_audience_can_never_leak(self) -> None:
-        """Targets come from the manifest, so a repo that owns `agents/` or
-        `.claude/settings.json` itself is untouchable by this rule."""
-        for runtime in ("py", "js"):
-            with self.subTest(runtime=runtime), tempfile.TemporaryDirectory() as tmp:
-                repo = Path(tmp)
-                initialize(runtime, repo, "spine", layout="standard")
-                self._materialize(runtime, repo)
-                index = repo / "docs" / "README.md"
-                index.write_text(
-                    index.read_text(encoding="utf-8")
-                    + "\nOur `src/agents/` package and `.claude/settings.json` are hand-written.\n",
-                    encoding="utf-8",
-                )
-                self.assertEqual(self._leaks(runtime, repo), [])
-
-    def test_standard_agent_folder_is_routerless_and_readme_reachability_exempt(self) -> None:
-        """Standard topic files intentionally have no README router above them,
-        so ordinary README child coverage must not report them as unreachable."""
-        observed = {}
-        for runtime in ("py", "js"):
-            with self.subTest(runtime=runtime), tempfile.TemporaryDirectory() as tmp:
-                repo = Path(tmp)
-                result = initialize(
-                    runtime, repo, "spine",
-                    audiences=("coding-agents",), layout="standard",
-                )
-                self.assertEqual(result.returncode, 0, result.stderr)
-                self._materialize(runtime, repo)
-                manifest = load_manifest(repo)
-                topic_paths = {
-                    doc["path"] for doc in manifest["documents"]
-                    if doc.get("group") == "agent-context"
-                    and doc["path"].startswith("docs/agents/")
-                }
-                self.assertTrue(topic_paths)
-                self.assertTrue(all((repo / path).is_file() for path in topic_paths))
-                self.assertFalse((repo / "docs" / "agents" / "README.md").exists())
-                coverage = self._findings(runtime, repo, "readme child coverage")
-                agent_findings = [item for item in coverage if "docs/agents" in item]
-                self.assertEqual(agent_findings, [], coverage)
-                observed[runtime] = agent_findings
-        self.assertEqual(observed["py"], observed["js"])
 
 
 class SectionCohesionTests(unittest.TestCase):

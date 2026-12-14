@@ -143,8 +143,8 @@ GitNexus MCP or the offline lbug reader, see
 - `organize apply` — validates and applies organization (names, slugs,
   families, roles, paths); may move/copy/delete flow files; rewrites the index.
 - `render` — writes `docs/flows/README.md` (default) with provenance
-  referencing the index; documented rows with a written `summary` also
-  appear in the rendered `Flow summaries` section.
+  referencing the index; a documented row with a written `summary` shows its
+  first sentence beside the row's link (one line, never a paragraph).
 
 The default main budget follows `project.scale.class` (small 15, medium 25,
 large 40; fallback 15). Confirmed native flows rank above candidates.

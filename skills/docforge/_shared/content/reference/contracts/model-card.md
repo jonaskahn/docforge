@@ -8,7 +8,7 @@
 
 _Aliased with: `model-lifecycle` (same content contract)._
 
-External authority: the Model Cards for Model Reporting shape (Mitchell et al., 2019) — model details, intended use, training data summary, evaluation results, limitations, out-of-scope uses, in that fixed order.
+External authority: the Model Cards for Model Reporting shape (Mitchell et al., 2019). Fixed order: model details, intended use, training data summary, evaluation results, limitations, out-of-scope uses.
 
 ## Must present
 
@@ -18,7 +18,7 @@ External authority: the Model Cards for Model Reporting shape (Mitchell et al., 
 | 2 | `Intended use` | fixed order, second | out-of-scope uses omitted while intended uses are stated |
 | 3 | `Training data summary` | fixed order, third | training-data lineage repeated here instead of linked |
 | 4 | `Evaluation results`, each metric with its measurement context (dataset, metric, date) | fixed order, fourth | a bare accuracy number with no dataset named |
-| 5 | `Limitations` | fixed order, fifth | a fairness or safety property claimed but never actually evaluated |
+| 5 | `Limitations` | fixed order, fifth | a fairness or safety property claimed but never evaluated |
 | 6 | `Out-of-scope uses`, stated as plainly as intended ones | fixed order, last | out-of-scope uses hedged or omitted |
 
 ## Keep out
@@ -33,4 +33,4 @@ External authority: the Model Cards for Model Reporting shape (Mitchell et al., 
 
 | Owns | Links to | Because |
 |---|---|---|
-| Model details, intended use, evaluation, limitations, out-of-scope uses | `model_lifecycle` | lifecycle mechanics and training-data lineage are owned there, linked not repeated |
+| Model details, intended use, evaluation, limitations, out-of-scope uses | `model_lifecycle` | lifecycle mechanics and training-data lineage are owned there; link, not repeat |

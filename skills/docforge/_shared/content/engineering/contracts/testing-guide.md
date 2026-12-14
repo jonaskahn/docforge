@@ -12,7 +12,7 @@
 |---|---|---|---|
 | 1 | Organized by test layer (unit, integration, end-to-end), fast-and-narrow first | lead | layers presented in random order with no pyramid shape |
 | 2 | Per layer: run command, what it covers, what it deliberately doesn't, isolation model (real database, container, or mock) | per layer | an isolation model left unstated |
-| 3 | Failure diagnosis per layer: what a flaky-looking failure usually means, and the first thing to check | per layer | generic testing philosophy instead of "my tests are red" diagnosis |
+| 3 | Failure diagnosis per layer: what a flaky-looking failure usually means; the first thing to check | per layer | generic testing philosophy instead of "my tests are red" diagnosis |
 | 4 | Unsupported environments retained as explicit limitations | lead or L3 | an unsupported environment silently dropped |
 
 ## Keep out

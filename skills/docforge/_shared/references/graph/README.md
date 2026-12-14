@@ -16,4 +16,4 @@ flow derivation, and how to add a new provider.
 
 Owns everything provider-specific: setup, detection, native flow capability,
 and the derivation fallback. Does not own selection *policy* (provider
-sufficiency, when to ask the user) — that stays in `workflows/intake.md`.
+sufficiency, when to ask the user); `workflows/intake.md` owns it.

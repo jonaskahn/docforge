@@ -13,12 +13,12 @@ number, never hang a claim on an internal symbol a refactor would rename.}}
 Shape by audience — keep the one that applies, delete the rest:
 
 business-analyst.md
-  ### Rule: {{plain-language name}}
-  **Statement:** {{the rule in one sentence a stakeholder recognises}}
-  **Enforced in:** {{module/file by path — the logic, not a symbol link}}
-  **Applies to:** {{which flow and entity}}
-  **Exceptions:** {{override conditions — usually the part code most obscures}}
-  Never state a condition more precisely than the code enforces it; record ambiguity.
+  ### Rules applied here
+  - [{{rule name}}]({{relative path to business-rules.md}}#{{rule-slug}})
+    — applied at {{the step of this topic that applies it}}
+  The rule catalog (`ba_business_rules`, or its fact-ledger fallback) owns each
+  rule's statement, exceptions, and enforcement; this file names where the rule
+  bites and links, never restating it.
 
 engineering.md
   ## Mechanism        how it actually works, step by behaviour

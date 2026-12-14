@@ -9,12 +9,6 @@ const pf = require("../../common/js/provenance_frontmatter.js");
 const store = require("../../common/js/provenance_store.js");
 const { planEntries } = require("../../common/js/plan.js");
 const { scanFences } = require("../../common/js/markdown_fences.js");
-const { SPECIAL_DOC_OUTPUTS } = require("../../common/js/special_files.js");
-const {
-  AGENT_CONTEXT_GROUP,
-  agentContextLeaks,
-  agentContextOutboundFindings,
-} = require("../../common/js/agent_context.js");
 const queryCatalog = require("../../catalog/js/query_catalog.js");
 const { identityOf } = require("../../common/js/repo_identity.js");
 const SKILL_ROOT = path.resolve(fs.realpathSync(__dirname), "..", "..", "..");
@@ -22,15 +16,11 @@ const PLACEHOLDER = /\{\{[^}]+\}\}|TODO\([^)]*\)/g;
 const TOKEN = /<[A-Z][A-Z0-9_]{2,}>/g;
 const LINK = /\[[^\]]*\]\(([^)]+)\)/g;
 const FORGE = /\b(github|gitlab|bitbucket|gitea|forgejo|sourcehut|azure devops|github actions|gitlab ci|codeowners)\b/gi;
-const MARKDOWN_EXCEPTIONS = SPECIAL_DOC_OUTPUTS;
 const WRITTEN = new Set(["generated", "needs_review", "complete"]);
-const INDEX_TYPES = new Set([
-  "folder-index", "docs-index", "portfolio-index", "portfolio-decisions-index",
-  "ba-index", "po-index", "decision-index", "flow-index",
-]);
-// A merged compact file replaces its folder's index and inherits its routing
-// duty; it is not in INDEX_TYPES because it is not otherwise an index.
-const COMPACT_TYPE = "compact-doc";
+// Router types and the compact-host type live in doc_roles, shared with the
+// fact ledger so both agree on which documents own no fact.
+const { INDEX_TYPES, COMPACT_TYPE, isLegacyAgentPath } = require("../../common/js/doc_roles.js");
+const { duplicateContentDefects } = require("./duplicate_content.js");
 const CHILDREN_START = "<!-- docforge-children:start -->";
 const CHILDREN_END = "<!-- docforge-children:end -->";
 const TABLE_SEPARATOR = /^\|(?:\s*:?-{3,}:?\s*\|)+$/;
@@ -67,11 +57,9 @@ function resolveManifest(value, repo) {
 function activeDocuments(manifest) {
   return manifest.documents.filter((doc) => doc.status !== "skipped" && doc.status !== "retired");
 }
-// Agent outputs are never routing rows. This keeps human indexes isolated and
-// prevents a legacy agent index from enumerating peer agent outputs. Entries
-// without a group predate the field and remain human-facing.
+// Children a router may enumerate: every active manifest document.
 function routableChildren(doc, manifest) {
-  return activeDocuments(manifest).filter((child) => child.group !== AGENT_CONTEXT_GROUP);
+  return activeDocuments(manifest);
 }
 // `groups` is the transient `<area>` work filter: it narrows which documents
 // this run reports on and never touches `project.groups`.
@@ -197,48 +185,20 @@ function scaffoldBody(doc, manifest) {
   if (parsed.state !== "missing") body = body.slice(parsed.end);
   return body;
 }
-function deepMerge(existing, defaults) {
-  if (Array.isArray(existing) && Array.isArray(defaults)) return existing.concat(defaults.filter((item) => !existing.some((old) => JSON.stringify(old) === JSON.stringify(item))));
-  if (existing && defaults && typeof existing === "object" && typeof defaults === "object" && !Array.isArray(existing) && !Array.isArray(defaults)) {
-    const result = { ...existing };
-    for (const [key, value] of Object.entries(defaults)) result[key] = key in result ? deepMerge(result[key], value) : value;
-    return result;
-  }
-  return existing;
-}
-function ensureLocalIgnore(repo) {
-  const target = path.join(repo, ".gitignore");
-  const text = fs.existsSync(target) ? fs.readFileSync(target, "utf8") : "";
-  if (!text.split(/\r?\n/).includes("CLAUDE.local.md")) {
-    const suffix = !text || text.endsWith("\n") ? "" : "\n";
-    fs.writeFileSync(target, text + suffix + "CLAUDE.local.md\n");
-  }
-}
 function writeDocument(repo, doc, manifest) {
   const target = path.join(repo, ...doc.path.split("/"));
   const body = scaffoldBody(doc, manifest);
   fs.mkdirSync(path.dirname(target), { recursive: true });
   let action;
-  if (doc.type === "machine-config" && fs.existsSync(target)) {
-    const existing = JSON.parse(fs.readFileSync(target, "utf8"));
-    const defaults = JSON.parse(body);
-    fs.writeFileSync(target, JSON.stringify(deepMerge(existing, defaults), null, 2) + "\n");
-    action = "merge";
-  } else if (fs.existsSync(target)) {
+  if (fs.existsSync(target)) {
     action = "exists";
   } else {
     fs.writeFileSync(target, body);
     action = "create";
   }
-  if (
-    action === "create"
-    && doc.provenance_mode === "sections"
-    && doc.type !== "machine-config"
-    && !MARKDOWN_EXCEPTIONS.has(doc.path)
-  ) {
+  if (action === "create" && doc.provenance_mode === "sections") {
     store.writeEntry(repo, doc.path, scaffoldEntry(doc, manifest));
   }
-  if (doc.path === "CLAUDE.local.md") ensureLocalIgnore(repo);
   console.log(`${action}  ${doc.path}`);
 }
 function requiredIndexes(doc, manifest) {
@@ -457,8 +417,6 @@ function hasDeclaredIllustration(text) {
  * `dominant_form` for a type that declares no views.
  */
 function illustrationCoverage(doc, text) {
-  if (doc.group === AGENT_CONTEXT_GROUP) return [];
-  if (MARKDOWN_EXCEPTIONS.has(doc.path) || doc.type === "machine-config") return [];
   if (!WRITTEN.has(doc.status)) return [];
   const present = illustrationForms(text);
   const views = (doc.illustration_views || []).filter((view) => view.required !== false);
@@ -490,7 +448,6 @@ function cohesionDefects(docs, texts) {
   const findings = [];
   const byFolder = new Map();
   for (const doc of docs) {
-    if (doc.group === AGENT_CONTEXT_GROUP) continue;
     if (INDEX_TYPES.has(doc.type) || doc.type === COMPACT_TYPE) continue;
     if (!WRITTEN.has(doc.status)) continue;
     const folder = posixDirname(doc.path);
@@ -541,9 +498,7 @@ function audit(repo, manifest) {
     "readme child coverage": [],
     "illustration coverage": [],
     "section cohesion": [],
-    "agent-context leak": [],
-    "agent-context outbound": [],
-    "invalid json": [],
+    "duplicate-content": [],
     "folder-only promotion": [],
     "forge leakage": [],
     unexpected: [],
@@ -565,7 +520,7 @@ function audit(repo, manifest) {
           if (entry.name !== "_archive") stack.push(target);
         } else if (entry.isFile() && entry.name.endsWith(".md")) {
           const rel = path.relative(repo, target).split(path.sep).join("/");
-          if (!expected.has(rel) && !selfManaged.has(rel)) findings.unexpected.push(rel);
+          if (!expected.has(rel) && !selfManaged.has(rel) && !isLegacyAgentPath(rel)) findings.unexpected.push(rel);
         }
       }
     }
@@ -577,16 +532,6 @@ function audit(repo, manifest) {
       continue;
     }
     const text = fs.readFileSync(target, "utf8");
-    for (const finding of agentContextLeaks(doc, manifest, text)) {
-      findings["agent-context leak"].push(`${doc.path}:${finding.line} [${finding.kind}] -> ${finding.target}`);
-    }
-    for (const finding of agentContextOutboundFindings(doc, manifest, text)) {
-      findings["agent-context outbound"].push(`${doc.path}:${finding.line} [${finding.kind}] -> ${finding.target}`);
-    }
-    if (doc.type === "machine-config") {
-      try { JSON.parse(text); } catch { findings["invalid json"].push(doc.path); }
-      continue;
-    }
     const placeholders = text.match(PLACEHOLDER) || [];
     if (placeholders.length) findings["unfilled scaffold"].push(`${doc.path} (${placeholders.length})`);
     const foundTokens = [...new Set(text.match(TOKEN) || [])].sort();
@@ -597,7 +542,7 @@ function audit(repo, manifest) {
     const scrubbed = webBase ? text.split(webBase).join("") : text;
     const forgeHits = [...new Set((scrubbed.match(FORGE) || []).map((item) => item.toLowerCase()))].sort();
     if (forgeHits.length) findings["forge leakage"].push(`${doc.path}: ${forgeHits.join(", ")}`);
-    if (doc.provenance_mode === "sections" && !MARKDOWN_EXCEPTIONS.has(doc.path)) {
+    if (doc.provenance_mode === "sections") {
       const meta = store.readDocMetadata(repo, doc);
       // An un-migrated inline document is a legacy finding, not a pass.
       const state = meta.state === "inline" ? "legacy" : meta.state;
@@ -620,6 +565,7 @@ function audit(repo, manifest) {
     texts.set(doc.path, text);
   }
   findings["section cohesion"].push(...cohesionDefects(docs, texts));
+  findings["duplicate-content"].push(...duplicateContentDefects(docs, texts));
   for (const [prefix, rootCounts] of Object.entries(COLLECTION_PREFIXES)) {
     const root = prefix.replace(/\/$/, "");
     const folders = new Set([...expected].filter((value) => value.startsWith(prefix)).map(posixDirname));

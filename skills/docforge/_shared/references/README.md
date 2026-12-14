@@ -1,7 +1,7 @@
 # References
 
 Owned policy prose. Each file is the single authority for one cross-cutting
-concern; workflows link here instead of repeating the rule.
+concern. Workflows link here; they do not repeat the rule.
 
 ## Load this when
 
@@ -30,6 +30,6 @@ concern; workflows link here instead of repeating the rule.
 
 ## Boundaries
 
-Owned prose only — no catalog data, no per-document-type contracts (those
-live under `content/<group>/contracts/`), no workflow procedure (that lives
-under `workflows/`).
+Owned prose only. No catalog data. No per-document-type contracts; they live
+under `content/<group>/contracts/`. No workflow procedure; it lives under
+`workflows/`.

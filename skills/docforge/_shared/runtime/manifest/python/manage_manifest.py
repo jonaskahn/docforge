@@ -18,8 +18,8 @@ from runtime.common.python._util import (
     finish_docforge,
     load_manifest,
 )
-from runtime.common.python.agent_context import AGENT_CONTEXT_GROUP
 from runtime.common.python.plan import plan_lines
+from runtime.common.python.doc_roles import is_legacy_agent_path
 from runtime.common.python import scale
 from runtime.catalog.python.detect_profiles import detect as detect_profiles
 from runtime.catalog.python.detect_profiles import inventory as inventory_files
@@ -27,6 +27,7 @@ from runtime.common.python import provenance_store as store
 from runtime.common.python import repo_identity
 from runtime.common.python.provenance_frontmatter import GENERATOR_VERSION, scaffold_provenance
 from runtime.catalog.python import query_catalog
+from runtime.manifest.python import fact_ledger
 from runtime.graph.python.graph_source_registry import SOURCES as GRAPH_SOURCES, flow_capability_of, resolve_all_ready, resolve_first_ready
 
 SKILL_ROOT = Path(__file__).resolve().parent.parent.parent.parent
@@ -44,7 +45,7 @@ TRANSITIONS = {
     "retired": {"planned"},
 }
 TOOL_VERSION = GENERATOR_VERSION
-MANIFEST_VERSION = "3.10"
+MANIFEST_VERSION = "3.11"
 USER_CONFIRMED_TRIGGERS = {
     "new-trust-boundary", "per-interaction-review", "regulated-workload",
     "high-criticality", "new-external-integration", "new-data-classification",
@@ -244,14 +245,13 @@ def make_document(
     return document
 
 
-PROFILE_DIMENSIONS = ["shapes", "platforms", "frameworks", "concerns", "audiences", "vendors"]
+PROFILE_DIMENSIONS = ["shapes", "platforms", "frameworks", "concerns", "audiences"]
 ORIGIN_KINDS = {
     "shapes": "shape",
     "platforms": "platform",
     "frameworks": "framework",
     "concerns": "concern",
     "audiences": "audience",
-    "vendors": "vendor",
 }
 
 
@@ -278,12 +278,6 @@ def normalize_profiles(catalog: dict, raw: dict[str, list[str]]) -> dict[str, li
 
 def matching_origins(rule: dict, profiles: dict[str, list[str]]) -> list[dict]:
     origins: list[dict] = []
-    # The vendors dimension is an opt-in hard gate: a record that names one or
-    # more vendors only materializes when the run selected at least one of
-    # them. Other dimensions are additive; vendors is not.
-    required_vendors = rule.get("selectors", {}).get("vendors", [])
-    if required_vendors and not set(required_vendors) & set(profiles.get("vendors", [])):
-        return origins
     for dimension in PROFILE_DIMENSIONS:
         selected = profiles.get(dimension, [])
         accepted = rule.get("selectors", {}).get(dimension, [])
@@ -411,9 +405,9 @@ def add_ancestor_indexes(
 def empty_selection_message(groups: list[str], profiles: dict[str, list[str]]) -> str:
     """Explain an empty selection by naming the audience that would unlock it.
 
-    Every agent-context type is gated on `coding-agents`, so `--group
-    agent-context` alone selects nothing; saying so beats writing an empty
-    manifest or a bare count of zero."""
+    A group whose every type is gated on an audience selects nothing without
+    that audience; saying so beats writing an empty manifest or a bare count
+    of zero."""
     if not groups:
         return "no documents selected for this tier and profile set"
     missing: list[str] = []
@@ -500,10 +494,8 @@ def selected_static_documents(
         selected, _ = fold_compact_groups(catalog, selected, profiles["audiences"])
         skip_ids = compact_group_ids(catalog)
     if scoped:
-        # An out-of-scope index must not be pulled back in as an ancestor: an
-        # agents-only run writes no docs/README.md, and a docs/README.md that
-        # indexed only docs/agents/ would be the human->agent reference the
-        # isolation boundary forbids.
+        # An out-of-scope index must not be pulled back in as an ancestor: the
+        # group filter is subtractive and never adds a document outside it.
         skip_ids = skip_ids | {
             definition["id"] for definition in catalog["documents"]
             if definition.get("group") not in scoped
@@ -607,7 +599,6 @@ def cmd_init(args: argparse.Namespace) -> int:
             "frameworks": args.framework,
             "concerns": args.concern,
             "audiences": args.audience or ["engineers", "beginners"],
-            "vendors": getattr(args, "vendor", []) or [],
         })
     except ValueError as exc:
         return fail(str(exc), 2)
@@ -1278,12 +1269,6 @@ def cmd_presentation(args: argparse.Namespace) -> int:
     except ValueError as exc:
         return fail(str(exc), 2)
 
-    if (
-        doc.get("group") == AGENT_CONTEXT_GROUP
-        and args.related_docs not in {None, "none"}
-    ):
-        return fail("agent-context documents require --related-docs none", 2)
-
     if args.reset:
         if any((args.primary_audience, args.code, args.related_docs, args.repository_paths)):
             return fail("--reset cannot be combined with presentation values", 2)
@@ -1378,6 +1363,32 @@ def cmd_status(args: argparse.Namespace) -> int:
         f"complete={counts['complete']} skipped={counts['skipped']} "
         f"retired={counts.get('retired', 0)}"
     )
+    return 0
+
+
+def cmd_fact_ledger(args: argparse.Namespace) -> int:
+    """Write `.docforge/fact-ledger.json` from the fact map and the manifest.
+
+    With `--document`, also print that document's slice -- the facts it owns
+    and the facts it links to, with the host paths -- for its writer card."""
+    try:
+        manifest = load_manifest(manifest_path(args.repo), unsupported_hint=MANIFEST_HINT)
+    except ValueError as exc:
+        return fail(str(exc), 2)
+    catalog = load_catalog()
+    try:
+        ledger = fact_ledger.build(manifest, lambda doc: catalog_id_for_document(catalog, doc))
+    except ValueError as exc:
+        return fail(f"fact map: {exc}", 2)
+    if args.document and args.document not in ledger["documents"]:
+        return fail(f"no selected document {args.document!r} in the manifest", 2)
+    target = args.repo / fact_ledger.LEDGER_REL
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(dump_json(ledger), encoding="utf-8")
+    if args.document:
+        print(dump_json({"id": args.document, **ledger["documents"][args.document]}), end="")
+    else:
+        print(f"wrote {fact_ledger.LEDGER_REL.as_posix()}: {fact_ledger.summary_line(ledger)}")
     return 0
 
 
@@ -1493,6 +1504,8 @@ def validate_unmanaged_path(repo: Path, value: str) -> PurePosixPath:
         raise ValueError(
             f"unmanaged path must be a .md/.mdx file under {' or '.join(UNMANAGED_ROOTS)}: {value}"
         )
+    if is_legacy_agent_path(relative.as_posix()):
+        raise ValueError(f"{value} is a legacy agent file; Docforge ignores it and leaves it untouched")
     if not (repo / relative).is_file():
         raise ValueError(f"file not found: {value}")
     return relative
@@ -1645,7 +1658,6 @@ def cmd_preview(args: argparse.Namespace) -> int:
         "shapes": args.shape, "platforms": args.platform,
         "frameworks": args.framework, "concerns": args.concern,
         "audiences": args.audience or ["engineers", "beginners"],
-        "vendors": getattr(args, "vendor", []) or [],
     }
     try:
         profiles = normalize_profiles(catalog, selected)
@@ -1767,7 +1779,6 @@ def build_parser() -> argparse.ArgumentParser:
     init.add_argument("--framework", action="append", default=[])
     init.add_argument("--concern", action="append", default=[])
     init.add_argument("--audience", action="append", default=[])
-    init.add_argument("--vendor", action="append", default=[], help="AI coding-agent vendors whose shims to write (repeatable).")
     init.add_argument(
         "--group", action="append", default=[],
         help="Restrict this run to these catalog groups (repeatable, aliases accepted). Omit for every group.",
@@ -1788,7 +1799,6 @@ def build_parser() -> argparse.ArgumentParser:
     preview.add_argument("--framework", action="append", default=[])
     preview.add_argument("--concern", action="append", default=[])
     preview.add_argument("--audience", action="append", default=[])
-    preview.add_argument("--vendor", action="append", default=[], help="AI coding-agent vendors whose shims to project (repeatable).")
     preview.add_argument(
         "--group", action="append", default=[],
         help="Project the tree for these catalog groups only (repeatable, aliases accepted).",
@@ -1832,6 +1842,11 @@ def build_parser() -> argparse.ArgumentParser:
     status = sub.add_parser("status")
     add_repo(status)
     status.set_defaults(func=cmd_status)
+
+    ledger = sub.add_parser("fact-ledger")
+    add_repo(ledger)
+    ledger.add_argument("--document", help="also print this manifest document's slice")
+    ledger.set_defaults(func=cmd_fact_ledger)
 
     set_graph = sub.add_parser("set-graph")
     add_repo(set_graph)

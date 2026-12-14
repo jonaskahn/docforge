@@ -68,7 +68,7 @@ artifacts and ignore files; flow derivation writes are owned by
 
 | Script | Documented callers | Programmatic callers |
 |---|---|---|
-| `precheck_graph` | [`workflows/planning.md`](../../workflows/planning.md), [`workflows/tools.md`](../../workflows/tools.md), [`references/graph/graph-sources.md`](../../references/graph/graph-sources.md), [`references/graph/flow-derivation.md`](../../references/graph/flow-derivation.md), [`references/graph/adding-a-graph-source.md`](../../references/graph/adding-a-graph-source.md), [`content/agent-context/templates/agents-flow.md`](../../content/agent-context/templates/agents-flow.md) | `flows/derive_flow_graph` |
+| `precheck_graph` | [`workflows/planning.md`](../../workflows/planning.md), [`workflows/tools.md`](../../workflows/tools.md), [`references/graph/graph-sources.md`](../../references/graph/graph-sources.md), [`references/graph/flow-derivation.md`](../../references/graph/flow-derivation.md), [`references/graph/adding-a-graph-source.md`](../../references/graph/adding-a-graph-source.md) | `flows/derive_flow_graph` |
 | `read_graph` | [`references/graph/graph-source-understand-anything.md`](../../references/graph/graph-source-understand-anything.md), [`references/graph/adding-a-graph-source.md`](../../references/graph/adding-a-graph-source.md), [`references/graph/graph-sources.md`](../../references/graph/graph-sources.md) | `flows/derive_flow_graph` |
 | `diagnose_graphs` | [`workflows/intake.md`](../../workflows/intake.md) | — |
 | `graph_source_gitnexus_reader` | [`references/graph/adding-a-graph-source.md`](../../references/graph/adding-a-graph-source.md), [`references/graph/graph-source-gitnexus.md`](../../references/graph/graph-source-gitnexus.md) | `precheck_graph`, `diagnose_graphs` |

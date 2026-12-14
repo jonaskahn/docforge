@@ -1,11 +1,10 @@
 # Folder-index writing craft
 
 Covers `folder-index`, `docs-index`, `ba-index`, `po-index`, `portfolio-index`,
-and `portfolio-decisions-index` — one shared content contract reused by every
+and `portfolio-decisions-index`: one shared content contract reused by every
 group's top-level or subfolder router. A section README is the reader's
-**top-down entry point**: it introduces the section itself, explains how its
-topics fit together, and routes to the child documents that own the detail. It
-never carries a fact a child document owns.
+**top-down entry point**, and it is thin: one sentence, one table. It never
+carries a fact a child document owns. It lists each child exactly once.
 
 ## Top-down shape
 
@@ -13,90 +12,79 @@ This is the router instance of the ordering rule owned by
 [`../../references/progressive-disclosure.md`](../../references/progressive-disclosure.md);
 that file defers to this one for routers and section READMEs.
 
-Write the README so a reader who knows nothing about this area can:
+A router has two parts and nothing else:
 
-1. learn what the section is, why it exists, and who should read it (intro);
-2. form a section-level mental model (at a glance);
-3. learn what belongs here and which adjacent section owns the rest (scope);
-4. pick a reading path for their task (start here);
-5. reach every detailed child document, each with the reader question it
-   answers (detailed documentation);
-6. find related sections (related sections).
+1. one introductory sentence — what this section holds and who reads it; a
+   nested index also links its parent index in this sentence;
+2. one table of children — every child document, each on one row with one
+   line naming the reader question that child answers.
 
-List only the children that exist, are selected for this run, are
-materialized, and are not agent-context, each with a one-line purpose stated as
-the reader question that child answers — not its title restated, not a summary
-of its contents. Agent-context outputs are permanently isolated and must never
-be linked or mentioned by a generated non-agent document. Order
-children the way a reader would want to navigate them (most-orienting first),
-not alphabetically. Never link a document that wasn't selected or hasn't been
-written yet; an index promising a future document is worse than no link at all,
-because it breaks trust in every other link on the page. When the manifest
+There is no at-a-glance or mental-model section, no "Start here" reading
+path, no scope section, and no related-sections list. Each would restate a
+child's content or list the same children twice. The table is the route; the
+children own everything else.
+
+List only children that exist, are selected for this run, and are
+materialized. Each row names the reader question, not the child's title
+restated, not a summary of its contents. Order children the way a reader
+would navigate them (most-orienting first), not alphabetically. Never link a
+document that wasn't selected or hasn't been written yet. A promised future
+document breaks trust in every other link on the page. When the manifest
 changes which children are selected, regenerate the index in the same pass.
 
-A section README may mention a project-level fact to give context, but only
-when it links immediately to the child document that owns that fact. It never
-restates commands, flow steps, rules, configuration, ADR rationale, or failure
-analysis, and it never navigates readers into source files — the detailed
-documents own implementation depth.
+A router never restates commands, flow steps, rules, configuration, ADR
+rationale, or failure analysis. It never navigates readers into source files;
+the detailed documents own implementation depth.
 
 An entry is valid only when its child is selected, materialized, and its
-relative link resolves from this index. A nested index links exactly one parent
-index; use a child link only when that child is part of this run. Do not turn a
-missing child into a disabled link, a future-work note, or a prose substitute.
+relative link resolves from this index. A nested index links exactly one
+parent index. Use a child link only when that child is part of this run. Do
+not turn a missing child into a disabled link, a future-work note, or a prose
+substitute.
 
 **In compact layout, a folded child has no file of its own.** Its subject is a
 `##` section inside the merged file at the group's `compact_target`, so link
 `<merged file>#<section anchor>` — never the standard path, which compact never
 materialized. From `docs/README.md` that means `product.md#overview`, not
-`product/overview.md`; the manifest entry's `compact_members` lists exactly
+`product/overview.md`. The manifest entry's `compact_members` lists exactly
 which children were folded and into what. Linking the unmaterialized path is a
 broken link and fails `scaffold_docs --audit`.
 
-A folded child may be a dynamic instance rather than a catalog document — a
-flow, decision, concept, or runbook. Its `compact_members` entry carries the
-slug and title that name its section, so the anchor is
-`flows.md#<slug>`. Children that did not fold — a group's overflow past
-`COMPACT_SECTION_CAP`, and the fixed tooling paths — keep their own paths and
-are linked normally.
+A folded child may be a dynamic instance, not a catalog document: a flow,
+decision, concept, or runbook. Its `compact_members` entry carries the slug and
+title that name its section, so the anchor is `flows.md#<slug>`. Children that
+did not fold — a group's overflow past `COMPACT_SECTION_CAP`, and the fixed
+tooling paths — keep their own paths and are linked normally.
 
-Keep the section overview itself scannable in one pass. If a group's child list
-grows past what fits on one screen, that is a signal the group itself needs
-sub-grouping (a nested index), not a signal to compress purposes into
-fragments.
+If a group's child table grows past one screen, the group needs sub-grouping
+(a nested index). Do not compress purposes into fragments.
 
 ## Empty state
 
-When no detailed child is evidenced, say so honestly and explain when content
-will appear. Never emit a placeholder row that names a document that does not
-exist.
+When no detailed child is evidenced, replace the table with one honest
+sentence saying so and when content will appear. Never emit a placeholder row
+that names a document that does not exist.
 
-This is for a section whose children were genuinely not selected in this run —
-**not** for a collection folder whose children are dynamic. A decisions,
-concepts, runbooks, contracts, migrations, or epics index is not selected at
-all until one of its records is seeded, precisely so the tree never carries a
-folder whose only content is an index explaining its own emptiness. If you find
-yourself writing that page, the manifest is wrong: harvest the records or drop
-the index, rather than writing a graceful apology for a folder that should not
-exist.
+This applies only to a section whose children were genuinely not selected in
+this run — **not** to a collection folder whose children are dynamic. A
+decisions, concepts, runbooks, contracts, migrations, or epics index is not
+selected at all until one of its records is seeded. The tree then never
+carries a folder whose only content is an index explaining its own emptiness.
+If you are writing that page, the manifest is wrong: harvest the records or
+drop the index. Do not write an apology for a folder that should not exist.
 
 ## Illustration
 
-- **Form:** prose, reading-path table, and child map — a bulleted or short-table
-  list of children and their one-line purpose.
-- **Renders:** at most one small evidence-backed overview diagram when
-  relationships are otherwise hard to hold in prose; a router never earns a
-  diagram of its own.
-- **Trigger:** only when section-level relationships genuinely need it — per
+- **Form:** one sentence and one child table — nothing else.
+- **Renders:** the child table; a router never earns a diagram of its own.
+- **Trigger:** never — per
   [`../../references/illustration.md`](../../references/illustration.md),
   router documents use prose and links exclusively.
 
 ## Linking craft
 
-Every link on this page names the child's reader question, never its title
-restated. Write the child map as "who wants to know X → this document," not
-"see `foo.md`" — a path is never the visible link text. Keep the reading-path
-table above the child map: a reader choosing a task should not have to scan
-the full map first. What each child owns and why this document only links to
-it, rather than restating it, is the contract's `## Owns / links` table, not
-this section.
+Every row names the child's reader question, never its title restated. Write
+each row as "who wants to know X → this document," not "see `foo.md`." A path
+is never the visible link text. The contract's `## Owns / links` table, not
+this section, says what each child owns and why this document only links to
+it.

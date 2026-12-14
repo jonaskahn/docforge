@@ -147,14 +147,8 @@ def stamp_commit(repo: Path, doc_path: str, commit: str) -> None:
 
 
 def document_paths(manifest: dict, repo: Path) -> list[Path]:
-    from runtime.common.python.agent_context import AGENT_CONTEXT_GROUP
-
     paths = []
     for doc in manifest.get("documents", []):
-        # Agent-context outputs carry no links or URLs of any kind; expanding
-        # one would breach an isolation boundary the audit enforces.
-        if doc.get("group") == AGENT_CONTEXT_GROUP:
-            continue
         path = doc.get("path", "")
         if path.endswith(".md") and (repo / path).is_file():
             paths.append(repo / path)

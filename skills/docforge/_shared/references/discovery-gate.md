@@ -10,14 +10,14 @@ The discovery gate interprets open-vocabulary cues after deterministic
 2. **Agent gate** re-ranks or proposes catalog profile ids grounded in the pack.
 3. **User confirm** remains the only authority that finalizes profiles.
 
-Neither detect nor the gate confirms intake on the user's behalf. Scripts stay
-offline: they emit packs and validate/apply judgment JSON; they never call a
+Neither detect nor the gate confirms intake for the user. Scripts stay
+offline. They emit packs and validate/apply judgment JSON. They never call a
 model API.
 
 ## When to run
 
 Run the gate during interactive intake when `needs_gate` is true in the pack
-from `detect_profiles.{py,js} --repo <path> --emit-gate-pack`. That is true
+from `detect_profiles.{py,js} --repo <path> --emit-gate-pack`. It is true
 when any detection is `candidate`, any row has `ambiguous_with`, or any cue
 lists two or more candidate profiles.
 
@@ -27,9 +27,9 @@ deterministic ranks unchanged.
 
 ## Bounded pack
 
-Use only the pack. Hard caps are enforced by the emitter (excerpt count and
-length). Do not crawl the repository beyond packed evidence paths. Allowed
-profile ids are only those in `catalog_ids` or cue `candidate_profiles`.
+Use only the pack. The emitter enforces hard caps (excerpt count and length).
+Do not crawl the repository beyond packed evidence paths. Allow only profile
+ids in `catalog_ids` or cue `candidate_profiles`.
 
 ## Judgment contract
 
@@ -46,12 +46,12 @@ Return JSON matching `.metadata/discovery-gate-schema.json`
 Apply with the `discovery_gate` library API — `discovery_gate.apply_judgment`
 (Python, `runtime/catalog/python/discovery_gate.py`) or
 `discovery_gate.applyJudgment` (Node, `runtime/catalog/js/discovery_gate.js`);
-see [`../runtime/catalog/README.md`](../runtime/catalog/README.md). Persist the
-judgment as `discovery_gate` beside `discovery` in the manifest when
-initializing after user confirmation.
+see [`../runtime/catalog/README.md`](../runtime/catalog/README.md). When
+initializing after user confirmation, persist the judgment as `discovery_gate`
+beside `discovery` in the manifest.
 
 ## Intake presentation
 
 Show **recommended** (post-gate) pre-checked and **also possible** unchecked,
-each with a short evidence or gate reason. Let the user edit freely, then wait
-for explicit confirmation.
+each with a short evidence or gate reason. Let the user edit freely. Wait for
+explicit confirmation.

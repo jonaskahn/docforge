@@ -2,8 +2,8 @@
 
 Select the `product-owners` audience when readers need value, delivery state,
 measurable outcomes, and release impact. Product value is not inferable from
-architecture alone; code and history establish shipped behavior, while
-stakeholder evidence owns intent and targets.
+architecture alone. Code and history establish shipped behavior. Stakeholder
+evidence owns intent and targets.
 
 ## Generated structure
 
@@ -38,7 +38,7 @@ For every evidenced user-facing feature, record:
 - material dependencies or constraints.
 
 Link to `docs/product/overview.md` for the general capability description.
-This file contributes value and delivery framing rather than restating it.
+This file adds value and delivery framing; it does not restate it.
 "Shipped" requires a reachable code path and release/deployment evidence, not
 merely code present in the tree.
 
@@ -47,8 +47,8 @@ merely code present in the tree.
 Record the desired outcome, measurable signal, instrumentation source,
 interpretation, and ownership. A code-emitted event or metric proves
 instrumentation, not the business target. Include a target only when
-stakeholder or connected planning evidence supplies it; otherwise use the
-appropriate typed external token or state that no target is documented.
+stakeholder or connected planning evidence supplies it. Otherwise use the
+appropriate typed external token, or state that no target is documented.
 
 ### `release-notes.md`
 

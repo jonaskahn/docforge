@@ -6,7 +6,7 @@
 |---|---|---|
 | Explanation | deep-dive | answer-first |
 
-Where rendering occurs (server, client, handoff) is the governing claim, before individual transitions.
+Where rendering occurs (server, client, handoff) is the governing claim. State it before individual transitions.
 
 _Aliased with: `state-management` (same content contract)._
 
@@ -33,4 +33,4 @@ _Aliased with: `state-management` (same content contract)._
 |---|---|---|
 | Lifecycle, boundaries, transitions, failure and recovery behavior | `web_components` | the component catalog is owned there; this document owns only the render/state mechanism |
 | Persisted state surviving a render cycle | `persistence` | durability mechanics are owned there |
-| Navigation-triggered state changes | `app_ui_state` | avoids re-deriving navigation state here |
+| Navigation-triggered state changes | `app_ui_state` | do not re-derive navigation state here |

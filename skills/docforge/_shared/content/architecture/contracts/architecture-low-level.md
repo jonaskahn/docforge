@@ -6,7 +6,7 @@
 |---|---|---|
 | Explanation | deep-dive | answer-first |
 
-The decisions this decomposition supports are the L0 claim; selected whiteboxes are named in full (L1) before any one component is explained (L2) — C4's Component level, zoomed in from a named high-level block. It is the **whole-system integration map**, not an exhaustive subsystem dump: every selected whitebox is named before any is decomposed, cross-whitebox wiring traces back to high-level relationships, and every high-level block that is intentionally not decomposed is stated as such. Small repositories without a subsystem deep dive may fully decompose up to three whiteboxes inline.
+The decisions this decomposition supports are the L0 claim. Name selected whiteboxes in full (L1) before explaining any one component (L2). This is C4's Component level, zoomed in from a named high-level block. It is the **whole-system integration map**, not an exhaustive subsystem dump. Name every selected whitebox before decomposing any. Cross-whitebox wiring traces back to high-level relationships. State every high-level block intentionally not decomposed. Small repositories without a subsystem deep dive may fully decompose up to three whiteboxes inline.
 
 ## Must present
 
@@ -41,8 +41,8 @@ The decisions this decomposition supports are the L0 claim; selected whiteboxes 
 
 | Owns | Links to | Because |
 |---|---|---|
-| Module/component responsibilities, representative runtime scenarios, data/control paths, failure boundaries, cross-whitebox wiring | `arch_high_level` | every component here must trace to a block named there — no parallel decomposition |
+| Module/component responsibilities, representative runtime scenarios, data/control paths, failure boundaries, cross-whitebox wiring | `arch_high_level` | every component here must trace to a block named there; no parallel decomposition |
 | Which components realize each cross-boundary high-level edge | `arch_high_level` (Relationship matrix) | high-level names *that* two blocks relate; Module wiring names *which components* realize that relationship |
-| A specific persisted entity or dataset touched by a component | `persistence` or `dataset` | storage mechanics are owned there; this document only names the dependency |
-| A rule this component enforces on request/response shape | the owning reference document (API/config) | the observable contract is owned there; this document explains the mechanism behind it |
-| A significant subsystem's internals | `architecture_subsystem` | the deep dive owns mechanism; this document traces the edge and links |
+| A specific persisted entity or dataset touched by a component | `persistence` or `dataset` | storage mechanics are owned there; only name the dependency here |
+| A rule this component enforces on request/response shape | the owning reference document (API/config) | the observable contract is owned there; explain the mechanism behind it here |
+| A significant subsystem's internals | `architecture_subsystem` | the deep dive owns mechanism; trace the edge here and link |

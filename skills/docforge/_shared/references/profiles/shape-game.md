@@ -3,10 +3,9 @@
 **Applies when:** the repository builds an interactive game for one or more player platforms, engines, or storefronts.
 
 Game code is organized around frames, scenes, assets, and player-visible
-state. The important documentation makes runtime ownership, save
-compatibility, asset loading, performance targets, and platform release
-constraints explicit; it does not become a substitute for a game design
-document.
+state. Make runtime ownership, save compatibility, asset loading, performance
+targets, and platform release constraints explicit. Do not substitute for a
+game design document.
 
 ## Additions to the tree
 
@@ -28,8 +27,8 @@ For each major system, name what it owns, its inputs and outputs, update or
 event ordering, persistence boundary, and failure behavior. Identify
 cross-system invariants such as authority over player state, pause
 semantics, and simulation determinism. Distinguish runtime behavior from
-intended player experience; design aspirations belong in the design source,
-while this document records what the shipped system guarantees.
+intended player experience. Design aspirations belong in the design source.
+This document records what the shipped system guarantees.
 
 ## `architecture/assets-and-scenes.md`
 
@@ -44,8 +43,7 @@ session-scoped, and whether a downgrade can read a newer save.
 Set measured budgets by target platform for frame time, memory, loading,
 download/build size, network latency where relevant, and battery or thermal
 impact on mobile hardware. Name measurement conditions and the feature that
-owns each budget. A target without device and scene context is not a useful
-budget.
+owns each budget. A target without device and scene context is not a budget.
 
 ## `reference/platform-compatibility.md`
 

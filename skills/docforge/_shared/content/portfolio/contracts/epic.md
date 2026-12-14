@@ -28,6 +28,6 @@ The initiative's outcome is the governing claim, stated before the member repos 
 
 | Owns | Links to | Because |
 |---|---|---|
-| Outcome, member repos, owning flow/feature/component per repo, cross-repo sequence | each member repo's own `flow` document | the member's internal steps are owned there; this document only names which flow/feature each repo contributes |
+| Outcome, member repos, owning flow/feature/component per repo, cross-repo sequence | each member repo's own `flow` document | the member's internal steps are owned there; only name which flow/feature each repo contributes |
 | — | `portfolio_system_context` | system-context maps portfolio-wide boundaries; this document maps one initiative's path across them |
-| An unresolved handoff or missing owner | `portfolio_diligence_index` | an open gap in the initiative is exactly the kind of claim diligence-index exists to track |
+| An unresolved handoff or missing owner | `portfolio_diligence_index` | diligence-index exists to track open gaps like this one |

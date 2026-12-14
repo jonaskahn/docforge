@@ -10,7 +10,7 @@
 
 | # | Element | At | Done wrong |
 |---|---|---|---|
-| 1 | Data classes the system actually distinguishes (public, internal, confidential, regulated/PII) — not a generic borrowed scheme | lead | a compliance-template tier list not grounded in this system's real distinctions |
+| 1 | Data classes the system distinguishes (public, internal, confidential, regulated/PII), not a generic borrowed scheme | lead | a compliance-template tier list not grounded in this system's real distinctions |
 | 2 | Per class, the full lifecycle in order: collected, used, retained (duration and why), deleted (mechanism, not policy language) | per class | a retention period with no deletion mechanism behind it |
 | 3 | Access boundaries per class: who or what can read it | per class | "access is controlled" instead of naming who |
 
@@ -27,4 +27,4 @@
 | Owns | Links to | Because |
 |---|---|---|
 | Data classes, lifecycle, access boundaries, deletion | `threat_model` | classifications are referenced there, never restated |
-| The security contact role or channel | `security_root` | owned there, referenced not restated |
+| The security contact role or channel | `security_root` | owned there; reference, not restate |

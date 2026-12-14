@@ -25,4 +25,4 @@
 
 | Owns | Links to | Because |
 |---|---|---|
-| Exit codes, stream ownership, format stability, captured examples | `cli_commands` | per-command usage and side effects are owned there, linked not restated |
+| Exit codes, stream ownership, format stability, captured examples | `cli_commands` | per-command usage and side effects are owned there; link, not restate |

@@ -1,25 +1,25 @@
 # Adaptive flow deep dives
 
 Load this reference after the flow's v3 analysis card is frozen. It turns the
-card into a document whose shape follows the runtime evidence instead of a
-catalog-wide heading shell.
+card into a document shaped by runtime evidence, not a catalog-wide heading
+shell.
 
 ## Start from the reader question
 
 The opening must answer five universal questions: what starts the flow, what it
 guarantees, how the evidenced runtime reaches a terminal outcome, what can stop
 completion, and what remains unknown. Everything else is conditional. Use the
-exact headings in `document_design.section_order`; do not borrow headings from
+exact headings in `document_design.section_order`. Do not borrow headings from
 another flow merely because both have steps or failures.
 
-For every ordered step, preserve the actor, source locator, boundary crossing,
-synchronous or asynchronous handoff, input/output, and state change that the
-analysis card evidences. Decisions, waits, loops, parallel branches, joins, and
-rejoin points belong beside the step that creates them.
+For every ordered step, preserve what the analysis card evidences: actor,
+source locator, boundary crossing, synchronous or asynchronous handoff,
+input/output, and state change. Put decisions, waits, loops, parallel branches,
+joins, and rejoin points beside the step that creates them.
 
 ## Combine characteristics
 
-A flow may carry several characteristics. Select every applicable row and merge
+A flow may carry several characteristics. Select every applicable row. Merge
 their concerns into the smallest coherent section design.
 
 | Characteristic | Evidence-selected depth |
@@ -35,13 +35,13 @@ their concerns into the smallest coherent section design.
 The card's `modules` are independently selected evidence-backed concerns:
 state, transaction, consistency, idempotency, ordering, deduplication, timing,
 backpressure, security/authorization, observability, recovery, compensation,
-and residual state. Omit a module only when it is not on
-the card; never add a conventional section with no evidence.
+and residual state. Omit a module only when it is not on the card. Never add a
+conventional section with no evidence.
 
 ## Choose diagrams by their question
 
-`document_design.diagrams` is authoritative. A diagram is a view answering its
-recorded `question`, not decoration.
+`document_design.diagrams` is authoritative. A diagram answers its recorded
+`question`; it is not decoration.
 
 - `sequenceDiagram` answers actor ordering: who calls or signals whom, which
   handoffs are asynchronous, and when a response returns.
@@ -53,8 +53,8 @@ recorded `question`, not decoration.
   more clearly as a compact table, list, or structural fan-out.
 
 Use the smallest set that answers the recorded questions. A flow does not get a
-sequence diagram merely because the document catalog once named it the default.
-If two diagrams answer the same question, keep the clearer one.
+sequence diagram merely because the catalog once named it the default. If two
+diagrams answer the same question, keep the clearer one.
 
 This follows the scenario-specific collaboration principle of
 [C4 dynamic diagrams](https://c4model.com/diagrams/dynamic) and the separation
@@ -78,29 +78,29 @@ Use only categories evidenced on the card:
 For each failure, say what detects it, what happens immediately, which durable
 or in-flight state remains, whether replay is safe, who performs recovery, and
 where the flow rejoins or terminates. Compensation is a recovery strategy after
-committed work, not a substitute for naming the triggering failure.
+committed work. It does not replace naming the triggering failure.
 
 HTTP retry and idempotency claims must respect
 [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html). Event identity and
 duplicate handling may use the
 [CloudEvents specification](https://github.com/cloudevents/spec/blob/main/cloudevents/spec.md)
-to explain protocol semantics, but only repository evidence can show that this
-system implements those semantics.
+to explain protocol semantics. Only repository evidence shows that this system
+implements them.
 
 ## Causality and observability
 
 Follow the causal path across process and service boundaries. Name propagated
 context, correlation keys, spans, logs, metrics, and acknowledgement points only
 when evidenced. [OpenTelemetry traces](https://opentelemetry.io/docs/concepts/signals/traces/)
-may define trace terminology; they do not prove instrumentation exists in the
-repository.
+may define trace terminology. They do not prove the repository has
+instrumentation.
 
 ## Decomposition
 
 Split a broad candidate into a parent overview and independent sub-flows only
 when evidence shows separate guarantees, entry boundaries, failure domains, or
-operational ownership. The analysis gate must show the hierarchy and rationale,
-and `approved: true` must be present before `flow_index apply-analysis` creates
+operational ownership. The analysis gate must show the hierarchy and rationale.
+`approved: true` must be present before `flow_index apply-analysis` creates
 child rows.
 
 The parent owns orientation, shared trigger context, child ordering, and the
@@ -110,22 +110,22 @@ parent only after every selected child document exists.
 
 ## Research and provenance
 
-External sources explain standards, frameworks, protocols, and vendor behavior;
-they never establish what the repository implements. With research policy
-`off`, retain the external question as an evidence gap. With approved research,
+External sources explain standards, frameworks, protocols, and vendor behavior.
+They never establish what the repository implements. With research policy
+`off`, keep the external question as an evidence gap. With approved research,
 prefer standards, then official framework/protocol/vendor documentation, then
 primary research.
 
-Record approved material in provenance 2.2 `external_sources`, and attach its
-source id through the relevant section's `external_refs`. Reader-facing links
-belong only where external semantics materially change interpretation. Preserve
-the source chain and access metadata using the concepts in
+Record approved material in provenance 2.2 `external_sources`. Attach its
+source id through the relevant section's `external_refs`. Add reader-facing
+links only where external semantics materially change interpretation. Preserve
+the source chain and access metadata with the concepts in
 [W3C PROV-O](https://www.w3.org/TR/prov-o/).
 
 ## Evidence-gap honesty
 
-Every unresolved `evidence_gaps` item remains explicit in the artifact, normally
+Every unresolved `evidence_gaps` item stays explicit in the artifact, normally
 as a concise "What remains unknown" note in the relevant section. Do not guess a
 timeout, retry count, transaction boundary, deduplication key, recovery owner,
-or rationale. A shorter document with a precise gap is complete; a filled-in
+or rationale. A shorter document with a precise gap is complete. A filled-in
 generic shell is not.

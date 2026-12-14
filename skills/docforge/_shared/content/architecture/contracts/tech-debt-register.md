@@ -27,6 +27,6 @@
 
 | Owns | Links to | Because |
 |---|---|---|
-| Shortcut, consequence, evidence, remediation direction | `architecture_constraints` | hard, externally imposed bounds are routed there instead — never cross-filed |
-| — | `limitations` | deliberate, accepted, user-visible boundaries are routed there instead — never cross-filed |
-| A debt item affecting a named architecture block | `arch_high_level` or `arch_low_level` | links back so a reader on that block sees the debt without this register restating the architecture |
+| Shortcut, consequence, evidence, remediation direction | `architecture_constraints` | route hard, externally imposed bounds there; never cross-filed |
+| — | `limitations` | route deliberate, accepted, user-visible boundaries there; never cross-filed |
+| A debt item affecting a named architecture block | `arch_high_level` or `arch_low_level` | link back so a reader of that block sees the debt; do not restate the architecture here |

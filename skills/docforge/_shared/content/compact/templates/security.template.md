@@ -2,16 +2,8 @@
 
 _Last reviewed: {{YYYY-MM-DD}}_
 
-{{Two or three sentences introducing the compact security section: what this
-file covers, why the security section exists, and who should read it. A
-reader with no prior project knowledge should understand what is protected
-and from what.}}
-
-## At a glance
-
-{{The security mental model: the main assets, trust boundaries, and data
-classes, in one or two sentences or a short list. Establish the shape; the
-sections below own the detail.}}
+{{One sentence: which questions this file answers and for whom. Facts
+belong to the sections below; do not preview them here.}}
 
 ## Scope and boundaries
 

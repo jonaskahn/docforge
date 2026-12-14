@@ -706,12 +706,34 @@ class FlowIndexTests(unittest.TestCase):
                 self.assertTrue(stamped_row["written_at"])
                 self.assertEqual(stamped["summary"]["written"], 1)
 
-                # The rendered matrix carries the summary section.
+                # The rendered matrix is a router: the summary's first
+                # sentence sits on the row beside its link, never in a
+                # separate section of restated paragraphs.
                 render = run(runtime, "flow_index", "render", "--repo", str(repo))
                 self.assertEqual(render.returncode, 0, render.stderr)
                 matrix = (repo / "docs/flows/README.md").read_text(encoding="utf-8")
-                self.assertIn("## Flow summaries", matrix)
+                self.assertNotIn("## Flow summaries", matrix)
+                row_line = next(
+                    line for line in matrix.splitlines()
+                    if "Lists orders for the storefront." in line
+                )
+                self.assertTrue(row_line.startswith("| documented |"), row_line)
+                self.assertIn("](", row_line)
+
+                # A multi-sentence summary renders its first sentence only.
+                rewritten = run(
+                    runtime, "flow_index", "update",
+                    "--repo", str(repo),
+                    "--id", promoted_row["id"],
+                    "--summary", "Lists orders for the storefront. Pages through results by cursor.",
+                    "--written",
+                )
+                self.assertEqual(rewritten.returncode, 0, rewritten.stderr)
+                render = run(runtime, "flow_index", "render", "--repo", str(repo))
+                self.assertEqual(render.returncode, 0, render.stderr)
+                matrix = (repo / "docs/flows/README.md").read_text(encoding="utf-8")
                 self.assertIn("Lists orders for the storefront.", matrix)
+                self.assertNotIn("Pages through results by cursor.", matrix)
 
     def test_flow_index_import_seeds_derived_candidates_across_runtimes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

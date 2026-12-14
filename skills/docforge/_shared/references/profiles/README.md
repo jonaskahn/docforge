@@ -7,7 +7,6 @@ selection, terminology, and reader expectations.
 
 - Writing for a Business Analyst reader → [audience-business-analysts.md](audience-business-analysts.md)
 - Writing for a Product Owner reader → [audience-product-owners.md](audience-product-owners.md)
-- Writing for a coding-agent reader → [audience-coding-agents.md](audience-coding-agents.md)
 - Writing for an operator → [audience-operators.md](audience-operators.md)
 - Writing for a security reviewer → [audience-security-reviewers.md](audience-security-reviewers.md)
 - Documenting an HTTP/gRPC/GraphQL service → [shape-api-service.md](shape-api-service.md)
@@ -27,11 +26,10 @@ selection, terminology, and reader expectations.
 Canonical profile IDs, aliases, and detection signals live in
 `.metadata/catalog/profiles/` (query via `query_catalog.{py,js} --profile`,
 see [`../../runtime/catalog/README.md`](../../runtime/catalog/README.md)), not
-here. These files own reader-facing guidance for a profile already selected;
-they do not select documents themselves.
+here. These files own reader-facing guidance for a profile already selected.
+They do not select documents.
 
-`engineers` and `beginners` intentionally use the default tier, depth, and
-document contracts rather than dedicated packs: their catalog entries define
-general questions but select no specialist document surface. Add a profile
-only when a distinct audience owns a stable set of documents or evidence
-rules.
+`engineers` and `beginners` use the default tier, depth, and document
+contracts, not dedicated packs. Their catalog entries define general questions
+but select no specialist document surface. Add a profile only when a distinct
+audience owns a stable set of documents or evidence rules.

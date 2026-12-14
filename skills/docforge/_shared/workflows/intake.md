@@ -108,8 +108,10 @@ Present after safe discovery (and the gate when `needs_gate`),
   manifest, pipeline configuration, infrastructure files). Foreign
   `.md` / `.mdx` files (no manifest entry) → include their count.
   Unmanaged-doc triage (keep self-managed / archive,
-  [`../references/docs-tree.md`](../references/docs-tree.md)) is a
-  planning-time tree decision, not a scope dimension: no intake control.
+  [`../references/docs-tree.md`](../references/docs-tree.md)) is not a
+  scope dimension; its per-file choice is a Turn 2 question
+  ("Existing-file actions" below), and the archive move keeps its own
+  separate approval.
 - Portfolio readiness, only when nested repos detected: name each member
   + tier; state whether every member is already at Diligence or higher.
 
@@ -124,11 +126,12 @@ Brief rules:
 
 ## Turn structure
 
-Intake asks its scope questions in exactly two turns.
+Intake asks its scope questions in exactly two turns. This section is the one
+owner of what each turn contains, on a fresh start and on every revise.
 
 | Turn | Asks | Why it is separate |
 |---|---|---|
-| 1 — Direction | Goal or action (Scope, on revise), Documentation layout, Target readers (fresh start only), and Flow mode (revise, flow-touching scopes only) | Layout fixes the shape of the tree that every later answer describes; the reader pick decides whether the agent-context group is generated at all; flow mode decides how much of the flow index is re-derived before anything is sized |
+| 1 — Direction | Goal or action (Scope, on revise), Documentation layout, and Flow mode (revise, flow-touching scopes only) | Layout fixes the shape of the tree that every later answer describes; flow mode decides how much of the flow index is re-derived before anything is sized |
 | 2 — Scope | Tier, repository profiles, output audience, graph source, execution mode, existing-file actions (root README, unmanaged docs) | These describe the content *inside* the tree Turn 1 fixed; the file actions are answerable from the discovery brief's own inspection, so they belong in the same pack rather than a later stop |
 
 Pack rules:
@@ -181,9 +184,7 @@ When a dimension is re-asked because it has a delta or a requested change:
   offer `Add <value>` for unselected values, `Remove <value>` for
   selected values. Freshly detected **strong-evidence** profiles and
   suitable missing audiences are recommended `Add` actions with evidence
-  or unlock reason. Exception: coding agents appears only as a `Remove`
-  action (or through the `/docforge-revise agents` repair), never as an
-  `Add` in this control.
+  or unlock reason.
 
 An empty change set preserves the displayed manifest values but is not
 silent acceptance: include the unchanged values in the final confirmation
@@ -263,85 +264,12 @@ and wait for explicit confirmation before reconciling the manifest.
      `--layout <compact|standard>` (plus `--scale-class` when the class
      also changed) (`decided_by: "user"`).
 
-3. **Target readers.** Fresh starts only. Ask once, in Turn 1: the pick
-   decides whether the agent-context group is generated; Turn 2 never
-   re-asks it. Single-select:
-
-   - **Both** (recommended) — human-facing documentation + coding-agent
-     context: `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`,
-     `.claude/settings.json`, seven topic views under `docs/agents/`
-     (compact: one seven-section `docs/agents.md`).
-   - **AI coding agents** — coding-agent context only. Write no
-     human-facing documentation. Every agent-context output is
-     self-contained and contains zero documentation references,
-     regardless of whether human documentation exists now or is added
-     later.
-   - **Human readers** — human-facing documentation only; generate no
-     coding-agent context.
-
-   Consequences:
-
-   - Never re-ask the pick. Turn 2's Output audience control lists the
-     six reader audiences only and reports the pick as a baseline fact —
-     `Coding agents: included (from your reader choice)` or
-     `Coding agents: not generated` (see Output audience below).
-   - **Tier is reported as a fact when the pick is `AI coding agents`.**
-     Run `manage_manifest.{py,js} preview` for the agent scope at
-     `spine` and `diligence`; equal counts → report instead of asking:
-     `Tier: spine — every agent-context document is Spine-tier; a higher
-     tier adds nothing inside this scope`. Still record the tier (a
-     later widened run may use it). Turn 2 then asks only graph source
-     and execution mode; tier, profiles, audiences are baseline facts,
-     never controls — nothing in them changes the agent-only projection.
-   - **The pick maps to init flags exactly** — single canonical mapping:
-     [`planning.md`](planning.md) "Target readers → init flags"; never
-     invent another flag combination for agent-context documents.
-   - **The agent-context selection gate re-asks per document at write
-     time.** Target readers and vendor fan-out decide the *scope*; the
-     write-start agent-context gate then confirms which specific agent
-     documents are added / updated / removed before any agent-context
-     output is written ([`planning.md`](planning.md) "Agent-context
-     selection gate (write-start)"). Never present the per-document
-     tri-state here in Turn 1 — the gate is a write-start step, not an
-     intake question.
-   - Confirmation summary gains one line: `Target readers: Both — AI
-    coding agent context included` | `Target readers: AI coding agents
-    — agent-context scope only` | `Target readers: Human readers — no
-    agent context generated`.
-
-3a. **Vendor fan-out.** Ask only when **Target readers** is `Both` or
-   `AI coding agents` — there is nothing to fan out when the run emits
-   no agent-context at all. Multi-select with an empty default (no shims
-   beyond the always-on Claude output). Each pick turns into a
-   `--vendor <id>` flag passed through to `init` / `preview`:
-
-   - **Codex** — `AGENTS.md` sibling already in scope; adds the Codex
-     shim. The kernel is identical; only the delivery shape changes.
-   - **Cursor** — emits `.cursor/rules/<kernel>.mdc`; pick when the
-     team uses Cursor's project-rules feature.
-   - **Copilot** — emits `.github/copilot-instructions.md` for
-     GitHub Copilot Workspace / Chat.
-   - **Windsurf** — emits `.windsurfrules`.
-   - **Aider** — emits `.aider.conf.yml` companion + a per-repo
-     `AIDER.md` the tool reads on `--read`.
-   - **Gemini** — emits `GEMINI.md` for Google's Gemini Code Assist.
-   - *(None)* — the default. Skipping the pick is an honest answer,
-     not a missing one: Claude-only output already ships via
-     `AGENTS.md` / `CLAUDE.md` / `CLAUDE.local.md` /
-     `.claude/settings.json`.
-
-   Confirmation summary gains one line: `Vendor fan-out: <ids or
-   none>`. A later widen must re-ask the question; a re-run on the
-   same scope does not. See
-   [`../references/profiles/audience-coding-agents.md`](../references/profiles/audience-coding-agents.md)
-   "Vendor fan-out" for the per-vendor delivery shape.
-
 ### Turn 2 — Scope
 
 Open only after Turn 1 is answered. Restate confirmed goal and layout as
 baseline facts at the top of the pack, never as controls.
 
-4. **Documentation tier.** New or plan-only scope: always offer Spine
+3. **Documentation tier.** New or plan-only scope: always offer Spine
    (essential repository documentation) and Diligence (Spine + flows,
    risks, security, operations, dependencies, and decision records where
    history evidences them), marking one as the grounded recommendation
@@ -358,14 +286,14 @@ baseline facts at the top of the pack, never as controls.
    gate").
 
    Turn 1 confirmed **compact**: still list Portfolio whenever the
-   readiness gate passes — never hide a tier the repository qualifies
-   for — labeled `Portfolio (requires standard layout — selecting it changes
+   readiness gate passes (never hide a tier the repository qualifies
+   for), labeled `Portfolio (requires standard layout — selecting it changes
    your layout from compact to standard)`. Portfolio is standard-only;
    compact covers Spine and Diligence. User selects it → the
    confirmation summary carries the layout change and requires explicit
    confirmation.
 
-5. **Repository profiles.** One multi-select per applicable dimension.
+4. **Repository profiles.** One multi-select per applicable dimension.
    Each dimension is a separate control with its own label, question
    text, and first clause stating its axis; internal catalog ids and CLI
    flags are unchanged. Two dimensions must never share question text or
@@ -395,10 +323,9 @@ baseline facts at the top of the pack, never as controls.
    - Detection and the gate never finalize profiles; never silent-confirm
      them.
 
-6. **Output audience.** Always present a native multi-select with the
+5. **Output audience.** Always present a native multi-select with the
    six reader audiences as visible options — never drop BA/PO from the
-   control, and never add Coding agents to it (the Turn-1 reader pick
-   decides coding agents; see Target readers):
+   control:
 
    - Engineers
    - Beginners
@@ -411,25 +338,8 @@ baseline facts at the top of the pack, never as controls.
    A yes/no "add more?" without the option list is not enough; unchecked
    audiences must appear in the same multi-select.
 
-   - **Coding agents baseline.** State the Turn-1 reader outcome here,
-     never as a control: `Coding agents: included (from your reader
-     choice)` for `Both` / `AI coding agents`, or `Coding agents: not
-     generated` for `Human readers` (see Target readers). Revise whose
-     manifest stores coding-agents → baseline; drop only via `Remove`
-     (consequence: `removes AGENTS.md, CLAUDE.md, and the agent views`).
-     Repair: `/docforge-revise agents` ([`revision.md`](revision.md)),
-     never `Add` here.
-   - **The write-start agent-context gate owns the per-document drop.**
-     The audience control above decides the *audience*; which specific
-     agent documents are removed is confirmed at the agent-context
-     selection gate before any write ([`planning.md`](planning.md)
-     "Agent-context selection gate (write-start)"), where each written
-     agent output is a `Remove` row routing through the separately-
-     approved retirement step — never a silent deletion here.
-   - **New or plan-only** (audience unresolved): required, unless the
-     reader pick is `AI coding agents` — then skip this question and
-     state tier, profiles, audiences as baseline facts (see Target
-     readers). Pre-select Engineers + Beginners (matches the CLI default
+   - **New or plan-only** (audience unresolved): required. Pre-select
+     Engineers + Beginners (matches the CLI default
      when no audience flag is supplied); never apply that default
      silently — the user must confirm or edit. Leave BA, PO, Operators,
      Security reviewers unchecked but visible. Reply omits audience →
@@ -459,7 +369,7 @@ baseline facts at the top of the pack, never as controls.
      suitable-missing audiences plus the current set (still list all
      six).
 
-7. **Graph source, only when unresolved.** Follow the provider
+6. **Graph source, only when unresolved.** Follow the provider
    sufficiency rule (below). Several ready providers → offer only those.
    None ready → explain setup paths and their approval requirements.
    Exactly one ready → record it as the proposed source, skip this
@@ -472,7 +382,7 @@ baseline facts at the top of the pack, never as controls.
    "Session persistence"). Exactly one ready provider → omit the flag;
    `init` locks it automatically.
 
-8. **Execution mode.** Required whenever the action will plan or write
+7. **Execution mode.** Required whenever the action will plan or write
    (new plan, plan-only, resume writing). May be omitted only on Status,
    staleness-only, or revise-flow inventory paths when no further tree
    pauses will occur. Single-select, exact labels:
@@ -494,16 +404,15 @@ baseline facts at the top of the pack, never as controls.
    - Never apply execution mode on silent defaults. Reply omits mode →
      one mode-only follow-up.
 
-9. **Existing-file actions.** The discovery brief already read the repository,
-   so the two file-level choices its inspection produces are asked here, in
-   Turn 2, instead of becoming separate stops later. Both are file-affecting
-   and neither is waived by `--auto-accept`.
+8. **Existing-file actions.** Ask the two file-level choices from the
+   discovery brief's inspection here, in Turn 2, not as separate stops later.
+   Both are file-affecting and neither is waived by `--auto-accept`.
 
    - **Root `README.md`,** only when a non-trivial one already exists
      (substantial user-facing content, not an empty stub). Show exactly
      **migrate** / **skip** / **rewrite**, each with its consequence
-     ([`../references/docs-tree.md`](../references/docs-tree.md) "Root
-     `README.md` special case"). A stub or placeholder may be shown with
+     ([`../references/docs-tree.md`](../references/docs-tree.md) "Unmanaged
+     documents", its Root `README.md` special case). A stub or placeholder may be shown with
      `rewrite` as the recommended option after stating that assessment.
      Skip the control when no qualifying `README.md` exists.
    - **Unmanaged documents,** only when the brief found foreign `.md` /
@@ -519,7 +428,7 @@ baseline facts at the top of the pack, never as controls.
    - Report the choices as facts in the confirmation summary, and apply them
      with `manage_manifest.{py,js}` (`unmanaged add|archive`, and the
      root-README plan action) after confirmation — never before.
-   - Either decision may be deferred: a user who declines to decide keeps the
+   - Either decision may be deferred. A user who declines to decide keeps the
      file untouched and the run proceeds, exactly as a `skip`. Never block
      confirmation on it, and never archive or overwrite silently.
    - The archive move is a file operation, so it stays separately approved
@@ -528,10 +437,9 @@ baseline facts at the top of the pack, never as controls.
 
 ### Revise: which dimensions each turn actually asks
 
-A stated task clause closes every gate it does not name — the exact gate
-table, and how a task clause is recognized, is owned by
-[`revision.md`](revision.md) "Revise objective"; everything below is the
-no-task-clause (structural) behavior.
+A stated task clause closes every gate it does not name. Exact gate table
+and task-clause recognition: [`revision.md`](revision.md) "Revise objective".
+Everything below is the no-task-clause (structural) behavior.
 
 For `/docforge-revise flow` / `<area>` / `all`, or any revise that
 rediscovers docs: stop and ask before any scope decision, detection, or
@@ -571,8 +479,8 @@ carries Scope, Layout, and Flow mode; Turn 2 carries the rest.
   **strong evidence** (or, when the gate ran, a gate-promoted candidate)
   not already in `project.profiles`, or a user-requested change.
   **Weak-only candidates never open a revise control** — never confirm a
-  profile on weak cues alone, and re-litigating a settled dimension on
-  the same weak cue every run is a treadmill, not a decision. They
+  profile on weak cues alone, and never re-litigate a settled dimension on
+  the same weak cue every run. They
   appear in the discovery brief as an advisory the user can act on by
   name. No strong-evidence candidate and no requested change → report
   unchanged, never re-present.
@@ -607,8 +515,7 @@ Resolve:
 
 Pre-step: run `manage_manifest.{py,js} preview` with the confirmed scope
 ([`../runtime/manifest/README.md`](../runtime/manifest/README.md)).
-Read-only — writes no manifest, no directories, nothing — inside intake's
-no-side-effect boundary.
+Read-only: writes no manifest, no directories, nothing.
 
 For a **revise** confirmation (`/docforge-revise` with a scope, or a
 natural-language revise), skip the projection, ablation, and density
@@ -648,26 +555,19 @@ Lines:
 
 2. **Ablation.** Name any single selection responsible for **25% or
    more** of the projected documents, using `preview`'s ablation count —
-   how many documents disappear if that value is dropped. Reader pick
-   `Both` → always include the coding-agents ablation line, computed
-   against the `Human readers` projection, even below 25% — the cost of
-   agent context must be visible on the summary itself:
+   how many documents disappear if that value is dropped:
 
-   `Coding agents adds 5 of the 34 documents (15%).`
-
-   Reader pick `AI coding agents` → the whole projection is the agent
-   context; state that once instead of an ablation line.
+   `Business analysts adds 9 of the 34 documents (26%).`
 
 3. **Density** (compact layout only): add `preview`'s density line for
-   the three densest merged files — a file count alone hides how much
-   each file carries:
+   the three densest merged files:
 
-   `Densest: docs/reference.md — 8 sections; docs/agents.md — 7; docs/architecture.md — 6.`
+   `Densest: docs/reference.md — 8 sections; docs/architecture.md — 6; docs/engineering.md — 5.`
 
 4. **Spilled groups.** Report every group `preview` marks as **spilled**:
    it reached `COMPACT_SECTION_CAP` and keeps its overflow at standard
-   paths — the one case where compact stops being bounded. The user
-   hears it before confirming, not discovers it in the tree:
+   paths, the one case where compact stops being bounded. Report it before
+   confirmation:
 
    `docs/architecture.md reached COMPACT_SECTION_CAP; the overflow keeps its own standard paths.`
 
@@ -675,15 +575,14 @@ Summary rules:
 
 - The ablation section is a report, never a gate: never blocks
   confirmation, never drops a selection, never argues the user out of a
-  choice. It exists because the dimensions are not equally expensive — a
-  platform, a framework, or most concerns often add zero documents and
-  only shift narrative emphasis, while one audience can carry a third of
-  the tree — and the user cannot see that from the question pack alone.
+  choice. Dimensions are not equally expensive: a platform, framework, or
+  most concerns often add zero documents and only shift narrative emphasis,
+  while one audience can carry a third of the tree. The user cannot see that
+  from the question pack alone.
   Flow documents are excluded from ablation math: they are not selected
-  yet, and their cost is reported by the flow gate's own selection
-  prompt.
+  yet, and the flow gate's own selection prompt reports their cost.
 - Display one confirmation summary containing: action, confirmed layout,
-  confirmed target readers, tier, every selected profile dimension,
+  tier, every selected profile dimension,
   every selected audience, selected graph provider and its code/flow
   capabilities, execution mode (include "permissionless" in the label
   when Auto-accept was selected). Restate the layout with its detected
@@ -751,20 +650,19 @@ approvals remain mandatory under `--auto-accept`
 Shared flag definitions: [`../flags.md`](../flags.md). Intake-specific
 effects:
 
-- `--plan-only`: on `/docforge`, the dry-run tree shows no placeholder
-  documents; on `/docforge-revise`, the structure update / dry-run tree
-  is shown.
+- `--plan-only`: files it writes on each path:
+  [`../flags.md`](../flags.md) "`--plan-only` writes". Intake itself
+  writes nothing either way.
 - `--auto-accept` and `--no-dashboard`: no intake-specific effect beyond
   [`../flags.md`](../flags.md). It does not reach the intake questions
-  themselves — the confirmation summary below is still awaited, and the
+  themselves: the confirmation summary above is still awaited. The
   [flag → gate matrix](../flags.md#flag--gate-matrix) lists every gate it
   does not waive. It never grants web access: research consent is always
   explicit.
 - `--research <official-primary|official-only|off>`: authorizes external web
-  research for the architecture planning phase. Without it, the plan
-  checkpoint shows material external questions and asks before any web
-  access. On `/docforge --plan-only`, the policy is recorded in the
-  architecture ledger but research is deferred to a writing run.
+  research for this run. Definition: [`../flags.md`](../flags.md). The
+  once-per-run consent rule: [`planning.md`](planning.md)
+  "Architecture research consent".
 
 Structural revise uses `/docforge-revise` (never `/docforge --revise`).
 
@@ -777,5 +675,4 @@ Routing:
 - Brand-new single-document write → graph precheck + the full
   [`writing.md`](writing.md) path.
 
-Next: once scope is confirmed, proceed to
-[`planning.md`](planning.md).
+Next: once scope is confirmed, go to [`planning.md`](planning.md).

@@ -51,7 +51,6 @@ from runtime.common.python.provenance_frontmatter import (
     split_frontmatter,
 )
 from runtime.common.python import provenance_store as store
-from runtime.common.python.special_files import SPECIAL_DOC_OUTPUTS
 from runtime.common.python.illustration_metrics import illustration_defects as budget_defects
 from runtime.common.python.markdown_fences import visible_presentation_defects
 from runtime.common.python.repo_identity import identity_of
@@ -75,7 +74,6 @@ MERMAID_FORBIDDEN_RE = re.compile(r"(?:^|\s)(style\s|classDef|click\s)")
 MERMAID_RESERVED_NODE_RE = re.compile(r"\b(end|graph|subgraph)\b\s*[\[\(\{]", re.IGNORECASE)
 TREE_GLYPH_RE = re.compile(r"[│├└┌]")
 SCALAR_PROVENANCE_FIELDS = PROVENANCE_FIELDS - {"graph", "sections", "generator"}
-MARKDOWN_EXCEPTIONS = SPECIAL_DOC_OUTPUTS
 
 
 def is_external_link(target: str) -> bool:
@@ -166,8 +164,6 @@ def _metadata_context(path: Path, text: str) -> tuple[str, dict | None, int, dic
 
 def provenance_defects(path: Path, text: str) -> list[dict]:
     defects: list[dict] = []
-    if path.name in MARKDOWN_EXCEPTIONS:
-        return defects
     state, provenance, body_start, _public = _metadata_context(path, text)
     if state == "missing":
         return [{"kind": "missing provenance", "line": 1, "detail": "frontmatter absent"}]
@@ -260,8 +256,6 @@ def provenance_defects(path: Path, text: str) -> list[dict]:
 def public_metadata_defects(path: Path, text: str) -> list[dict]:
     """Public metadata contract for written documents: a non-empty
     `description` of at most 160 characters."""
-    if path.name in MARKDOWN_EXCEPTIONS:
-        return []
     state, _provenance, _body_start, public = _metadata_context(path, text)
     if state not in {"ok", "inline"}:
         return []

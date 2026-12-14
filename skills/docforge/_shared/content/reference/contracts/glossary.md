@@ -6,7 +6,7 @@
 |---|---|---|
 | Reference | reference | lookup |
 
-An alphabetical table is the whole document: the term is the key, and nothing precedes the table but the one line stating the ordering.
+An alphabetical table is the whole document. The term is the key. Nothing precedes the table except the one line stating the ordering.
 
 ## Must present
 
@@ -21,11 +21,11 @@ An alphabetical table is the whole document: the term is the key, and nothing pr
 | Not here | Lives in |
 |---|---|
 | Duplicate flow or architecture prose | the concept or flow document that owns the term in depth |
-| A definition with no owner | nowhere — state the boundary rather than expanding into a concept document |
+| A definition with no owner | nowhere — state the boundary instead of expanding into a concept document |
 | An illustration | nowhere — a glossary never earns a diagram |
 
 ## Owns / links
 
 | Owns | Links to | Because |
 |---|---|---|
-| Term and its precise definition | the document that owns the concept in depth (e.g. `concept` or `flow`) | the glossary is a pointer, not an explanation — one owner per fact |
+| Term and its precise definition | the document that owns the concept in depth (e.g. `concept` or `flow`) | the glossary is a pointer, not an explanation; one owner per fact |

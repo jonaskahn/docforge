@@ -6,7 +6,7 @@
 |---|---|---|
 | Explanation | deep-dive | answer-first |
 
-Trust zones are drawn first — public, internal, restricted — before any single boundary crossing.
+Draw trust zones first (public, internal, restricted), before any single boundary crossing.
 
 ## Must present
 
@@ -29,5 +29,5 @@ Trust zones are drawn first — public, internal, restricted — before any sing
 
 | Owns | Links to | Because |
 |---|---|---|
-| Topology zones, boundary crossings, traffic purpose, enforcement, concentration-risk | `threat_model` | the threat model analyzes what an attacker gains per boundary; this document only maps the zones and crossings |
-| A dependency whose failure exposes a network boundary | `dependencies` | asks the same concentration-risk question about packages; link rather than re-derive |
+| Topology zones, boundary crossings, traffic purpose, enforcement, concentration-risk | `threat_model` | the threat model analyzes what an attacker gains per boundary; this document only maps zones and crossings |
+| A dependency whose failure exposes a network boundary | `dependencies` | asks the same concentration-risk question about packages; link, not re-derive |

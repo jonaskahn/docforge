@@ -25,5 +25,5 @@
 
 | Owns | Links to | Because |
 |---|---|---|
-| Environments' artifact path, rollout, rollback, verification | `infra_environments` | which values differ per environment is owned there, referenced not re-derived |
+| Environments' artifact path, rollout, rollback, verification | `infra_environments` | which values differ per environment is owned there; reference, not re-derive |
 | Incident diagnosis and recovery | `infra_disaster_recovery` or the relevant `runbook` | recovery from a bad deploy is owned there, never embedded here |

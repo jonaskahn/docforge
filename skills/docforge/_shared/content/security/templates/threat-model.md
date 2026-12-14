@@ -31,6 +31,11 @@ Use `N/A`, `examined-none-found`, or a threat ID in every applicable cell.
 
 ## Threat details
 
+<!-- With a threat register selected: one line per threat ID linking its
+     register row, and delete the per-threat blocks and the accepted-risk
+     section below — the register owns them. Keep them only when the fact
+     ledger makes this document the register's fallback. -->
+
 ### {{Asset or boundary}} — {{STRIDE category}}
 
 **Threat:** {{what an attacker could do here}}

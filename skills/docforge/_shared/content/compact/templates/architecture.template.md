@@ -2,18 +2,8 @@
 
 _Last reviewed: {{YYYY-MM-DD}}_
 
-**In one sentence:** {{the business capability this system owns, stated before any structure}}
-
-{{Two or three sentences introducing the compact architecture section: what
-this file covers, why the architecture section exists, and who should read
-it. A reader with no prior project knowledge should understand how the system
-is shaped and what question this file answers.}}
-
-## At a glance
-
-{{The system mental model: the handful of major components and how they fit
-together, in one or two sentences or a short list. Establish the shape; the
-high-level section below owns the detail.}}
+{{One sentence: which questions this file answers and for whom. Facts
+belong to the sections below; do not preview them here.}}
 
 ## Scope and boundaries
 

@@ -23,8 +23,8 @@ Content contract files owned by the `reference` group.
 - `resources.md` → [resources.md](resources.md)
 - `tech-stack.md` → [tech-stack.md](tech-stack.md)
 
-One-line summaries are machine-readable via `query_catalog --category reference`.
+Machine-readable one-line summaries: `query_catalog --category reference`.
 
 ## Boundaries
 
-Files here are referenced by exact path from catalog records (`.metadata/catalog/documents/reference/`); do not rename without updating the referencing record.
+Catalog records (`.metadata/catalog/documents/reference/`) reference these files by exact path. Do not rename without updating the referencing record.

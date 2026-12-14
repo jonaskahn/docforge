@@ -2,9 +2,8 @@
 
 Select the `security-reviewers` audience when readers need a reviewable
 account of assets, trust boundaries, controls, residual risk, and the
-evidence behind each conclusion. It is not a vulnerability assessment and
-must not claim that a control is effective merely because related code
-exists.
+evidence behind each conclusion. It is not a vulnerability assessment. It
+must not claim a control is effective merely because related code exists.
 
 ## Generated structure
 
@@ -18,9 +17,9 @@ docs/security/
 ```
 
 Surface-specific documents cover API authentication, platform permissions,
-or smart-contract economic invariants. Include only the controls that the
-catalog selects; security documentation must retain its stated scope rather
-than imply coverage of absent surfaces.
+or smart-contract economic invariants. Include only the controls the
+catalog selects. Security documentation must keep its stated scope and not
+imply coverage of absent surfaces.
 
 ## Content ownership
 
@@ -44,8 +43,8 @@ not inferred.
 Data handling owns classification, lifecycle, access, retention, and
 deletion. API authentication, permissions, and economic invariants own their
 respective public or privileged contracts. Link operational credential
-handling and recovery constraints to their operations owner instead of
-restating procedures.
+handling and recovery constraints to their operations owner. Do not restate
+procedures.
 
 ## Evidence recipe
 

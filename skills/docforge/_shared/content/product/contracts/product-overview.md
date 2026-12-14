@@ -6,7 +6,7 @@
 |---|---|---|
 | Explanation | orientation | answer-first |
 
-Shaped like a compressed PR/FAQ: the job the reader hires the product to do comes before any capability list.
+Shape it like a compressed PR/FAQ. The job the reader hires the product to do comes before any capability list.
 
 ## Must present
 
@@ -29,5 +29,6 @@ Shaped like a compressed PR/FAQ: the job the reader hires the product to do come
 
 | Owns | Links to | Because |
 |---|---|---|
-| Users, problems, capabilities, non-goals | `po_features` | capability detail is owned per feature there |
-| Behavior depth | the relevant `flow` documents | owned there, routed not restated |
+| Users, problems, main capabilities as outcomes, non-goals; the one place each is stated; every other document links here | `po_features` | capability detail is owned per feature there |
+| — | the relevant `flow` documents | behavior depth is owned there; route, not restate |
+| — | `limitations` | accepted user-visible gaps are registered there; a non-goal here is a scope choice, not a gap |
