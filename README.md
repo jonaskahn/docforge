@@ -12,19 +12,15 @@ An Agent Skill that writes business documentation
 grounded in the actual source: code graphs, manifests, git history. Every
 claim carries provenance. Every document is audited before it counts.
 
-```text
+<p align="center">
 PRECHECK → ANALYZE → PLAN → WRITE → AUDIT → TRACK
-```
-
-Docforge writes documentation for human readers only. Agent files
-(`AGENTS.md`, `CLAUDE.md`, shims) are left alone: never written, tracked or
-changed.
+</p>
 
 ### Install
 
 ```sh
-npx skills add jonaskahn/docforge       # this project
-npx skills add jonaskahn/docforge -g -y # every project
+npx skills add jonaskahn/docforge		# this project
+npx skills add jonaskahn/docforge -g	# every project
 ```
 
 Claude Code marketplace:
